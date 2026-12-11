@@ -137,6 +137,25 @@ class PermissionTableSeeder extends Seeder
 
             ['name' => 'Ledger_Filter_view', 'guard_name' => 'web', 'group_name' => 'Ledger Filter'],
 
+            ['name' => 'care_of_report_view', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'person_report_view', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'person_report_export', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'flight_report_view', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'flight_report_export', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'rooming_list_report_view', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'rooming_list_report_export', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'rooming_list_assign', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'bus_assignment_view', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'bus_assignment_create', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'bus_assignment_assign', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'bus_assignment_export', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'check_in_report_view', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'check_in_report_export', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'hotel_person_report_view', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'hotel_person_report_export', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'maktab_report_view', 'guard_name' => 'web', 'group_name' => 'Reports'],
+            ['name' => 'maktab_report_export', 'guard_name' => 'web', 'group_name' => 'Reports'],
+
         ]);
     }
 }

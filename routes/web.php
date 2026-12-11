@@ -31,6 +31,14 @@ use App\Http\Controllers\RoomAllocationController;
 use App\Http\Controllers\AppNotificationController;
 use App\Http\Controllers\CityController;
 use App\Http\Controllers\HotelAccommodationController;
+use App\Http\Controllers\CareOfPersonReportController;
+use App\Http\Controllers\PersonReportController;
+use App\Http\Controllers\FlightReportController;
+use App\Http\Controllers\RoomingListController;
+use App\Http\Controllers\BusAssignmentController;
+use App\Http\Controllers\CheckInReportController;
+use App\Http\Controllers\HotelPersonReportController;
+use App\Http\Controllers\MaktabReportController;
 
 
 Route::middleware('guest')->group(function () {
@@ -346,6 +354,75 @@ Route::middleware(['auth:web,company,account,app_user,tsl'])->group(function () 
                 Route::post('smart-auto-allocate', 'smartAutoAllocate')->name('room-allocation.smart-auto-allocate');
                 Route::get('search-pilgrims',      'searchGroupPilgrims')->name('room-allocation.search-pilgrims');
             });
+
+        // ── Pirwani Reports & Bus Assignment ──
+        Route::controller(CheckInReportController::class)
+            ->prefix('reports')->group(function () {
+                Route::get('check-in', 'index')->name('report.check-in');
+                Route::get('check-in/export-pdf', 'exportPdf')->name('report.check-in.export-pdf');
+                Route::get('check-in/export-excel', 'exportExcel')->name('report.check-in.export-excel');
+            });
+
+        Route::controller(HotelPersonReportController::class)
+            ->prefix('reports')->group(function () {
+                Route::get('hotel-person', 'index')->name('report.hotel-person');
+                Route::get('hotel-person/export-pdf', 'exportPdf')->name('report.hotel-person.export-pdf');
+                Route::get('hotel-person/export-excel', 'exportExcel')->name('report.hotel-person.export-excel');
+            });
+
+        Route::controller(MaktabReportController::class)
+            ->prefix('reports')->group(function () {
+                Route::get('maktab', 'index')->name('report.maktab');
+                Route::get('maktab/export-pdf', 'exportPdf')->name('report.maktab.export-pdf');
+                Route::get('maktab/export-excel', 'exportExcel')->name('report.maktab.export-excel');
+            });
+
+        Route::controller(PersonReportController::class)
+            ->prefix('reports')->group(function () {
+                Route::get('persons', 'index')->name('report.person');
+                Route::get('persons/export-pdf', 'exportPdf')->name('report.person.export-pdf');
+                Route::get('persons/export-excel', 'exportExcel')->name('report.person.export-excel');
+            });
+
+        Route::controller(CareOfPersonReportController::class)
+            ->prefix('reports')->group(function () {
+                Route::get('care-of-person', 'index')->name('report.care-of-person');
+                Route::get('care-of-person/export-pdf', 'exportPdf')->name('report.care-of-person.export-pdf');
+                Route::get('care-of-person/export-excel', 'exportExcel')->name('report.care-of-person.export-excel');
+            });
+
+        Route::controller(FlightReportController::class)
+            ->prefix('reports')->group(function () {
+                Route::get('flights', 'index')->name('report.flight');
+                Route::get('flights/export-pdf', 'exportPdf')->name('report.flight.export-pdf');
+                Route::get('flights/export-excel', 'exportExcel')->name('report.flight.export-excel');
+            });
+
+        Route::controller(RoomingListController::class)->group(function () {
+            Route::prefix('reports')->group(function () {
+                Route::get('rooming-list', 'index')->name('report.rooming-list');
+                Route::get('rooming-list/export-pdf', 'exportPdf')->name('report.rooming-list.export-pdf');
+                Route::get('rooming-list/export-excel', 'exportExcel')->name('report.rooming-list.export-excel');
+                Route::post('rooming-list/adjust-bed', 'adjustBed')->name('report.rooming-list.adjust-bed');
+                Route::post('rooming-list/assign-room', 'assignRoom')->name('report.rooming-list.assign-room');
+                Route::post('rooming-list/unassign-room', 'unassignRoom')->name('report.rooming-list.unassign-room');
+                Route::get('rooming-list/lookup-pilgrims', 'lookupPilgrims')->name('report.rooming-list.lookup-pilgrims');
+            });
+            Route::get('api/hotel-room/check-capacity', 'checkCapacityApi')->name('api.hotel-room.check-capacity');
+        });
+
+        Route::controller(BusAssignmentController::class)->group(function () {
+            Route::prefix('transport')->group(function () {
+                Route::get('bus-assignment', 'index')->name('transport.bus-assignment');
+                Route::post('bus-assignment/create-bus', 'createBus')->name('transport.bus-assignment.create-bus');
+                Route::post('bus-assignment/assign', 'assignBus')->name('transport.bus-assignment.assign');
+                Route::post('bus-assignment/unassign', 'unassignBus')->name('transport.bus-assignment.unassign');
+                Route::post('bus-assignment/update-seat', 'updateSeat')->name('transport.bus-assignment.update-seat');
+                Route::get('bus-assignment/export-pdf', 'exportPdf')->name('transport.bus-assignment.export-pdf');
+                Route::get('bus-assignment/export-excel', 'exportExcel')->name('transport.bus-assignment.export-excel');
+            });
+            Route::get('reports/bus-assignment', 'index')->name('report.bus-assignment');
+        });
 
         Route::controller(ExpenseController::class)
             ->prefix('expense')

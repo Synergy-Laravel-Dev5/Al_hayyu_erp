@@ -6,13 +6,13 @@
 <head>
 
     <meta charset="utf-8" />
-    <title>Dashboard | Al Afuw Munazzam</title>
+    <title>Dashboard | Al-Hayyu Munazzam</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="A fully featured admin theme which can be used to build , CMS, etc." />
     <meta name="author" content="Zoyothemes" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo/logo.png') }}">
+    <link rel="shortcut icon" href="{{ asset('assets/images/al_hayyu.png') }}">
 
     <link href="{{ asset('assets/css/app.min.css') }}" rel="stylesheet" type="text/css" id="app-style" />
 
@@ -37,10 +37,54 @@
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
     <style>
-        /* ══ Header / Topbar Styling with #142132 ══ */
+        /* ══ Header / Topbar Styling with Al-Hayyu Brand Colors ══ */
         .topbar-custom {
-            background-color: #142132 !important;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+            background: linear-gradient(90deg, #003D73 0%, #005293 100%) !important;
+            border-bottom: 2px solid #5E9E47 !important;
+        }
+
+        /* ══ Sidebar Active & Hover with Al-Hayyu Logo Colors ══ */
+        #sidebar-menu > ul > li > a:hover,
+        #sidebar-menu > ul > li > a:focus,
+        #sidebar-menu > ul > li > a.active,
+        #sidebar-menu > ul > li.mm-active > a {
+            background: linear-gradient(135deg, #005293 0%, #5E9E47 100%) !important;
+            color: #ffffff !important;
+            border-radius: 8px;
+        }
+
+        #sidebar-menu > ul > li > a:hover svg,
+        #sidebar-menu > ul > li > a:hover i,
+        #sidebar-menu > ul > li > a.active svg,
+        #sidebar-menu > ul > li > a.active i,
+        #sidebar-menu > ul > li.mm-active > a svg,
+        #sidebar-menu > ul > li.mm-active > a i {
+            color: #ffffff !important;
+            stroke: #ffffff !important;
+        }
+
+        #sidebar-menu ul li ul.nav-second-level li a:hover,
+        #sidebar-menu ul li ul.nav-second-level li a.active,
+        #sidebar-menu ul li ul.nav-second-level li.mm-active > a {
+            color: #005293 !important;
+            background: rgba(94, 158, 71, 0.12) !important;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        /* ══ Global Primary Buttons with Al-Hayyu Logo Colors ══ */
+        .btn-primary {
+            background: linear-gradient(135deg, #005293 0%, #5E9E47 100%) !important;
+            border-color: #005293 !important;
+            color: #ffffff !important;
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus,
+        .btn-primary:active {
+            background: linear-gradient(135deg, #003D73 0%, #4E8A39 100%) !important;
+            border-color: #003D73 !important;
+            color: #ffffff !important;
         }
         .topbar-custom .nav-link,
         .topbar-custom h5,

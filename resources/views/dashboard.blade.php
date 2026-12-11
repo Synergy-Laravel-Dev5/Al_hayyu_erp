@@ -342,7 +342,7 @@
             <div class="row mb-3 mt-1 align-items-center">
                 <div class="col-md-8 col-12">
                     @if(!$isCompany)
-                        <h2 class="text-teal fw-bold mb-1" style="letter-spacing: -0.5px;">🕋 Hajj Dashboard &mdash; AL-AFUW MUNAZZAM</h2>
+                        <h2 class="text-teal fw-bold mb-1" style="letter-spacing: -0.5px;">🕋 Hajj Dashboard &mdash; AL-Hayyu MUNAZZAM</h2>
                         <div class="text-muted small">
                             Main ERP Admin Overview &nbsp;•&nbsp; 
                             Total Active HGOs: <span class="fw-semibold text-dark">{{ $totalCompanies }}</span> &nbsp;•&nbsp; 

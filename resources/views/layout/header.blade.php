@@ -166,7 +166,7 @@
             <div class="logo-box text-center">
                 <a class="logo logo-dark" href="{{ route('dashboard') }}">
                     <span class="logo-lg">
-                        <img src="{{ asset('assets/images/logo/logo.png') }}" alt="Al-Afuw Munazzam"
+                        <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Al-Hayyu Munazzam"
                             class="sidebar-logo-full">
                     </span>
                 </a>
@@ -373,13 +373,6 @@
                             <span>Hotel Accommodation</span>
                         </a>
                     </li>
-                    <li class="{{ request()->routeIs('haji-group.*') ? 'menuitem-active' : '' }}">
-                        <a href="{{ route('haji-group.index') }}"
-                            class="{{ request()->routeIs('haji-group.*') ? 'active' : '' }}">
-                            <i data-feather="users"></i>
-                            <span>Haji Pilgrim Groups</span>
-                        </a>
-                    </li>
                     <li class="{{ request()->routeIs('room-allocation.*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('room-allocation.index') }}"
                             class="{{ request()->routeIs('room-allocation.*') ? 'active' : '' }}">
@@ -387,11 +380,60 @@
                             <span>Room Allocation Hub</span>
                         </a>
                     </li>
-                    <li class="{{ request()->routeIs('room-inventory.*') ? 'menuitem-active' : '' }}">
-                        <a href="{{ route('room-inventory.index') }}"
-                            class="{{ request()->routeIs('room-inventory.*') ? 'active' : '' }}">
+                    <li class="{{ request()->routeIs('report.care-of-person*') ? 'menuitem-active' : '' }}">
+                        <a href="{{ route('report.care-of-person') }}"
+                            class="{{ request()->routeIs('report.care-of-person*') ? 'active' : '' }}">
+                            <i data-feather="users"></i>
+                            <span>Care of Persons Report</span>
+                        </a>
+                    </li>
+                    <li class="{{ request()->routeIs('report.person*') ? 'menuitem-active' : '' }}">
+                        <a href="{{ route('report.person') }}"
+                            class="{{ request()->routeIs('report.person*') ? 'active' : '' }}">
+                            <i data-feather="user-check"></i>
+                            <span>Person Report</span>
+                        </a>
+                    </li>
+                    <li class="{{ request()->routeIs('report.flight*') ? 'menuitem-active' : '' }}">
+                        <a href="{{ route('report.flight') }}"
+                            class="{{ request()->routeIs('report.flight*') ? 'active' : '' }}">
+                            <i data-feather="navigation"></i>
+                            <span>Flight Report</span>
+                        </a>
+                    </li>
+                    <li class="{{ request()->routeIs('report.rooming-list*') ? 'menuitem-active' : '' }}">
+                        <a href="{{ route('report.rooming-list') }}"
+                            class="{{ request()->routeIs('report.rooming-list*') ? 'active' : '' }}">
+                            <i data-feather="grid"></i>
+                            <span>Room Allocation Report</span>
+                        </a>
+                    </li>
+                    <li class="{{ request()->routeIs('transport.bus-assignment*', 'report.bus-assignment*') ? 'menuitem-active' : '' }}">
+                        <a href="{{ route('transport.bus-assignment') }}"
+                            class="{{ request()->routeIs('transport.bus-assignment*', 'report.bus-assignment*') ? 'active' : '' }}">
+                            <i data-feather="truck"></i>
+                            <span>Bus Assignment & Manifest</span>
+                        </a>
+                    </li>
+                    <li class="{{ request()->routeIs('report.check-in*') ? 'menuitem-active' : '' }}">
+                        <a href="{{ route('report.check-in') }}"
+                            class="{{ request()->routeIs('report.check-in*') ? 'active' : '' }}">
+                            <i data-feather="check-square"></i>
+                            <span>Check-In Report</span>
+                        </a>
+                    </li>
+                    <li class="{{ request()->routeIs('report.hotel-person*') ? 'menuitem-active' : '' }}">
+                        <a href="{{ route('report.hotel-person') }}"
+                            class="{{ request()->routeIs('report.hotel-person*') ? 'active' : '' }}">
                             <i data-feather="home"></i>
-                            <span>Rooming List & Stock</span>
+                            <span>Hotel Person Report</span>
+                        </a>
+                    </li>
+                    <li class="{{ request()->routeIs('report.maktab*') ? 'menuitem-active' : '' }}">
+                        <a href="{{ route('report.maktab') }}"
+                            class="{{ request()->routeIs('report.maktab*') ? 'active' : '' }}">
+                            <i data-feather="layers"></i>
+                            <span>Maktab - report</span>
                         </a>
                     </li>
                     <li class="{{ request()->routeIs('arrival-group.*') ? 'menuitem-active' : '' }}">

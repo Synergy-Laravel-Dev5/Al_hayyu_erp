@@ -146,7 +146,7 @@
     <div class="row mb-3 mt-2">
         <div class="col-12">
             @if(Auth::guard('account')->user()->role_id == 1)
-                <h2 class="text-teal fw-bold mb-1">AL-AFUW MUNAZZAM SYSTEM</h2>
+                <h2 class="text-teal fw-bold mb-1">AL-HAYYU MUNAZZAM SYSTEM</h2>
                 <div class="text-muted small">
                     Admin Panel Overview &nbsp;•&nbsp; 
                     Total Active HGOs: <span class="fw-semibold">{{ \App\Models\AccountUser::where('role_id', 2)->count() }}</span>

@@ -1,0 +1,2276 @@
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[16-Nov-2026 07:35:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[16-Nov-2026 07:35:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[18-Nov-2026 19:32:37 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[18-Nov-2026 20:24:35 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[18-Nov-2026 20:36:35 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[18-Nov-2026 20:36:53 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[18-Nov-2026 20:39:42 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[18-Nov-2026 20:40:37 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[18-Nov-2026 20:42:38 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[18-Nov-2026 20:43:04 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[18-Nov-2026 20:44:06 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[18-Nov-2026 20:48:35 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[18-Nov-2026 20:48:42 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[18-Nov-2026 20:48:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[18-Nov-2026 20:49:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[18-Nov-2026 20:49:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[18-Nov-2026 20:49:30 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[18-Nov-2026 20:49:33 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[18-Nov-2026 20:49:42 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[18-Nov-2026 20:49:59 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[18-Nov-2026 20:50:05 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[18-Nov-2026 20:50:06 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[18-Nov-2026 20:50:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[18-Nov-2026 20:51:17 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[18-Nov-2026 20:51:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[18-Nov-2026 21:01:35 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[18-Nov-2026 21:05:06 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[18-Nov-2026 21:05:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[18-Nov-2026 21:15:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[18-Nov-2026 21:16:14 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[18-Nov-2026 21:16:16 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[18-Nov-2026 21:22:17 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[18-Nov-2026 21:28:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[20-Nov-2026 17:17:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[20-Nov-2026 17:17:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[20-Nov-2026 17:17:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[20-Nov-2026 17:17:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[20-Nov-2026 17:17:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[20-Nov-2026 17:17:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[20-Nov-2026 17:17:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[20-Nov-2026 17:17:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[20-Nov-2026 17:17:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[20-Nov-2026 17:17:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[20-Nov-2026 17:17:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[20-Nov-2026 17:17:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[20-Nov-2026 17:17:41 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[20-Nov-2026 17:17:42 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[20-Nov-2026 17:17:42 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[20-Nov-2026 17:17:42 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[20-Nov-2026 17:17:42 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[20-Nov-2026 17:17:42 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[20-Nov-2026 17:17:42 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[20-Nov-2026 17:17:42 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[20-Nov-2026 17:17:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[20-Nov-2026 17:17:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[20-Nov-2026 17:17:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[20-Nov-2026 17:17:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[20-Nov-2026 17:17:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[20-Nov-2026 17:17:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[20-Nov-2026 17:17:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[20-Nov-2026 17:17:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[20-Nov-2026 17:17:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[20-Nov-2026 17:17:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[20-Nov-2026 17:17:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[20-Nov-2026 17:17:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[20-Nov-2026 17:17:44 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[20-Nov-2026 17:17:44 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[20-Nov-2026 17:17:44 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[28-Nov-2026 10:04:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[28-Nov-2026 10:04:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[28-Nov-2026 10:04:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[28-Nov-2026 10:04:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[28-Nov-2026 10:04:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[28-Nov-2026 10:04:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[28-Nov-2026 10:04:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[28-Nov-2026 10:04:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[28-Nov-2026 10:04:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[28-Nov-2026 10:04:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[28-Nov-2026 10:04:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[28-Nov-2026 10:04:13 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[28-Nov-2026 10:04:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[28-Nov-2026 10:04:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[28-Nov-2026 10:04:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[28-Nov-2026 10:04:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[28-Nov-2026 10:04:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[28-Nov-2026 10:04:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[28-Nov-2026 10:04:58 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[28-Nov-2026 10:04:58 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[28-Nov-2026 10:04:58 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[28-Nov-2026 10:04:58 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[28-Nov-2026 10:04:59 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[28-Nov-2026 10:04:59 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[28-Nov-2026 10:04:59 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[28-Nov-2026 10:04:59 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[28-Nov-2026 10:04:59 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[28-Nov-2026 10:04:59 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[28-Nov-2026 10:04:59 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[28-Nov-2026 10:05:00 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[28-Nov-2026 10:05:00 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[28-Nov-2026 10:05:00 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[28-Nov-2026 10:05:00 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[28-Nov-2026 10:05:00 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[28-Nov-2026 10:05:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[28-Nov-2026 10:05:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[28-Nov-2026 10:05:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[28-Nov-2026 10:05:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[28-Nov-2026 10:05:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[28-Nov-2026 10:05:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[28-Nov-2026 10:05:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[28-Nov-2026 10:05:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[28-Nov-2026 20:48:56 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[28-Nov-2026 20:49:17 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[28-Nov-2026 20:49:17 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[28-Nov-2026 20:49:17 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[28-Nov-2026 20:49:17 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[28-Nov-2026 20:49:17 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[28-Nov-2026 20:49:17 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[28-Nov-2026 20:49:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[28-Nov-2026 20:49:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[28-Nov-2026 20:49:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[28-Nov-2026 20:49:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[28-Nov-2026 20:49:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[28-Nov-2026 20:49:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[28-Nov-2026 20:49:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[28-Nov-2026 20:49:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[28-Nov-2026 20:49:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[28-Nov-2026 20:49:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[28-Nov-2026 20:49:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[28-Nov-2026 20:49:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[28-Nov-2026 20:49:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[28-Nov-2026 20:49:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[28-Nov-2026 20:49:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[28-Nov-2026 20:49:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[28-Nov-2026 20:49:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[28-Nov-2026 20:49:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[28-Nov-2026 20:49:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[28-Nov-2026 20:49:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[28-Nov-2026 20:49:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[28-Nov-2026 20:49:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[28-Nov-2026 20:49:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[28-Nov-2026 20:49:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[30-Nov-2026 09:20:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[30-Nov-2026 09:20:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[30-Nov-2026 09:20:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[30-Nov-2026 09:20:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[30-Nov-2026 09:20:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[30-Nov-2026 09:20:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[30-Nov-2026 09:20:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[30-Nov-2026 09:20:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[30-Nov-2026 09:20:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[30-Nov-2026 09:20:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[30-Nov-2026 09:20:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[30-Nov-2026 11:05:22 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[30-Nov-2026 11:06:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[30-Nov-2026 11:06:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[30-Nov-2026 11:06:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[30-Nov-2026 11:06:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[30-Nov-2026 11:06:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[30-Nov-2026 11:06:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[30-Nov-2026 11:06:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[30-Nov-2026 11:06:01 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[30-Nov-2026 11:06:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[30-Nov-2026 11:06:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[30-Nov-2026 11:06:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[30-Nov-2026 11:06:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[30-Nov-2026 11:06:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[30-Nov-2026 11:06:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[30-Nov-2026 11:06:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[30-Nov-2026 11:06:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[30-Nov-2026 11:06:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[30-Nov-2026 11:06:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[30-Nov-2026 11:06:02 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[30-Nov-2026 11:06:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[30-Nov-2026 11:06:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[30-Nov-2026 11:06:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[30-Nov-2026 11:06:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[30-Nov-2026 11:06:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[30-Nov-2026 11:06:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[30-Nov-2026 11:06:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[30-Nov-2026 11:06:03 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[30-Nov-2026 11:06:04 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[30-Nov-2026 11:06:04 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[30-Nov-2026 11:06:04 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[30-Nov-2026 19:54:09 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[30-Nov-2026 19:54:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[30-Nov-2026 19:54:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[30-Nov-2026 19:54:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[30-Nov-2026 19:54:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[30-Nov-2026 19:54:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[30-Nov-2026 19:54:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[30-Nov-2026 19:54:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[30-Nov-2026 19:54:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[30-Nov-2026 19:54:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[30-Nov-2026 19:54:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[30-Nov-2026 19:54:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[30-Nov-2026 19:54:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[30-Nov-2026 19:54:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[30-Nov-2026 19:54:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[30-Nov-2026 19:54:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[30-Nov-2026 19:54:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[30-Nov-2026 19:54:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[30-Nov-2026 19:54:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[30-Nov-2026 19:54:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[30-Nov-2026 19:54:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[30-Nov-2026 19:54:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[30-Nov-2026 19:54:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[30-Nov-2026 19:54:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[30-Nov-2026 19:54:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[30-Nov-2026 19:54:11 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[30-Nov-2026 19:54:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[30-Nov-2026 19:54:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[30-Nov-2026 19:54:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[30-Nov-2026 19:54:12 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[30-Nov-2026 19:54:42 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[30-Nov-2026 19:54:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[30-Nov-2026 19:54:43 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[30-Nov-2026 19:54:44 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[30-Nov-2026 19:54:44 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[30-Nov-2026 19:54:44 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[30-Nov-2026 19:54:44 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[30-Nov-2026 19:54:45 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[30-Nov-2026 19:54:46 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[30-Nov-2026 19:54:46 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[30-Nov-2026 19:54:47 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[30-Nov-2026 19:54:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[30-Nov-2026 19:54:48 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[30-Nov-2026 19:54:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[30-Nov-2026 19:54:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[30-Nov-2026 19:54:49 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[30-Nov-2026 19:54:50 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[30-Nov-2026 19:54:51 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[30-Nov-2026 19:54:52 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[30-Nov-2026 19:54:52 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[30-Nov-2026 19:54:52 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[30-Nov-2026 19:54:52 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[30-Nov-2026 19:54:53 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[30-Nov-2026 19:54:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[30-Nov-2026 19:54:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[30-Nov-2026 19:54:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[30-Nov-2026 19:54:57 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[30-Nov-2026 19:54:58 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[02-Dec-2026 09:50:38 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[02-Dec-2026 09:50:38 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[02-Dec-2026 09:50:38 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[02-Dec-2026 09:50:38 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[02-Dec-2026 09:50:38 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[02-Dec-2026 09:50:38 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[02-Dec-2026 09:50:38 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[02-Dec-2026 09:50:38 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[02-Dec-2026 09:50:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[02-Dec-2026 09:50:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[02-Dec-2026 09:50:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[02-Dec-2026 09:50:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[02-Dec-2026 09:50:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[02-Dec-2026 09:50:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[02-Dec-2026 09:50:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[02-Dec-2026 09:50:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[02-Dec-2026 09:50:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[02-Dec-2026 09:50:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[02-Dec-2026 09:50:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[02-Dec-2026 09:50:54 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[02-Dec-2026 09:50:55 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[04-Dec-2026 05:04:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[04-Dec-2026 05:04:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[04-Dec-2026 05:04:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[04-Dec-2026 05:04:18 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[04-Dec-2026 05:04:19 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9
+[04-Dec-2026 05:05:05 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AppNotificationController.php on line 9
+[04-Dec-2026 05:05:05 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ArrivalGroupController.php on line 14
+[04-Dec-2026 05:05:05 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AirlineController.php on line 12
+[04-Dec-2026 05:05:06 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/AuthController.php on line 10
+[04-Dec-2026 05:05:06 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/BookingController.php on line 17
+[04-Dec-2026 05:05:06 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CityController.php on line 9
+[04-Dec-2026 05:05:06 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ClientController.php on line 11
+[04-Dec-2026 05:05:06 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/CompanyController.php on line 19
+[04-Dec-2026 05:05:07 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DashboardController.php on line 17
+[04-Dec-2026 05:05:07 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/DepartureGroupController.php on line 14
+[04-Dec-2026 05:05:07 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseController.php on line 8
+[04-Dec-2026 05:05:07 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FlightController.php on line 9
+[04-Dec-2026 05:05:07 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/ExpenseTransactionController.php on line 10
+[04-Dec-2026 05:05:08 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/FollowUpController.php on line 10
+[04-Dec-2026 05:05:08 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/LeadController.php on line 11
+[04-Dec-2026 05:05:08 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelAccommodationController.php on line 10
+[04-Dec-2026 05:05:08 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HajiGroupController.php on line 19
+[04-Dec-2026 05:05:08 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php:15
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/HotelController.php on line 15
+[04-Dec-2026 05:05:09 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php:19
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/PackageController.php on line 19
+[04-Dec-2026 05:05:09 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php:11
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoleController.php on line 11
+[04-Dec-2026 05:05:09 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomAllocationController.php on line 12
+[04-Dec-2026 05:05:09 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RoomInventoryController.php on line 12
+[04-Dec-2026 05:05:09 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/RouteController.php on line 8
+[04-Dec-2026 05:05:09 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainController.php on line 9
+[04-Dec-2026 05:05:09 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TrainingSessionController.php on line 9
+[04-Dec-2026 05:05:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TransactionController.php on line 12
+[04-Dec-2026 05:05:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/TravelRouteController.php on line 10
+[04-Dec-2026 05:05:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserActivityController.php on line 10
+[04-Dec-2026 05:05:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php:14
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/UserController.php on line 14
+[04-Dec-2026 05:05:10 UTC] PHP Fatal error:  Uncaught Error: Class "App\Http\Controllers\Controller" not found in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Http/Controllers/VehicleController.php on line 9

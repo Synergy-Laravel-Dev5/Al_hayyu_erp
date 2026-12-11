@@ -1,0 +1,228 @@
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[16-Nov-2026 07:35:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[16-Nov-2026 07:35:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[16-Nov-2026 07:35:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[19-Nov-2026 04:40:09 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[19-Nov-2026 04:41:47 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[19-Nov-2026 04:55:36 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[20-Nov-2026 17:17:44 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[20-Nov-2026 17:17:44 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[20-Nov-2026 17:17:44 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[28-Nov-2026 10:04:15 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[28-Nov-2026 10:04:15 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[28-Nov-2026 10:04:15 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[28-Nov-2026 10:05:06 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[28-Nov-2026 10:05:06 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[28-Nov-2026 10:05:06 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[28-Nov-2026 20:48:55 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[28-Nov-2026 20:48:55 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[28-Nov-2026 20:48:55 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[28-Nov-2026 20:49:20 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[28-Nov-2026 20:49:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[28-Nov-2026 20:49:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[30-Nov-2026 09:20:50 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[30-Nov-2026 09:20:50 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[30-Nov-2026 09:20:50 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[30-Nov-2026 11:06:06 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[30-Nov-2026 11:06:06 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[30-Nov-2026 11:06:06 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[30-Nov-2026 19:54:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[30-Nov-2026 19:54:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[30-Nov-2026 19:54:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[30-Nov-2026 19:55:07 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[30-Nov-2026 19:55:08 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[30-Nov-2026 19:55:09 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[02-Dec-2026 09:50:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[02-Dec-2026 09:50:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[02-Dec-2026 09:50:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[02-Dec-2026 09:50:57 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[02-Dec-2026 09:50:57 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[02-Dec-2026 09:50:57 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12
+[04-Dec-2026 05:05:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatConversation.php on line 9
+[04-Dec-2026 05:05:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatMessage.php on line 8
+[04-Dec-2026 05:05:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php:12
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/Chat/ChatParticipant.php on line 12

@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-Afuw Munazzam — Client Mobile App REST API Documentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --primary-light: #d1fae5;
+            --secondary: #6366f1;
+            --dark-bg: #0b0f19;
+            --dark-surface: #111827;
+            --dark-card: #182234;
+            --dark-border: #273549;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --method-get: #3b82f6;
+            --method-post: #10b981;
+            --method-put: #f59e0b;
+            --method-delete: #ef4444;
+            --sidebar-width: 320px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--dark-surface);
+            border-right: 1px solid var(--dark-border);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 22px 20px;
+            border-bottom: 1px solid var(--dark-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(17, 24, 39, 0.95);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .sidebar-brand i {
+            font-size: 26px;
+            color: var(--primary);
+        }
+
+        .sidebar-brand-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #10b981, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-brand-sub {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .nav-controls {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--dark-border);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 9px 12px 9px 34px;
+            border-radius: 8px;
+            border: 1px solid var(--dark-border);
+            background: var(--dark-card);
+            color: var(--text-main);
+            font-size: 12.5px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .nav-menu {
+            padding: 14px 12px;
+            flex: 1;
+        }
+
+        .nav-group-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #64748b;
+            padding: 14px 10px 6px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 6px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 500;
+            transition: all 0.15s ease;
+            margin-bottom: 2px;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--text-main);
+        }
+
+        .nav-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 2px 5px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .badge-get { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .badge-post { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+
+        /* Main Content */
+        .content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 36px 50px 100px;
+            max-width: 1400px;
+        }
+
+        .doc-header {
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .doc-title h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .doc-title p {
+            color: var(--text-muted);
+            font-size: 14.5px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .info-card {
+            background: var(--dark-surface);
+            border: 1px solid var(--dark-border);
+            border-radius: 10px;
+            padding: 16px 20px;
+        }
+
+        .info-card-label {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-card-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13.5px;
+            color: #38bdf8;
+            word-break: break-all;
+        }
+
+        .section-header {
+            margin: 40px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--dark-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .section-header i {
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .section-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            text-transform: uppercase;
+        }
+
+        /* Endpoint Card */
+        .endpoint-card {
+            background: var(--dark-surface);
+            border: 1px solid var(--dark-border);
+            border-radius: 12px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .endpoint-card:hover {
+            border-color: rgba(16, 185, 129, 0.4);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .endpoint-header {
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--dark-card);
+            border-bottom: 1px solid var(--dark-border);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .endpoint-path-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            flex-wrap: wrap;
+        }
+
+        .endpoint-method {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .method-get-bg { background: #1d4ed8; color: white; }
+        .method-post-bg { background: #059669; color: white; }
+
+        .endpoint-url {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .endpoint-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-left: 10px;
+        }
+
+        .auth-tag {
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .auth-tag-public {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+        }
+
+        .endpoint-body {
+            padding: 20px 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1050px) {
+            .endpoint-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .endpoint-details h4 {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 10px;
+        }
+
+        .param-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            margin-bottom: 16px;
+        }
+
+        .param-table th {
+            text-align: left;
+            padding: 6px 10px;
+            background: #0d131f;
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            border: 1px solid var(--dark-border);
+        }
+
+        .param-table td {
+            padding: 8px 10px;
+            border: 1px solid var(--dark-border);
+            color: #cbd5e1;
+        }
+
+        .param-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #38bdf8;
+            font-weight: 600;
+        }
+
+        .param-type {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .param-required {
+            font-size: 9.5px;
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.15);
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+
+        .param-optional {
+            font-size: 9.5px;
+            color: #64748b;
+            background: rgba(100, 116, 139, 0.15);
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        /* Code & Response Blocks */
+        .code-tabs {
+            background: #090d16;
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tab-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #131b2e;
+            padding: 6px 12px;
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .status-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+
+        .status-200 { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .status-401 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .status-403 { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid var(--dark-border);
+            color: var(--text-muted);
+            font-size: 11px;
+            padding: 4px 9px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .copy-btn:hover {
+            color: var(--text-main);
+            border-color: var(--primary);
+        }
+
+        pre {
+            margin: 0;
+            padding: 14px;
+            overflow-x: auto;
+            max-height: 380px;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #e2e8f0;
+            line-height: 1.5;
+        }
+
+        footer {
+            margin-top: 60px;
+            padding-top: 20px;
+            border-top: 1px solid var(--dark-border);
+            color: var(--text-muted);
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================== -->
+    <!-- SIDEBAR NAVIGATION -->
+    <!-- ========================================== -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-kaaba"></i>
+            <div>
+                <div class="sidebar-brand-title">Al-Afuw Munazzam</div>
+                <div class="sidebar-brand-sub">Client Mobile REST API</div>
+            </div>
+        </div>
+
+        <div class="nav-controls">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="apiSearch" placeholder="Search client endpoints..." oninput="filterEndpoints()">
+            </div>
+        </div>
+
+        <nav class="nav-menu" id="navMenu">
+            <!-- 1. Client Authentication -->
+            <div class="nav-group">
+                <div class="nav-group-title"><i class="fa-solid fa-user-lock"></i> 1. Client Authentication</div>
+                <a href="#auth-login" class="nav-item"><span class="nav-badge badge-post">POST</span> /api/login</a>
+                <a href="#auth-profile" class="nav-item"><span class="nav-badge badge-get">GET</span> /api/profile</a>
+                <a href="#auth-logout" class="nav-item"><span class="nav-badge badge-post">POST</span> /api/logout</a>
+            </div>
+
+            <!-- 2. Live ERP Pilgrim Bookings -->
+            <div class="nav-group">
+                <div class="nav-group-title"><i class="fa-solid fa-plane-departure"></i> 2. Pilgrim Live ERP Bookings</div>
+                <a href="#client-my-booking" class="nav-item"><span class="nav-badge badge-get">GET</span> /api/my-booking</a>
+                <a href="#client-my-bookings" class="nav-item"><span class="nav-badge badge-get">GET</span> /api/my-bookings</a>
+                <a href="#client-booking-id" class="nav-item"><span class="nav-badge badge-get">GET</span> /api/my-bookings/{id}</a>
+            </div>
+
+            <!-- 3. Company Tour Packages -->
+            <div class="nav-group">
+                <div class="nav-group-title"><i class="fa-solid fa-box-archive"></i> 3. Company Tour Packages</div>
+                <a href="#packages-hajj" class="nav-item"><span class="nav-badge badge-get">GET</span> /api/hajj-packages</a>
+                <a href="#packages-umrah" class="nav-item"><span class="nav-badge badge-get">GET</span> /api/umrah-packages</a>
+                <a href="#packages-domestic" class="nav-item"><span class="nav-badge badge-get">GET</span> /api/domestic-packages</a>
+                <a href="#packages-international" class="nav-item"><span class="nav-badge badge-get">GET</span> /api/international-packages</a>
+            </div>
+
+            <!-- 4. Assigned Company / HGO -->
+            <div class="nav-group">
+                <div class="nav-group-title"><i class="fa-solid fa-building"></i> 4. Assigned Company / HGO</div>
+                <a href="#hgo-details" class="nav-item"><span class="nav-badge badge-get">GET</span> /api/hgos</a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- MAIN CONTENT AREA -->
+    <!-- ========================================== -->
+    <main class="content">
+
+        <!-- Top Header -->
+        <header class="doc-header">
+            <div class="doc-title">
+                <h1>Client Mobile App — REST API Documentation</h1>
+                <p>Complete API endpoints specification for Al-Afuw Pilgrim Mobile Application (Flutter, React Native, iOS, Android).</p>
+            </div>
+        </header>
+
+        <!-- Quick Info Cards -->
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-card-label"><i class="fa-solid fa-key"></i> Client Login Password</div>
+                <div class="info-card-value">123456 (Default for all ERP Clients)</div>
+            </div>
+            <div class="info-card">
+                <div class="info-card-label"><i class="fa-solid fa-shield-halved"></i> Auth Header</div>
+                <div class="info-card-value">Authorization: Bearer {token}</div>
+            </div>
+            <div class="info-card">
+                <div class="info-card-label"><i class="fa-solid fa-lock"></i> Privacy &amp; Isolation</div>
+                <div class="info-card-value">Client strictly sees only their own company &amp; booking</div>
+            </div>
+        </div>
+
+        <!-- Workflow Banner -->
+        <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 10px; padding: 18px 22px; margin-bottom: 30px;">
+            <h4 style="color: #34d399; margin-bottom: 8px; font-size: 14.5px;"><i class="fa-solid fa-circle-info"></i> How Client Login &amp; Live Data Works:</h4>
+            <ol style="font-size: 13px; color: var(--text-muted); margin-left: 20px; line-height: 1.8;">
+                <li>When a booking is created or updated in the Admin ERP, the <strong>Main Passenger's Email</strong> is automatically registered in the system with default password <code>123456</code>.</li>
+                <li>The Client opens the Mobile App and logs in via <code>POST /api/login</code> with their <strong>Email</strong> and password <code>123456</code>.</li>
+                <li>The app saves the returned Bearer <code>token</code> and immediately calls <code>GET /api/my-booking</code>.</li>
+                <li>The app displays full live booking data: Main Pilgrim profile, companion passengers, assigned HGO/Company, flights, hotels, ground transport, visas, payment receipts, and package inclusions.</li>
+            </ol>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SECTION 1: AUTHENTICATION -->
+        <!-- ========================================== -->
+        <div class="section-header" id="sec-auth">
+            <div class="section-header-title">
+                <i class="fa-solid fa-user-lock"></i>
+                <h2>1. Client Authentication</h2>
+            </div>
+            <span class="section-tag">Auth</span>
+        </div>
+
+        <!-- POST /api/login -->
+        <article class="endpoint-card" id="auth-login">
+            <div class="endpoint-header">
+                <div class="endpoint-path-wrap">
+                    <span class="endpoint-method method-post-bg">POST</span>
+                    <span class="endpoint-url">/api/login</span>
+                    <span class="auth-tag auth-tag-public"><i class="fa-solid fa-unlock"></i> Public</span>
+                    <span class="endpoint-desc">Client login using Main Passenger's Email &amp; Password 123456</span>
+                </div>
+            </div>
+            <div class="endpoint-body">
+                <div class="endpoint-details">
+                    <h4>Request Body (JSON / Form Data)</h4>
+                    <table class="param-table">
+                        <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td><span class="param-name">email</span> <span class="param-required">Req</span></td><td><span class="param-type">string (email)</span></td><td>Main Passenger's email from ERP booking</td></tr>
+                            <tr><td><span class="param-name">password</span> <span class="param-required">Req</span></td><td><span class="param-type">string</span></td><td>Default: <code>123456</code></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="code-tabs">
+                    <div class="tab-header">
+                        <span class="status-badge status-200">200 OK</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><code>{
+  "success": true,
+  "message": "Login successful.",
+  "token": "15|nxsWxG0IjYGMrJ3d6AVgJ3MM4lvSnBj35EUnKDQogTSt2L6Q",
+  "user": {
+    "id": 15,
+    "name": "Ahmed Rais",
+    "email": "client@example.com",
+    "phone": "03001234567",
+    "user_type": "client",
+    "role": "user",
+    "status": "active",
+    "company_name": "SAJJAD TRAVELS AND TOURS PVT LTD",
+    "hgo_id": 2
+  }
+}</code></pre>
+                </div>
+            </div>
+        </article>
+
+        <!-- GET /api/profile -->
+        <article class="endpoint-card" id="auth-profile">
+            <div class="endpoint-header">
+                <div class="endpoint-path-wrap">
+                    <span class="endpoint-method method-get-bg">GET</span>
+                    <span class="endpoint-url">/api/profile</span>
+                    <span class="auth-tag"><i class="fa-solid fa-lock"></i> Bearer Token</span>
+                    <span class="endpoint-desc">Get current logged-in client profile &amp; linked company</span>
+                </div>
+            </div>
+            <div class="endpoint-body">
+                <div class="endpoint-details">
+                    <h4>Headers Required</h4>
+                    <table class="param-table">
+                        <thead><tr><th>Header</th><th>Value</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td><span class="param-name">Authorization</span> <span class="param-required">Req</span></td><td><code>Bearer {token}</code></td><td>Bearer token from <code>/api/login</code></td></tr>
+                            <tr><td><span class="param-name">Accept</span> <span class="param-required">Req</span></td><td><code>application/json</code></td><td>JSON response</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="code-tabs">
+                    <div class="tab-header">
+                        <span class="status-badge status-200">200 OK</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><code>{
+  "success": true,
+  "user": {
+    "id": 15,
+    "name": "Ahmed Rais",
+    "email": "client@example.com",
+    "phone": "03001234567",
+    "passport": "QE1184711",
+    "cnic": "35201-1234567-1",
+    "user_type": "client",
+    "status": "active",
+    "hgo_id": 2,
+    "hgo": {
+      "id": 2,
+      "company_name": "SAJJAD TRAVELS AND TOURS PVT LTD",
+      "phone": "+923001112233",
+      "logo_url": "https://al-afuw.com/uploads/companies/logo.png"
+    }
+  }
+}</code></pre>
+                </div>
+            </div>
+        </article>
+
+        <!-- POST /api/logout -->
+        <article class="endpoint-card" id="auth-logout">
+            <div class="endpoint-header">
+                <div class="endpoint-path-wrap">
+                    <span class="endpoint-method method-post-bg">POST</span>
+                    <span class="endpoint-url">/api/logout</span>
+                    <span class="auth-tag"><i class="fa-solid fa-lock"></i> Bearer Token</span>
+                    <span class="endpoint-desc">Logout and invalidate current session token</span>
+                </div>
+            </div>
+            <div class="endpoint-body">
+                <div class="endpoint-details">
+                    <h4>Headers Required</h4>
+                    <p style="color: var(--text-muted); font-size: 13px;">Pass <code>Authorization: Bearer {token}</code> header.</p>
+                </div>
+                <div class="code-tabs">
+                    <div class="tab-header">
+                        <span class="status-badge status-200">200 OK</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><code>{
+  "success": true,
+  "message": "Logged out successfully."
+}</code></pre>
+                </div>
+            </div>
+        </article>
+
+        <!-- ========================================== -->
+        <!-- SECTION 2: PILGRIM LIVE ERP BOOKINGS -->
+        <!-- ========================================== -->
+        <div class="section-header" id="sec-client-bookings">
+            <div class="section-header-title">
+                <i class="fa-solid fa-plane-departure"></i>
+                <h2>2. Pilgrim Live ERP Bookings (Hotels, Flights, Visas, Transport, Financials)</h2>
+            </div>
+            <span class="section-tag">Live 360° View</span>
+        </div>
+
+        <!-- GET /api/my-booking -->
+        <article class="endpoint-card" id="client-my-booking">
+            <div class="endpoint-header">
+                <div class="endpoint-path-wrap">
+                    <span class="endpoint-method method-get-bg">GET</span>
+                    <span class="endpoint-url">/api/my-booking</span>
+                    <span class="auth-tag"><i class="fa-solid fa-lock"></i> Bearer Token</span>
+                    <span class="endpoint-desc">Get logged-in pilgrim's latest active booking details (360° Complete View)</span>
+                </div>
+            </div>
+            <div class="endpoint-body">
+                <div class="endpoint-details">
+                    <h4>Headers Required</h4>
+                    <table class="param-table">
+                        <thead><tr><th>Header</th><th>Value</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td><span class="param-name">Authorization</span> <span class="param-required">Req</span></td><td><code>Bearer {token}</code></td><td>Bearer token from <code>/api/login</code></td></tr>
+                            <tr><td><span class="param-name">Accept</span> <span class="param-required">Req</span></td><td><code>application/json</code></td><td>JSON response</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="margin-top: 16px;">What's Included in Response:</h4>
+                    <ul style="color: var(--text-muted); font-size: 12.5px; padding-left: 18px; margin-top: 6px; line-height: 1.8;">
+                        <li><strong>voucher_url, pdf_url, agreement_url, agreement_signature_url:</strong> Direct downloadable links for official Voucher, Booking PDF, and signed Hajj Agreement.</li>
+                        <li><strong>my_pilgrim_profile:</strong> Full CNIC, Passport, Hajj App No, Nominee, Documents (Photos, Passports, Medical Certificate).</li>
+                        <li><strong>all_passengers:</strong> List of all companion pilgrims in this booking with Father Name, Passport, CNIC, and Photo URLs.</li>
+                        <li><strong>package_accommodations:</strong> Star ratings, distance from Haram in meters, check-in/out dates, Ziarat tours, and religious lectures.</li>
+                        <li><strong>mina_camp &amp; arafat_camp:</strong> Dedicated Mina camp number, bedding type (sofa bed), buffet food, and European AC tent in Arafat.</li>
+                        <li><strong>hotels:</strong> Makkah, Madinah, Azizia hotels with check-in, check-out, room types, and voucher download URLs.</li>
+                        <li><strong>flights:</strong> Departure and Arrival airline, flight number, PNR, dates, times, and ticket attachment download URL.</li>
+                        <li><strong>ground_transports:</strong> Bus, Haramain Bullet Train, and private transport details with route and ticket attachments.</li>
+                        <li><strong>visas:</strong> Passport number, applicant name, issuing company, embassy destination, approval status, and visa attachment download URLs.</li>
+                        <li><strong>financials:</strong> Total package price, discount, total received/paid, remaining balance, and full transactions array (amount, payment_type, payment_date, reference_number, proof_of_payment_url, notes, status).</li>
+                        <li><strong>package_inclusions:</strong> Maktab number, Mina/Office addresses, camp zone, food &amp; qurbani status, giveaways, and training schedules.</li>
+                    </ul>
+                </div>
+                <div class="code-tabs">
+                    <div class="tab-header">
+                        <span class="status-badge status-200">200 OK</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><code>{
+  "success": true,
+  "booking": {
+    "id": 69,
+    "booking_number": "BK-2027-00069",
+    "package_name": "STT-SHORT-01-2027",
+    "package_year": "2027",
+    "package_type": "hajj",
+    "status": "approved",
+    "no_of_pax": 4,
+    "voucher_number": "VOUCH-7890",
+    "card_number": "CARD-4567",
+    "care_of": "Waseem Riaz",
+    "phone": "+923001234567",
+    "emergency_phone": "+923135893777",
+    "created_at": "2026-09-18T12:00:00Z",
+    "voucher_url": "https://al-afuw.com/booking/voucher/69",
+    "pdf_url": "https://al-afuw.com/booking/pdf/69",
+    "agreement_url": "https://al-afuw.com/booking/69/hajj-agreement",
+    "agreement_signature_url": "https://al-afuw.com/assets/images/signatures/sig_69.png",
+    "company": {
+      "id": 2,
+      "name": "SAJJAD TRAVELS AND TOURS PVT LTD",
+      "company_name": "SAJJAD TRAVELS AND TOURS PVT LTD",
+      "email": "info@sajjadtravels.com",
+      "phone": "+923001112233",
+      "address": "Lahore, Pakistan",
+      "logo_url": "https://al-afuw.com/uploads/companies/logo.png"
+    },
+    "my_pilgrim_profile": {
+      "id": 158,
+      "full_name": "Ahmed Rais",
+      "surname": "Ahmed",
+      "given_name": "Rais",
+      "father_name": "Syed Muhammad Saeed",
+      "dob": "1975-02-14",
+      "gender": "male",
+      "city": "Lahore",
+      "blood_group": "O+",
+      "passport_number": "QE1184711",
+      "passport_issue_date": "2022-01-10",
+      "passport_expiry_date": "2032-01-09",
+      "cnic": "35201-1234567-1",
+      "hajj_app_no": "HAJJ-2027-00056642",
+      "phone": "03001234567",
+      "email": "client@example.com",
+      "nominee_name": "Muhammad Assad",
+      "nominee_relation": "Son",
+      "nominee_cnic": "35201-7654321-1",
+      "nominee_mobile": "+923135893777",
+      "documents": {
+        "photo": "https://al-afuw.com/storage/bookings/persons/photo/sample.jpg",
+        "passport_photo": "https://al-afuw.com/storage/bookings/persons/passport_photo/sample.jpg",
+        "cnic_front": "https://al-afuw.com/storage/bookings/persons/cnic_front/sample.jpg",
+        "cnic_back": "https://al-afuw.com/storage/bookings/persons/cnic_back/sample.jpg",
+        "medical_certificate": "https://al-afuw.com/storage/bookings/persons/medical_certificate/sample.jpg"
+      }
+    },
+    "all_passengers": [
+      {
+        "id": 158,
+        "full_name": "Ahmed Rais",
+        "surname": "Ahmed",
+        "given_name": "Rais",
+        "father_name": "Syed Muhammad Saeed",
+        "gender": "male",
+        "passport_number": "QE1184711",
+        "cnic": "35201-1234567-1",
+        "hajj_app_no": "HAJJ-2027-00056642",
+        "phone": "03001234567",
+        "photo_url": "https://al-afuw.com/storage/bookings/persons/photo/sample.jpg"
+      },
+      {
+        "id": 159,
+        "full_name": "Tahira Ahmed",
+        "surname": "Ahmed",
+        "given_name": "Tahira",
+        "father_name": "Muhammad Aslam",
+        "gender": "female",
+        "passport_number": "AD1151032",
+        "cnic": "35201-7654321-2",
+        "hajj_app_no": "HAJJ-2027-00056643",
+        "phone": null,
+        "photo_url": "https://al-afuw.com/storage/bookings/persons/photo/sample2.jpg"
+      }
+    ],
+    "package_accommodations": [
+      {
+        "id": 10,
+        "place": "Makkah",
+        "accommodation_type": "Hotel",
+        "saudi_star_rating": "5",
+        "hotel_name": "Clock Royal Tower Makkah",
+        "distance_meters": 50,
+        "camp": null,
+        "arafat": null,
+        "sharing": "Quad Sharing",
+        "sharing_type": "Quad",
+        "bedding": "Single Bed",
+        "nights": 9,
+        "days": 9,
+        "check_in": "2027-06-01",
+        "check_out": "2027-06-10",
+        "azizia_date": null,
+        "food_package": "Full Board Buffet",
+        "shuttle": "No",
+        "makkah_ziarat": "Yes",
+        "madinah_ziarat": "No",
+        "group_ziarat": "Yes",
+        "religious_lectures": "Yes",
+        "distribution": "Yes",
+        "note": "Opposite Gate #1 King Abdulaziz"
+      }
+    ],
+    "mina_camp": {
+      "place": "Mina",
+      "camp_number": "Camp 48-B",
+      "sharing": "Quad Sharing",
+      "bedding": "Sofa Bed Convertible",
+      "nights": 5,
+      "food": "Full Board Buffet 3 Times",
+      "shuttle": "Available"
+    },
+    "arafat_camp": {
+      "place": "Arafat",
+      "tent_info": "European AC Tent",
+      "food": "Hot Meal Packets & Refreshments",
+      "shuttle": "Available"
+    },
+    "hotels": [
+      {
+        "id": 12,
+        "location": "Makkah",
+        "hotel_name": "Clock Royal Tower Makkah",
+        "no_of_nights": 9,
+        "room_type": "Quad Sharing",
+        "no_of_rooms": 1,
+        "check_in": "2027-06-01",
+        "check_out": "2027-06-10",
+        "voucher_url": "https://al-afuw.com/storage/bookings/hotels/voucher_makkah.pdf"
+      },
+      {
+        "id": 13,
+        "location": "Madinah",
+        "hotel_name": "Oberoi Madinah",
+        "no_of_nights": 8,
+        "room_type": "Quad Sharing",
+        "no_of_rooms": 1,
+        "check_in": "2027-06-10",
+        "check_out": "2027-06-18",
+        "voucher_url": "https://al-afuw.com/storage/bookings/hotels/voucher_madinah.pdf"
+      }
+    ],
+    "flights": {
+      "departure": {
+        "date": "2027-05-30",
+        "flight_no": "SV-733",
+        "time": "04:30 AM",
+        "airline": "Saudia Airlines",
+        "pnr": "SAU789PK"
+      },
+      "arrival": {
+        "date": "2027-06-20",
+        "flight_no": "SV-732",
+        "time": "18:45 PM",
+        "airline": "Saudia Airlines",
+        "pnr": "SAU789PK"
+      },
+      "attachment_url": "https://al-afuw.com/storage/bookings/flight_attachment/e_ticket.pdf"
+    },
+    "ground_transports": [
+      {
+        "id": 8,
+        "route": "Makkah to Madinah",
+        "transport_type": "Haramain High Speed Train",
+        "notes": "Train #402, Coach 3, Seat 12A",
+        "ticket_url": "https://al-afuw.com/storage/bookings/transports/train_ticket.pdf"
+      }
+    ],
+    "visas": [
+      {
+        "id": 22,
+        "passport_number": "QE1184711",
+        "given_name": "Ahmed Rais",
+        "company": "Ministry of Hajj Saudi Arabia",
+        "send_to": "Saudi Embassy Islamabad",
+        "status": "Approved",
+        "attachment_url": "https://al-afuw.com/storage/bookings/visas/visa_e_copy.pdf"
+      }
+    ],
+    "financials": {
+      "package_cost": 1750000.00,
+      "extra_facilities_amount": 0.00,
+      "discount": 50000.00,
+      "discount_reason": "Early Bird Discount",
+      "total_amount": 6950000.00,
+      "total_received": 3500000.00,
+      "total_paid": 3500000.00,
+      "balance": 3450000.00,
+      "payment_mode": "Online / Bank Transfer",
+      "receipt_no": "RCP-2027-890",
+      "payment_proof_url": "https://al-afuw.com/assets/images/transaction_proofs/proof.jpg",
+      "transactions": [
+        {
+          "id": 1,
+          "transaction_id": "TRX-7890",
+          "amount": 3500000.00,
+          "payment_type": "Bank Transfer",
+          "payment_mode": "Bank Transfer",
+          "payment_date": "2026-09-18",
+          "reference_number": "FT-987654321",
+          "proof_of_payment_url": "https://al-afuw.com/assets/images/transaction_proofs/proof.jpg",
+          "notes": "First Advance Payment 50%",
+          "status": "confirmed",
+          "date": "2026-09-18"
+        }
+      ]
+    },
+    "package_inclusions": {
+      "id": 5,
+      "name": "STT-SHORT-01-2027",
+      "code": "STT-S-01-2027",
+      "year": "2027",
+      "maktab": "C",
+      "maktab_number": "Maktab 48",
+      "maktab_address": "Street 12, Mina, Makkah",
+      "office_address": "Building 4, Al-Aziziyah, Makkah",
+      "zone": "ZONE 5",
+      "food_included": true,
+      "ticket_included": true,
+      "qurbani_included": true,
+      "giveaways": ["Ihram Set", "Backpack", "Water Bottle", "Umbrella", "Shoe Bag"],
+      "training_sessions": [
+        {
+          "title": "Hajj Rituals &amp; Medical Guidelines Training",
+          "date": "2027-05-15",
+          "time": "10:00 AM",
+          "location": "Pearl Continental Hotel, Grand Ballroom, Lahore"
+        }
+      ]
+    }
+  }
+}</code></pre>
+                </div>
+            </div>
+        </article>
+
+        <!-- GET /api/my-bookings -->
+        <article class="endpoint-card" id="client-my-bookings">
+            <div class="endpoint-header">
+                <div class="endpoint-path-wrap">
+                    <span class="endpoint-method method-get-bg">GET</span>
+                    <span class="endpoint-url">/api/my-bookings</span>
+                    <span class="auth-tag"><i class="fa-solid fa-lock"></i> Bearer Token</span>
+                    <span class="endpoint-desc">List all bookings of logged-in pilgrim</span>
+                </div>
+            </div>
+            <div class="endpoint-body">
+                <div class="endpoint-details">
+                    <h4>Overview</h4>
+                    <p>Returns summary array of all bookings belonging to the logged-in client.</p>
+                </div>
+                <div class="code-tabs">
+                    <div class="tab-header">
+                        <span class="status-badge status-200">200 OK</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><code>{
+  "success": true,
+  "count": 1,
+  "bookings": [
+    {
+      "id": 69,
+      "booking_number": "BK-2027-00069",
+      "package_name": "STT-SHORT-01-2027",
+      "package_year": "2027",
+      "package_type": "hajj",
+      "status": "approved",
+      "no_of_pax": 4,
+      "company_name": "SAJJAD TRAVELS AND TOURS PVT LTD",
+      "total_amount": 7000000.00,
+      "total_paid": 3465000.00,
+      "balance": 3535000.00,
+      "created_at": "2026-09-18T12:00:00Z"
+    }
+  ]
+}</code></pre>
+                </div>
+            </div>
+        </article>
+
+        <!-- GET /api/my-bookings/{id} -->
+        <article class="endpoint-card" id="client-booking-id">
+            <div class="endpoint-header">
+                <div class="endpoint-path-wrap">
+                    <span class="endpoint-method method-get-bg">GET</span>
+                    <span class="endpoint-url">/api/my-bookings/{id}</span>
+                    <span class="auth-tag"><i class="fa-solid fa-lock"></i> Bearer Token</span>
+                    <span class="endpoint-desc">Get specific booking breakdown by ID</span>
+                </div>
+            </div>
+            <div class="endpoint-body">
+                <div class="endpoint-details">
+                    <h4>Path Parameters</h4>
+                    <table class="param-table">
+                        <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+                        <tbody>
+                            <tr><td><span class="param-name">id</span> <span class="param-required">Req</span></td><td><span class="param-type">integer</span></td><td>Booking ID (e.g. <code>69</code>)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="code-tabs">
+                    <div class="tab-header">
+                        <span class="status-badge status-200">200 OK</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><code>{
+  "success": true,
+  "booking": {
+    "id": 69,
+    "booking_number": "BK-2027-00069",
+    "package_name": "STT-SHORT-01-2027",
+    "status": "approved",
+    "my_pilgrim_profile": { ... },
+    "all_passengers": [ ... ],
+    "hotels": [ ... ],
+    "flights": { ... },
+    "ground_transports": [ ... ],
+    "visas": [ ... ],
+    "financials": { ... },
+    "package_inclusions": { ... }
+  }
+}</code></pre>
+                </div>
+            </div>
+        </article>
+
+        <!-- ========================================== -->
+        <!-- SECTION 3: COMPANY TOUR PACKAGES -->
+        <!-- ========================================== -->
+        <div class="section-header" id="sec-packages">
+            <div class="section-header-title">
+                <i class="fa-solid fa-box-archive"></i>
+                <h2>3. Company Tour Packages (Scoped to Assigned HGO)</h2>
+            </div>
+            <span class="section-tag">Packages</span>
+        </div>
+
+        <!-- GET /api/hajj-packages -->
+        <article class="endpoint-card" id="packages-hajj">
+            <div class="endpoint-header">
+                <div class="endpoint-path-wrap">
+                    <span class="endpoint-method method-get-bg">GET</span>
+                    <span class="endpoint-url">/api/hajj-packages</span>
+                    <span class="auth-tag"><i class="fa-solid fa-lock"></i> Bearer Token</span>
+                    <span class="endpoint-desc">List active Hajj packages of client's assigned company</span>
+                </div>
+            </div>
+            <div class="endpoint-body">
+                <div class="endpoint-details">
+                    <h4>Overview</h4>
+                    <p>Returns active Hajj packages belonging to the client's assigned company.</p>
+                </div>
+                <div class="code-tabs">
+                    <div class="tab-header">
+                        <span class="status-badge status-200">200 OK</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><code>{
+  "success": true,
+  "count": 1,
+  "packages": [
+    {
+      "id": 1,
+      "title": "Executive 14-Day VIP Hajj Package",
+      "subtitle": "5-Star Clock Tower & Oberoi Madinah",
+      "package_type": "hajj",
+      "maktab_category": "Category A",
+      "zone": "Zone 1 (Near Jamarat)",
+      "total_days": 14,
+      "features": ["Direct Saudi Airline Flight", "Private VIP Tent in Mina", "Buffet Meals 3 Times"]
+    }
+  ]
+}</code></pre>
+                </div>
+            </div>
+        </article>
+
+        <!-- GET /api/umrah-packages -->
+        <article class="endpoint-card" id="packages-umrah">
+            <div class="endpoint-header">
+                <div class="endpoint-path-wrap">
+                    <span class="endpoint-method method-get-bg">GET</span>
+                    <span class="endpoint-url">/api/umrah-packages</span>
+                    <span class="auth-tag"><i class="fa-solid fa-lock"></i> Bearer Token</span>
+                    <span class="endpoint-desc">List active Umrah packages of client's assigned company</span>
+                </div>
+            </div>
+            <div class="endpoint-body">
+                <div class="endpoint-details">
+                    <h4>Overview</h4>
+                    <p>Returns active Umrah packages belonging to the client's assigned company.</p>
+                </div>
+                <div class="code-tabs">
+                    <div class="tab-header">
+                        <span class="status-badge status-200">200 OK</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><code>{
+  "success": true,
+  "count": 1,
+  "packages": [
+    {
+      "id": 2,
+      "title": "15 Days Premium Umrah Package",
+      "package_type": "umrah",
+      "duration_days": 15,
+      "makkah_hotel": "Swissotel Makkah",
+      "madinah_hotel": "Anwar Al Madinah Movenpick"
+    }
+  ]
+}</code></pre>
+                </div>
+            </div>
+        </article>
+
+        <!-- GET /api/domestic-packages & /api/international-packages -->
+        <article class="endpoint-card" id="packages-domestic">
+            <div class="endpoint-header">
+                <div class="endpoint-path-wrap">
+                    <span class="endpoint-method method-get-bg">GET</span>
+                    <span class="endpoint-url">/api/domestic-packages, /api/international-packages</span>
+                    <span class="auth-tag"><i class="fa-solid fa-lock"></i> Bearer Token</span>
+                    <span class="endpoint-desc">List domestic &amp; international holiday tour packages</span>
+                </div>
+            </div>
+            <div class="endpoint-body">
+                <div class="endpoint-details">
+                    <h4>Overview</h4>
+                    <p>Returns domestic (Northern Areas, Skardu, Hunza) &amp; international tour packages for the client's company.</p>
+                </div>
+                <div class="code-tabs">
+                    <div class="tab-header">
+                        <span class="status-badge status-200">200 OK</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><code>{
+  "success": true,
+  "count": 1,
+  "packages": [
+    {
+      "id": 5,
+      "title": "7 Days Baku Azerbaijan Tour",
+      "destination_country": "Azerbaijan",
+      "destination_city": "Baku",
+      "duration_days": 7
+    }
+  ]
+}</code></pre>
+                </div>
+            </div>
+        </article>
+
+        <!-- ========================================== -->
+        <!-- SECTION 4: ASSIGNED COMPANY / HGO -->
+        <!-- ========================================== -->
+        <div class="section-header" id="sec-hgos">
+            <div class="section-header-title">
+                <i class="fa-solid fa-building"></i>
+                <h2>4. Assigned Company / HGO Details</h2>
+            </div>
+            <span class="section-tag">Company</span>
+        </div>
+
+        <!-- GET /api/hgos -->
+        <article class="endpoint-card" id="hgo-details">
+            <div class="endpoint-header">
+                <div class="endpoint-path-wrap">
+                    <span class="endpoint-method method-get-bg">GET</span>
+                    <span class="endpoint-url">/api/hgos</span>
+                    <span class="auth-tag"><i class="fa-solid fa-lock"></i> Bearer Token</span>
+                    <span class="endpoint-desc">Get client's assigned company / agency details</span>
+                </div>
+            </div>
+            <div class="endpoint-body">
+                <div class="endpoint-details">
+                    <h4>Overview</h4>
+                    <p>Returns the single company (HGO) assigned to the client.</p>
+                </div>
+                <div class="code-tabs">
+                    <div class="tab-header">
+                        <span class="status-badge status-200">200 OK</span>
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                    </div>
+                    <pre><code>{
+  "success": true,
+  "count": 1,
+  "hgos": [
+    {
+      "id": 2,
+      "name": "SAJJAD TRAVELS AND TOURS PVT LTD",
+      "company_name": "SAJJAD TRAVELS AND TOURS PVT LTD",
+      "email": "info@sajjadtravels.com",
+      "phone": "+923001112233",
+      "logo_url": "https://al-afuw.com/uploads/companies/logo.png"
+    }
+  ]
+}</code></pre>
+                </div>
+            </div>
+        </article>
+
+        <!-- Footer -->
+        <footer>
+            <div>&copy; 2026 Al-Afuw Munazzam. All rights reserved.</div>
+            <div>Exclusively for Client Mobile App Integration.</div>
+        </footer>
+    </main>
+
+    <script>
+        function filterEndpoints() {
+            const query = document.getElementById('apiSearch').value.toLowerCase();
+            const cards = document.querySelectorAll('.endpoint-card');
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                if (text.includes(query)) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function copyCode(btn) {
+            const code = btn.closest('.code-tabs').querySelector('code').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check" style="color: #10b981;"></i> Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

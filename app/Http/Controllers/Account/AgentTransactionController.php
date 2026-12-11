@@ -1,0 +1,1125 @@
+<?php
+
+namespace App\Http\Controllers\Account;
+
+use App\Http\Controllers\Controller;
+use App\Models\AccountUser;
+use App\Models\AccountClient;
+use App\Models\AccountClientPayment;
+use App\Models\AccountUserActivity;
+
+use App\Models\Account;
+use App\Models\AgentTransaction;
+use App\Models\HajjSeason;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+
+class AgentTransactionController extends Controller
+{
+    /**
+     * Display a listing of the transactions.
+     */
+    public function index(Request $request)
+    {
+        $user = Auth::guard('account')->user();
+        $userId = $user->id;
+        $roleId = $user->role_id;
+
+        $uniqueAgents = AccountUser::where('role_id', 2)
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->get();
+
+        $banks = \App\Models\Bank::select('id', 'name', 'account_no')->orderBy('name')->get();
+
+        $query = AgentTransaction::whereNotNull('user_id')
+            ->where('pop', 0)
+            ->with([
+                'agent:id,name',
+                'account:id,name',
+                'hajjSeason:id,name',
+                'client:id,name,passport_no',
+                'bank:id,name,account_no'
+            ])
+            ->orderBy('transaction_date', 'desc')
+            ->orderBy('id', 'desc');
+
+        if ($roleId == 2) {
+            $query->where('user_id', $userId);
+        } elseif ($request->filled('agent_id')) {
+            $query->where('user_id', $request->agent_id);
+        } elseif ($request->has('user')) {
+            $query->where('user_id', $request->input('user'));
+        }
+
+        if ($selectedSeasonId = session('selected_hajj_season_id')) {
+            $query->where('hajj_season_id', $selectedSeasonId);
+        }
+
+        if ($request->filled('reference_no')) {
+            $query->where('reference_no', 'like', '%' . trim($request->reference_no) . '%');
+        }
+
+        if ($request->filled('from_date') && $request->filled('to_date')) {
+            $query->whereBetween('transaction_date', [$request->from_date, $request->to_date]);
+        }
+
+        if ($request->filled('bank_id')) {
+            $query->where('bank_id', $request->bank_id);
+        }
+
+        $transactions = $query->get();
+
+        return view('account.agent_transactions.index', compact('transactions', 'uniqueAgents', 'banks'));
+    }
+
+    public function create()
+    {
+        if (Auth::guard('account')->user()->role_id == 1) {
+            // admin
+            $agents = AccountUser::where('role_id', 2)->get();
+        } else {
+            // agent
+            $agents = AccountUser::where('id', Auth::guard('account')->id())->get();
+        }
+
+        $accounts = Account::orderBy('name')->get();
+        $seasons = \App\Models\HajjSeason::where('id', session('selected_hajj_season_id'))->get();
+        if ($seasons->isEmpty()) {
+            $seasons = \App\Models\HajjSeason::where('is_active', true)->get();
+        }
+        $selectedSeasonId = session('selected_hajj_season_id');
+        return view('account.agent_transactions.create', compact('agents', 'accounts', 'seasons', 'selectedSeasonId'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'agent_id' => 'nullable|exists:account_users,id',
+            'refrence' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('agent_transactions', 'reference_no')->whereNull('deleted_at'),
+            ],
+            'amount' => 'required|numeric|min:0',
+            'roe' => 'required|numeric|min:0',
+            'currency' => 'required|in:PKR,USD,SAR',
+            'transaction_type' => 'required|in:Credit,Debit',
+            'reason' => 'nullable|string|max:1000',
+            'tax' => 'nullable|numeric|min:0',
+            'remittence_tax' => 'nullable|numeric|min:0',
+            'third_tax' => 'nullable|numeric|min:0',
+            'client_id' => 'nullable|integer|exists:account_clients,id',
+            'hajj_season_id' => 'nullable|integer|exists:hajj_seasons,id',
+            'transaction_date' => 'nullable|date',
+            'file' => 'nullable|file|mimes:jpg,jpeg,png,webp,jfif,pdf,doc,docx|max:204800',
+            'bank_statement' => 'nullable|file|mimes:jpg,jpeg,png,webp,jfif,pdf,doc,docx|max:204800',
+            'bank_id' => 'required|integer|exists:banks,id',
+            'account_id' => 'required|integer|exists:accounts,id',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $seasonId = $request->hajj_season_id ?? session('selected_hajj_season_id');
+            if (!$seasonId) {
+                $activeSeason = \App\Models\HajjSeason::getActiveSeason();
+                $seasonId = $activeSeason ? $activeSeason->id : null;
+            }
+
+            $agentId = $request->agent_id ?? $request->user_id ?? Auth::guard('account')->id();
+            $agent = AccountUser::find($agentId);
+            if (!$agent) {
+                $agentId = Auth::guard('account')->id();
+            }
+
+            $agentTransaction = new AgentTransaction();
+            $agentTransaction->user_id = $agentId;
+            $agentTransaction->account_id = $request->account_id;
+            $agentTransaction->bank_id = $request->bank_id;
+            $agentTransaction->currency = $validated['currency'];
+            $agentTransaction->tax = $validated['tax'] ?? 0;
+            $agentTransaction->amount = $validated['amount'];
+            $agentTransaction->reference_no = $validated['refrence'];
+            $agentTransaction->remittance_tax = $validated['remittence_tax'] ?? 0;
+            $agentTransaction->third_party = $validated['third_tax'] ?? 0;
+            $agentTransaction->transaction_type = $validated['transaction_type'];
+            $agentTransaction->transaction_date = $validated['transaction_date'] ?? now()->format('Y-m-d');
+            $agentTransaction->reason = $validated['reason'];
+            $agentTransaction->roe = $validated['roe'] ?? 1;
+            $agentTransaction->pop = Auth::guard('account')->user()->role_id == 2 ? 1 : 0;
+            $agentTransaction->hajj_season_id = $seasonId;
+
+            $targetDir = public_path('assets/agent_transactions');
+            if (!file_exists($targetDir)) {
+                @mkdir($targetDir, 0777, true);
+            }
+
+            if ($request->hasFile('file')) {
+                $file = $request->file('file');
+                $ext = $file->getClientOriginalExtension() ?: $file->extension() ?: 'bin';
+                $fileName = time() . '_' . uniqid() . '.' . $ext;
+                $file->move($targetDir, $fileName);
+                $agentTransaction->image = $fileName;
+            }
+
+            if ($request->hasFile('bank_statement')) {
+                $file = $request->file('bank_statement');
+                $ext = $file->getClientOriginalExtension() ?: $file->extension() ?: 'bin';
+                $fileName = time() . '_' . uniqid() . '.' . $ext;
+                $file->move($targetDir, $fileName);
+                $agentTransaction->statements = $fileName;
+            }
+
+            if ($request->filled('client_id')) {
+                $agentTransaction->client_id = $request->client_id;
+            }
+
+            $agentTransaction->save();
+            UserActivityController::log('Create', "Created new agent transaction | Reference: {$agentTransaction->reference_no}, Type: {$agentTransaction->transaction_type}, Amount: {$agentTransaction->amount} {$agentTransaction->currency}, Agent ID: {$agentTransaction->user_id}");
+
+            DB::commit();
+            return to_route('account.agent-transactions.index')->with('success', 'Transaction created successfully!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Transaction creation failed: ' . $e->getMessage(), ['exception' => $e]);
+            return back()->with('error', 'Failed to create transaction: ' . $e->getMessage());
+        }
+    }
+
+    public function agentrequest(Request $request)
+    {
+        $user = Auth::guard('account')->user();
+        $userId = $user->id;
+        $roleId = $user->role_id;
+
+        $uniqueAgents = AgentTransaction::with('agent')->whereNotNull('user_id')->distinct()->get();
+
+        $transactions = [];
+
+        if ($roleId == 2) {
+            $transactions = AgentTransaction::where('user_id', $userId)
+                ->whereNotNull('user_id')
+                ->where('pop', 1)
+                ->whereIn('account_id', [1, 2, 3, 4, 5, 6])
+                ->with(['agent', 'account', 'client'])
+                ->get();
+        } else {
+            return 'land';
+        }
+
+        return view('account.agent_transactions.view_request', compact('transactions', 'uniqueAgents'));
+    }
+
+    public function edit($id)
+    {
+        $transaction = AgentTransaction::findOrFail($id);
+
+        if (Auth::guard('account')->user()->role_id == 1) {
+            $agents = AccountUser::where('role_id', 2)->get();
+        } else {
+            $agents = AccountUser::where('id', Auth::guard('account')->id())->get();
+        }
+
+        $accounts = Account::orderBy('name')->get();
+        $seasons = \App\Models\HajjSeason::orderBy('year', 'desc')->get();
+        $selectedSeasonId = $transaction->hajj_season_id ?? session('selected_hajj_season_id');
+
+        return view('account.agent_transactions.edit', compact(
+            'transaction', 'agents', 'accounts',
+            'seasons', 'selectedSeasonId'
+        ));
+    }
+
+    public function update(Request $request, $id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $validated = $request->validate([
+                'transaction_date' => 'required|date',
+                'agent_id' => 'required|exists:account_users,id',
+                'account_id' => 'required|integer|exists:accounts,id',
+                'currency' => 'required|in:PKR,USD,SAR',
+                'amount' => 'required|numeric|min:0',
+                'roe' => 'required|numeric|min:0',
+                'tax' => 'nullable|numeric|min:0',
+                'remittence_tax' => 'nullable|numeric|min:0',
+                'third_tax' => 'nullable|numeric|min:0',
+                'transaction_type' => 'required|in:Debit,Credit',
+                'refrence' => [
+                    'nullable',
+                    'string',
+                    'max:255',
+                    Rule::unique('agent_transactions', 'reference_no')->ignore($id)->whereNull('deleted_at'),
+                ],
+                'reason' => 'nullable|string',
+                'file' => 'nullable|file|mimes:jpg,jpeg,png,webp,jfif,pdf,doc,docx|max:204800',
+                'bank_statement' => 'nullable|file|mimes:jpg,jpeg,png,webp,jfif,pdf,doc,docx|max:204800',
+                'bank_id' => 'required|integer|exists:banks,id',
+            ]);
+
+            $transaction = AgentTransaction::findOrFail($id);
+
+            $sanitizedAmount = str_replace(',', '', $request->amount);
+            $sanitizedTax = str_replace(',', '', $request->tax);
+            $sanitizedRemittanceTax = str_replace(',', '', $request->remittence_tax);
+            $sanitizedThirdTax = str_replace(',', '', $request->third_tax);
+
+            $seasonId = $request->hajj_season_id ?? $transaction->hajj_season_id ?? session('selected_hajj_season_id');
+
+            $transaction->update([
+                'amount' => $sanitizedAmount,
+                'remittance_tax' => $sanitizedRemittanceTax ?: 0,
+                'third_party' => $sanitizedThirdTax ?: 0,
+                'tax' => $sanitizedTax ?: 0,
+                'user_id' => $request->agent_id,
+                'account_id' => $request->account_id,
+                'bank_id' => $request->bank_id,
+                'transaction_type' => $request->transaction_type,
+                'transaction_date' => $request->transaction_date,
+                'hajj_season_id' => $seasonId,
+                'reason' => $request->reason,
+                'reference_no' => $request->refrence,
+                'roe' => $request->roe,
+                'currency' => $request->currency,
+            ]);
+
+            $targetDir = public_path('assets/agent_transactions');
+            if (!file_exists($targetDir)) {
+                @mkdir($targetDir, 0777, true);
+            }
+
+            if ($request->hasFile('file')) {
+                if ($transaction->image && file_exists($targetDir . '/' . $transaction->image)) {
+                    @unlink($targetDir . '/' . $transaction->image);
+                }
+                $file = $request->file('file');
+                $ext = $file->getClientOriginalExtension() ?: $file->extension() ?: 'bin';
+                $fileName = time() . '_' . uniqid() . '.' . $ext;
+                $file->move($targetDir, $fileName);
+                $transaction->image = $fileName;
+                $transaction->save();
+            }
+
+            if ($request->hasFile('bank_statement')) {
+                if ($transaction->statements && file_exists($targetDir . '/' . $transaction->statements)) {
+                    @unlink($targetDir . '/' . $transaction->statements);
+                }
+                $file = $request->file('bank_statement');
+                $ext = $file->getClientOriginalExtension() ?: $file->extension() ?: 'bin';
+                $fileName = time() . '_' . uniqid() . '.' . $ext;
+                $file->move($targetDir, $fileName);
+                $transaction->statements = $fileName;
+                $transaction->save();
+            }
+
+            $accountReasons = [
+                5 => ['tax' => 'Al-Azeem (PKR) - Bank Charges', 'remittance' => 'Al-Azeem (PKR) - Remittance Tax', 'third_party' => 'Al-Azeem (PKR) - Third Party'],
+                6 => ['tax' => 'Al-Azeem (USD) - Bank Charges', 'remittance' => 'Al-Azeem (USD) - Remittance Tax', 'third_party' => 'Al-Azeem (USD) - Third Party'],
+            ];
+
+            foreach (['tax', 'remittence_tax', 'third_tax'] as $field) {
+                $dbField = $field === 'remittence_tax' ? 'remittance_tax' : ($field === 'third_tax' ? 'third_party' : $field);
+                $reasonKey = $field === 'remittence_tax' ? 'remittance' : ($field === 'third_tax' ? 'third_party' : 'tax');
+                $amount = str_replace(',', '', $request->$field) ?: 0;
+
+                if ($amount > 0) {
+                    $reason = $accountReasons[$request->account_id][$reasonKey] ?? 'Unknown Account - ' . ucfirst($reasonKey);
+                    $relatedTransaction = AgentTransaction::where('transaction_id', $id)->where('reason', $reason)->first();
+
+                    if ($relatedTransaction) {
+                        $relatedTransaction->update([
+                            'amount' => $amount,
+                            'user_id' => $request->agent_id,
+                            'roe' => $request->roe,
+                            'transaction_type' => 'Debit',
+                            'transaction_date' => $request->transaction_date,
+                            'reference_no' => $request->refrence,
+                            'currency' => $request->currency,
+                            'bank_id' => $request->bank_id,
+                        ]);
+                    } else {
+                        AgentTransaction::create([
+                            'amount' => $amount,
+                            'user_id' => $request->agent_id,
+                            'transaction_id' => $transaction->id,
+                            'roe' => $request->roe,
+                            'transaction_type' => 'Debit',
+                            'reason' => $reason,
+                            'transaction_date' => $request->transaction_date,
+                            'currency' => $request->currency,
+                            'reference_no' => $request->refrence,
+                            'account_id' => $request->account_id,
+                            'bank_id' => $request->bank_id,
+                        ]);
+                    }
+                }
+            }
+
+            UserActivityController::log('Update', "Updated transaction (Ref No: {$transaction->reference_no}) for agent ID: {$transaction->user_id}");
+
+            DB::commit();
+            return redirect()->route('account.agent-transactions.index')->with('success', 'Transaction updated successfully!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error("Transaction update failed for ID {$id}: {$e->getMessage()}");
+            return back()->with('error', 'Transaction update failed! ' . $e->getMessage());
+        }
+    }
+
+    public function destroy($id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $transaction = AgentTransaction::findOrFail($id);
+
+            AgentTransaction::where('transaction_id', $transaction->id)->delete();
+
+            if ($transaction->client_id) {
+                $amountInPKR = $transaction->currency === 'USD' ? ($transaction->amount * $transaction->roe) : $transaction->amount;
+
+                // Delete ONLY the single specific matching client payment record
+                $payment = AccountClientPayment::where('client_id', $transaction->client_id)
+                    ->where(function ($q) use ($transaction, $amountInPKR) {
+                        $q->where('deposit_amount', $transaction->amount)
+                          ->orWhere('deposit_amount', $amountInPKR)
+                          ->orWhere('deposit_amount', abs($transaction->amount));
+                    })
+                    ->whereBetween('created_at', [
+                        $transaction->created_at->copy()->subMinutes(15),
+                        $transaction->created_at->copy()->addMinutes(15)
+                    ])
+                    ->first();
+
+                if (!$payment) {
+                    $payment = AccountClientPayment::where('client_id', $transaction->client_id)
+                        ->whereDate('deposit_date', $transaction->transaction_date)
+                        ->latest()
+                        ->first();
+                }
+
+                if ($payment) {
+                    $payment->delete();
+                }
+            }
+
+            $transaction->delete();
+
+            UserActivityController::log('Delete', 'Deleted agent transaction #' . $transaction->id . ' and related client payments (smart match).');
+
+            DB::commit();
+
+            return redirect()->route('account.agent-transactions.index')->with('success', 'Transaction & related client payments deleted successfully!');
+        } catch (\Throwable $th) {
+            DB::rollback();
+            Log::error('Transaction deletion failed: ' . $th->getMessage(), ['exception' => $th]);
+
+            UserActivityController::log('Error', 'Failed to delete agent transaction: ' . $id . ' | ' . $th->getMessage());
+
+            return back()->with('error', 'An error occurred while deleting the transaction: ' . $th->getMessage());
+        }
+    }
+    public function trash()
+    {
+        $trashedTransactions = AgentTransaction::onlyTrashed()->with('agent', 'account')->latest()->get();
+        return view('account.agent_transactions.trash', compact('trashedTransactions'));
+    }
+
+    //  public function restore($id)
+    // {
+    //     $transaction = AgentTransaction::onlyTrashed()->findOrFail($id);
+    //     $transaction->restore();
+
+    //     return redirect()->route('account.agent-transactions.index')->with('success', 'Transaction restored successfully.');
+    // }
+
+    public function restore($id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $transaction = AgentTransaction::onlyTrashed()->findOrFail($id);
+
+            AgentTransaction::onlyTrashed()->where('transaction_id', $transaction->id)->restore();
+
+            $transaction->restore();
+
+            if ($transaction->client_id) {
+                $amountInPKR = $transaction->currency === 'USD' ? ($transaction->amount * $transaction->roe) : $transaction->amount;
+
+                $payment = AccountClientPayment::onlyTrashed()
+                    ->where('client_id', $transaction->client_id)
+                    ->where(function ($q) use ($transaction, $amountInPKR) {
+                        $q->where('deposit_amount', $transaction->amount)
+                          ->orWhere('deposit_amount', $amountInPKR)
+                          ->orWhere('deposit_amount', abs($transaction->amount));
+                    })
+                    ->whereBetween('created_at', [
+                        $transaction->created_at->copy()->subMinutes(15),
+                        $transaction->created_at->copy()->addMinutes(15)
+                    ])
+                    ->first();
+
+                if (!$payment) {
+                    $payment = AccountClientPayment::onlyTrashed()
+                        ->where('client_id', $transaction->client_id)
+                        ->whereDate('deposit_date', $transaction->transaction_date)
+                        ->latest()
+                        ->first();
+                }
+
+                if ($payment) {
+                    $payment->restore();
+                }
+            }
+
+            // Activity log
+            UserActivityController::log('Restore', 'Restored agent transaction #' . $transaction->id . ' and its related client payment.');
+
+            DB::commit();
+
+            return redirect()->route('agent-transactions.trash')->with('success', 'Transaction restored successfully');
+        } catch (\Throwable $th) {
+            DB::rollback();
+
+            Log::error('Transaction restore failed: ' . $th->getMessage(), ['exception' => $th]);
+
+            return back()->with('error', 'An error occurred while restoring the transaction: ' . $th->getMessage());
+        }
+    }
+
+    public function agentTransactions(Request $request)
+    {
+        $userId = $request->input('user');
+        if (is_array($userId)) {
+            $userId = $userId[0] ?? 0;
+        }
+        $userId = (int) $userId;
+
+        if (Auth::guard('account')->user()->role_id == 2) {
+            $userId = Auth::guard('account')->id();
+        }
+
+        $account_id = $request->input('account_id', 1);
+        $bank_id = $request->input('bank_id');
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+
+        $seasonId = $request->input('hajj_season_id') ?? session('selected_hajj_season_id');
+        $selectedSeason = $seasonId ? HajjSeason::find($seasonId) : HajjSeason::getActiveSeason();
+
+        $transactionsQuery = AgentTransaction::where('account_id', $account_id)
+            ->whereNull('from_account')
+            ->where('pop', 0)
+            ->with(['agent', 'account', 'relatedTransactions', 'hajjSeason', 'bank'])
+            ->orderBy('transaction_date', 'asc');
+
+        if ($bank_id) {
+            $transactionsQuery->where('bank_id', $bank_id);
+        }
+
+        if ($userId != 0) {
+            $transactionsQuery->where('user_id', $userId);
+        }
+
+        if ($selectedSeason) {
+            $transactionsQuery->where(function($q) use ($selectedSeason) {
+                $q->where('hajj_season_id', $selectedSeason->id)
+                  ->orWhere(function($sub) use ($selectedSeason) {
+                      $sub->whereNull('hajj_season_id')
+                          ->whereYear('transaction_date', $selectedSeason->year);
+                  });
+            });
+        }
+
+        if ($startDate && $endDate) {
+            $transactionsQuery->whereBetween('transaction_date', [$startDate, $endDate]);
+        } elseif ($startDate) {
+            $transactionsQuery->whereDate('transaction_date', '>=', $startDate);
+        } elseif ($endDate) {
+            $transactionsQuery->whereDate('transaction_date', '<=', $endDate);
+        }
+
+        $transactions = $transactionsQuery->get();
+
+
+        // Calculate Opening Balance from prior seasons
+        $openBalance = 0;
+
+        $openBalanceQuery = AgentTransaction::where('account_id', $account_id)
+            ->whereNull('from_account')
+            ->where('pop', 0)
+            ->with('relatedTransactions');
+
+        if ($bank_id) {
+            $openBalanceQuery->where('bank_id', $bank_id);
+        }
+
+        if ($userId != 0) {
+            $openBalanceQuery->where('user_id', $userId);
+        }
+
+        if ($selectedSeason) {
+            $openBalanceQuery->where(function($q) use ($selectedSeason) {
+                $q->whereHas('hajjSeason', function($s) use ($selectedSeason) {
+                    $s->where('year', '<', $selectedSeason->year);
+                })->orWhere(function($sub) use ($selectedSeason) {
+                    $sub->whereNull('hajj_season_id')
+                        ->where(DB::raw('year(transaction_date)'), '<', $selectedSeason->year);
+                });
+            });
+        } elseif ($startDate) {
+            $openBalanceQuery->where('transaction_date', '<', $startDate);
+        }
+
+        $openBalanceTransactions = $openBalanceQuery->get();
+        foreach ($openBalanceTransactions as $transaction) {
+            $roe = ($transaction->roe > 0) ? (float)$transaction->roe : 1.0;
+            if (in_array($transaction->account_id, [2, 6])) {
+                if ($transaction->currency == 'PKR') {
+                    $adjustedAmount = $transaction->amount / $roe;
+                } else {
+                    $adjustedAmount = $transaction->amount;
+                }
+            } else {
+                $adjustedAmount = $transaction->amount * $roe;
+            }
+
+            if ($transaction->transaction_type == 'Debit') {
+                $openBalance += $adjustedAmount;
+            } else {
+                $openBalance -= $adjustedAmount;
+            }
+
+            foreach ($transaction->relatedTransactions as $r) {
+                if ($r->account_id == $account_id || empty($r->account_id)) {
+                    $rRoe = ($r->roe > 0) ? (float)$r->roe : 1.0;
+                    if (in_array($account_id, [2, 6])) {
+                        $rAmt = $r->amount;
+                    } else {
+                        $rAmt = $r->amount * $rRoe;
+                    }
+                    $openBalance += ($r->transaction_type == 'Debit') ? $rAmt : -$rAmt;
+                }
+            }
+        }
+
+        $accountCurrencycf = in_array($account_id, [1, 5]) ? 'PKR' : (in_array($account_id, [2, 6]) ? 'USD' : 'Unknown');
+
+        $totalCreditTransactions = $transactions->where('transaction_type', 'Credit')->count();
+        $totalDebitTransactions  = $transactions->where('transaction_type', 'Debit')->count();
+        $totalCreditAmount = 0;
+        $totalDebitAmount = 0;
+
+        foreach ($transactions as $transaction) {
+            $roe = ($transaction->roe > 0) ? (float)$transaction->roe : 1.0;
+            if (in_array($transaction->account_id, [2, 6])) {
+                if ($transaction->currency == 'PKR') {
+                    $amount = $transaction->amount / $roe;
+                } else {
+                    $amount = $transaction->amount * $roe;
+                }
+            } else {
+                $amount = $transaction->amount * $roe;
+            }
+
+            if ($transaction->transaction_type == 'Credit') {
+                $totalCreditAmount += $amount;
+            } else {
+                $totalDebitAmount += $amount;
+            }
+
+            // Also count related transactions (as done in the table)
+            foreach ($transaction->relatedTransactions as $relatedTransaction) {
+                if ($relatedTransaction->transaction_type == 'Credit') {
+                    $totalCreditAmount += $relatedTransaction->amount;
+                }
+            }
+        }
+
+        $closingBalance = $openBalance + $totalDebitAmount - $totalCreditAmount;
+
+
+        if ($userId == 0) {
+            $agentName = 'All Agents';
+            $accountNo = 'All Accounts';
+        } else {
+            $agentObj = AccountUser::find($userId) ?? \App\Models\Agent::find($userId);
+            $agentName = $agentObj ? $agentObj->name : ($transactions->isNotEmpty() && $transactions->first()->agent ? $transactions->first()->agent->name : 'N/A');
+            $accountNo = $agentObj ? ($agentObj->account_no ?? 'N/A') : ($transactions->isNotEmpty() && $transactions->first()->agent ? $transactions->first()->agent->account_no : 'N/A');
+        }
+
+        $accountCurrency = $transactions->isNotEmpty() && $transactions->first()->account ? $transactions->first()->account->currency : 'N/A';
+
+        // Fetch agent name for account ID 3 and 4
+        $fromAccounts = [];
+        if ($account_id == 3) {
+            $accountCondition = function($q) {
+                $q->where('from_account', 3)
+                  ->orWhere(function($sub) {
+                      $sub->where('account_id', 3)->whereNull('from_account');
+                  });
+            };
+
+            $openBalanceQuery = AgentTransaction::where($accountCondition)
+                ->where('pop', 0);
+
+            if ($bank_id) {
+                $openBalanceQuery->where('bank_id', $bank_id);
+            }
+
+            if ($userId != 0) {
+                $openBalanceQuery->where('user_id', $userId);
+            }
+
+            if ($startDate) {
+                $openBalanceQuery->where('transaction_date', '<', $startDate);
+            } elseif ($selectedSeason) {
+                $openBalanceQuery->where(function($q) use ($selectedSeason) {
+                    $q->whereHas('hajjSeason', function($s) use ($selectedSeason) {
+                        $s->where('year', '<', $selectedSeason->year);
+                    })->orWhere(function($sub) use ($selectedSeason) {
+                        $sub->whereNull('hajj_season_id')
+                            ->where(DB::raw('year(transaction_date)'), '<', $selectedSeason->year);
+                    });
+                });
+            }
+
+            $priorTransactions = $openBalanceQuery->get();
+            $balance_cf = 0;
+            foreach ($priorTransactions as $tx) {
+                if ($tx->transaction_type == 'Debit') {
+                    $balance_cf += $tx->amount;
+                } elseif ($tx->transaction_type == 'Credit') {
+                    $balance_cf -= $tx->amount;
+                }
+            }
+
+            $fromAccountsQuery = AgentTransaction::where($accountCondition)
+                ->where('pop', 0)
+                ->with(['agent', 'hajjSeason', 'relatedTransactions', 'bank'])
+                ->orderBy('transaction_date', 'asc');
+
+            if ($bank_id) {
+                $fromAccountsQuery->where('bank_id', $bank_id);
+            }
+
+            if ($userId != 0) {
+                $fromAccountsQuery->where('user_id', $userId);
+            }
+
+            if ($startDate && $endDate) {
+                $fromAccountsQuery->whereBetween('transaction_date', [$startDate, $endDate]);
+            } elseif ($startDate) {
+                $fromAccountsQuery->whereDate('transaction_date', '>=', $startDate);
+            } elseif ($endDate) {
+                $fromAccountsQuery->whereDate('transaction_date', '<=', $endDate);
+            } elseif ($selectedSeason) {
+                $fromAccountsQuery->where(function($q) use ($selectedSeason) {
+                    $q->where('hajj_season_id', $selectedSeason->id)
+                      ->orWhere(function($sub) use ($selectedSeason) {
+                          $sub->whereNull('hajj_season_id')
+                              ->where(DB::raw('year(transaction_date)'), $selectedSeason->year);
+                      });
+                });
+            }
+
+            $fromAccounts = $fromAccountsQuery->get();
+
+            if ($userId == 0) {
+                $agentName = 'All Agents';
+                $accountNo = 'All Accounts';
+            } else {
+                $agentObj = AccountUser::find($userId) ?? \App\Models\Agent::find($userId);
+                $agentName = $agentObj ? $agentObj->name : ($fromAccounts->isNotEmpty() && $fromAccounts->first()->agent ? $fromAccounts->first()->agent->name : 'N/A');
+                $accountNo = $agentObj ? ($agentObj->account_no ?? 'N/A') : ($fromAccounts->isNotEmpty() && $fromAccounts->first()->agent ? $fromAccounts->first()->agent->account_no : 'N/A');
+            }
+
+            $totalCreditTransactions = 0;
+            $totalDebitTransactions = 0;
+            $totalCreditAmount = 0;
+            $totalDebitAmount = 0;
+            $runningBal = $balance_cf;
+
+            foreach ($fromAccounts as $transaction) {
+                if ($transaction->transaction_type == 'Debit') {
+                    $runningBal += $transaction->amount;
+                    $totalDebitAmount += $transaction->amount;
+                    $totalDebitTransactions++;
+                } elseif ($transaction->transaction_type == 'Credit') {
+                    $runningBal -= $transaction->amount;
+                    $totalCreditAmount += $transaction->amount;
+                    $totalCreditTransactions++;
+                }
+            }
+            $closingBalance = $runningBal;
+            $openBalance = $balance_cf;
+        }
+        if ($account_id == 4) {
+            $accountCondition = function($q) {
+                $q->where('from_account', 4)
+                  ->orWhere(function($sub) {
+                      $sub->where('account_id', 4)->whereNull('from_account');
+                  });
+            };
+
+            $openBalanceQuery = AgentTransaction::where($accountCondition)
+                ->where('pop', 0);
+
+            if ($bank_id) {
+                $openBalanceQuery->where('bank_id', $bank_id);
+            }
+
+            if ($userId != 0) {
+                $openBalanceQuery->where('user_id', $userId);
+            }
+
+            if ($startDate) {
+                $openBalanceQuery->where('transaction_date', '<', $startDate);
+            } elseif ($selectedSeason) {
+                $openBalanceQuery->where(function($q) use ($selectedSeason) {
+                    $q->whereHas('hajjSeason', function($s) use ($selectedSeason) {
+                        $s->where('year', '<', $selectedSeason->year);
+                    })->orWhere(function($sub) use ($selectedSeason) {
+                        $sub->whereNull('hajj_season_id')
+                            ->where(DB::raw('year(transaction_date)'), '<', $selectedSeason->year);
+                    });
+                });
+            }
+
+            $priorTransactions = $openBalanceQuery->get();
+            $balance_cfs = 0;
+            foreach ($priorTransactions as $tx) {
+                if ($tx->transaction_type == 'Debit') {
+                    $balance_cfs += $tx->amount;
+                } elseif ($tx->transaction_type == 'Credit') {
+                    $balance_cfs -= $tx->amount;
+                }
+            }
+
+            $fromAccountsQuery = AgentTransaction::where($accountCondition)
+                ->where('pop', 0)
+                ->with(['agent', 'hajjSeason', 'relatedTransactions', 'bank'])
+                ->orderBy('transaction_date', 'asc');
+
+            if ($bank_id) {
+                $fromAccountsQuery->where('bank_id', $bank_id);
+            }
+
+            if ($userId != 0) {
+                $fromAccountsQuery->where('user_id', $userId);
+            }
+
+            if ($startDate && $endDate) {
+                $fromAccountsQuery->whereBetween('transaction_date', [$startDate, $endDate]);
+            } elseif ($startDate) {
+                $fromAccountsQuery->whereDate('transaction_date', '>=', $startDate);
+            } elseif ($endDate) {
+                $fromAccountsQuery->whereDate('transaction_date', '<=', $endDate);
+            } elseif ($selectedSeason) {
+                $fromAccountsQuery->where(function($q) use ($selectedSeason) {
+                    $q->where('hajj_season_id', $selectedSeason->id)
+                      ->orWhere(function($sub) use ($selectedSeason) {
+                          $sub->whereNull('hajj_season_id')
+                              ->where(DB::raw('year(transaction_date)'), $selectedSeason->year);
+                      });
+                });
+            }
+
+            $fromAccounts = $fromAccountsQuery->get();
+
+            if ($userId == 0) {
+                $agentName = 'All Agents';
+                $accountNo = 'All Accounts';
+            } else {
+                $agentObj = AccountUser::find($userId) ?? \App\Models\Agent::find($userId);
+                $agentName = $agentObj ? $agentObj->name : ($fromAccounts->isNotEmpty() && $fromAccounts->first()->agent ? $fromAccounts->first()->agent->name : 'N/A');
+                $accountNo = $agentObj ? ($agentObj->account_no ?? 'N/A') : ($fromAccounts->isNotEmpty() && $fromAccounts->first()->agent ? $fromAccounts->first()->agent->account_no : 'N/A');
+            }
+
+            $totalCreditTransactions = 0;
+            $totalDebitTransactions = 0;
+            $totalCreditAmount = 0;
+            $totalDebitAmount = 0;
+            $runningBal = $balance_cfs;
+
+            foreach ($fromAccounts as $transaction) {
+                if ($transaction->transaction_type == 'Debit') {
+                    $runningBal += $transaction->amount;
+                    $totalDebitAmount += $transaction->amount;
+                    $totalDebitTransactions++;
+                } elseif ($transaction->transaction_type == 'Credit') {
+                    $runningBal -= $transaction->amount;
+                    $totalCreditAmount += $transaction->amount;
+                    $totalCreditTransactions++;
+                }
+            }
+            $closingBalance = $runningBal;
+            $openBalance = $balance_cfs;
+        }
+        if ($account_id == 3) {
+            return view('account.agent_transactions.view_opap', compact('transactions', 'startDate', 'endDate', 'agentName', 'accountNo', 'openBalance', 'accountCurrency', 'account_id', 'fromAccounts', 'balance_cf', 'totalCreditTransactions', 'totalDebitTransactions', 'totalCreditAmount', 'totalDebitAmount', 'closingBalance'));
+        } elseif ($account_id == 4) {
+            return view('account.agent_transactions.view_wallet', compact('transactions', 'startDate', 'endDate', 'agentName', 'accountNo', 'openBalance', 'accountCurrency', 'account_id', 'fromAccounts', 'balance_cfs', 'totalCreditTransactions', 'totalDebitTransactions', 'totalCreditAmount', 'totalDebitAmount', 'closingBalance'));
+        } else {
+            return view('account.agent_transactions.view_transaction', compact('transactions', 'startDate', 'endDate', 'agentName', 'accountNo', 'openBalance', 'accountCurrency', 'account_id', 'accountCurrencycf','totalCreditTransactions','totalDebitTransactions','totalCreditAmount','totalDebitAmount','closingBalance'));
+        }
+    }
+
+
+    public function getClientDetails($clientId)
+    {
+        $client = AccountClient::find($clientId);
+        if (!$client) {
+            return response()->json(['error' => 'Client not found'], 404);
+        }
+
+        $clientPayment = \App\Models\AccountClientPayment::where('client_id', $clientId)->orderBy('created_at', 'desc')->first();
+
+        $data = [
+            'cnic' => $client->cnic ?? '',
+            'hgomis_app_no' => $client->hgomis_app_no ?? '',
+            'passport_no' => $client->passport_no ?? '',
+            'package_amount' => $client->package_amount ?? 0,
+            'balance' => $clientPayment ? number_format($clientPayment->balance, 2, '.', '') : $client->package_amount,
+            'application_no' => $client->application_no ?? '',
+            'receipt_no' => $clientPayment->receipt_no ?? $client->receipt_no ?? '',
+            'order_id' => $clientPayment->order_id ?? '',
+            'id_card' => $clientPayment->id_card ?? '',
+            'psid' => $clientPayment->psid ?? '',
+            'payment_method' => $clientPayment->payment_method ?? '',
+            'payment_plan' => $clientPayment->payment_plan ?? $client->payment_plan ?? '',
+            'gender' => $client->gender ?? '',
+            'city' => $client->city ?? '',
+            'province' => $client->province ?? '',
+            'nationality' => $client->nationality ?? '',
+            'phone_number' => $client->phone_number ?? '',
+            'whatsapp_number' => $client->whatsapp_number ?? '',
+            'package_category' => $client->package_category ?? '',
+            'package_duration' => $client->package_duration ?? '',
+            'package_days' => $client->package_days ?? '',
+            'package_name' => $client->package_name ?? '',
+            'departure_from' => $client->departure_from ?? '',
+            'arrival_from' => $client->arrival_from ?? '',
+            'client_remarks' => $client->remarks ?? '',
+        ];
+
+        return response()->json($data);
+    }
+
+
+    public function getAgentBalance($userId, $accountId)
+    {
+        try {
+            $selectedSeasonId = session('selected_hajj_season_id');
+            $selectedSeason = $selectedSeasonId ? HajjSeason::find($selectedSeasonId) : HajjSeason::getActiveSeason();
+
+            if ($accountId == 3 || $accountId == 4) {
+                $accountCondition = function($q) use ($accountId) {
+                    $q->where('from_account', $accountId)
+                      ->orWhere(function($sub) use ($accountId) {
+                          $sub->where('account_id', $accountId)->whereNull('from_account');
+                      });
+                };
+
+                $openBalanceQuery = AgentTransaction::where($accountCondition)
+                    ->where('pop', 0)
+                    ->where('user_id', $userId);
+
+                if ($selectedSeason) {
+                    $openBalanceQuery->where(function($q) use ($selectedSeason) {
+                        $q->whereHas('hajjSeason', function($s) use ($selectedSeason) {
+                            $s->where('year', '<', $selectedSeason->year);
+                        })->orWhere(function($sub) use ($selectedSeason) {
+                            $sub->whereNull('hajj_season_id')
+                                ->where(DB::raw('year(transaction_date)'), '<', $selectedSeason->year);
+                        });
+                    });
+                }
+
+                $openBalance = 0;
+                foreach ($openBalanceQuery->get() as $tx) {
+                    $openBalance += ($tx->transaction_type == 'Debit') ? $tx->amount : -$tx->amount;
+                }
+
+                $txQuery = AgentTransaction::where($accountCondition)
+                    ->where('pop', 0)
+                    ->where('user_id', $userId);
+
+                if ($selectedSeason) {
+                    $txQuery->where(function($q) use ($selectedSeason) {
+                        $q->where('hajj_season_id', $selectedSeason->id)
+                          ->orWhere(function($sub) use ($selectedSeason) {
+                              $sub->whereNull('hajj_season_id')
+                                  ->whereYear('transaction_date', $selectedSeason->year);
+                          });
+                    });
+                }
+
+                $totalDebit = 0;
+                $totalCredit = 0;
+
+                foreach ($txQuery->get() as $tx) {
+                    if ($tx->transaction_type == 'Debit') {
+                        $totalDebit += $tx->amount;
+                    } else {
+                        $totalCredit += $tx->amount;
+                    }
+                }
+
+                $closingBalance = $openBalance + $totalDebit - $totalCredit;
+
+                return response()->json([
+                    'status' => 'success',
+                    'data' => [
+                        'open_balance' => round($openBalance, 2),
+                        'total_credit' => round($totalCredit, 2),
+                        'total_debit' => round($totalDebit, 2),
+                        'balance' => round($closingBalance, 2),
+                    ],
+                ], 200);
+            }
+
+            // 1. Opening balance from prior seasons
+            $openBalanceQuery = AgentTransaction::where('account_id', $accountId)
+                ->where('pop', 0)
+                ->with('relatedTransactions')
+                ->where('user_id', $userId);
+
+            if ($accountId == 1 || $accountId == 2) {
+                $openBalanceQuery->whereNull('from_account');
+            }
+
+            if ($selectedSeason) {
+                $openBalanceQuery->where(function($q) use ($selectedSeason) {
+                    $q->whereHas('hajjSeason', function($s) use ($selectedSeason) {
+                        $s->where('year', '<', $selectedSeason->year);
+                    })->orWhere(function($sub) use ($selectedSeason) {
+                        $sub->whereNull('hajj_season_id')
+                            ->where(DB::raw('year(transaction_date)'), '<', $selectedSeason->year);
+                    });
+                });
+            }
+
+            $openBalance = 0;
+            foreach ($openBalanceQuery->get() as $tx) {
+                $roe = ($tx->roe > 0) ? (float)$tx->roe : 1.0;
+                if (in_array($accountId, [2, 6])) {
+                    $adj = ($tx->currency == 'PKR') ? ($tx->amount / $roe) : (float)$tx->amount;
+                } else {
+                    $adj = $tx->amount * $roe;
+                }
+                $openBalance += ($tx->transaction_type == 'Debit') ? $adj : -$adj;
+
+                foreach ($tx->relatedTransactions as $r) {
+                    if ($r->account_id == $accountId || empty($r->account_id)) {
+                        $rRoe = ($r->roe > 0) ? (float)$r->roe : 1.0;
+                        $rAmt = in_array($accountId, [2, 6]) ? (float)$r->amount : ($r->amount * $rRoe);
+                        $openBalance += ($r->transaction_type == 'Debit') ? $rAmt : -$rAmt;
+                    }
+                }
+            }
+
+            // 2. Current season transactions
+            $txQuery = AgentTransaction::where('account_id', $accountId)
+                ->where('pop', 0)
+                ->with('relatedTransactions')
+                ->where('user_id', $userId);
+
+            if ($accountId == 1 || $accountId == 2) {
+                $txQuery->whereNull('from_account');
+            }
+
+            if ($selectedSeason) {
+                $txQuery->where(function($q) use ($selectedSeason) {
+                    $q->where('hajj_season_id', $selectedSeason->id)
+                      ->orWhere(function($sub) use ($selectedSeason) {
+                          $sub->whereNull('hajj_season_id')
+                              ->whereYear('transaction_date', $selectedSeason->year);
+                      });
+                });
+            }
+
+            $totalDebit = 0;
+            $totalCredit = 0;
+
+            foreach ($txQuery->get() as $tx) {
+                $roe = ($tx->roe > 0) ? (float)$tx->roe : 1.0;
+                if (in_array($accountId, [2, 6])) {
+                    $adj = ($tx->currency == 'PKR') ? ($tx->amount / $roe) : (float)$tx->amount;
+                } else {
+                    $adj = $tx->amount * $roe;
+                }
+                if ($tx->transaction_type == 'Debit') {
+                    $totalDebit += $adj;
+                } else {
+                    $totalCredit += $adj;
+                }
+
+                foreach ($tx->relatedTransactions as $r) {
+                    if ($r->account_id == $accountId || empty($r->account_id)) {
+                        $rRoe = ($r->roe > 0) ? (float)$r->roe : 1.0;
+                        $rAmt = in_array($accountId, [2, 6]) ? (float)$r->amount : ($r->amount * $rRoe);
+                        if ($r->transaction_type == 'Debit') {
+                            $totalDebit += $rAmt;
+                        } else {
+                            $totalCredit += $rAmt;
+                        }
+                    }
+                }
+            }
+
+            $closingBalance = $openBalance + $totalDebit - $totalCredit;
+
+            return response()->json([
+                'status' => 'success',
+                'data' => [
+                    'open_balance' => round($openBalance, 2),
+                    'total_credit' => round($totalCredit, 2),
+                    'total_debit' => round($totalDebit, 2),
+                    'balance' => round($closingBalance, 2),
+                ],
+            ], 200);
+
+        } catch (\Exception $e) {
+            \Log::error('Error in getAgentBalance: ' . $e->getMessage());
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Something went wrong while fetching the balance: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+  public function detail($id)
+    {
+        $transaction = AgentTransaction::with(['agent', 'account', 'bank', 'hajjSeason', 'client'])->findOrFail($id);
+
+        $transactions = collect();
+        if ($transaction->reference_no || $transaction->transaction_id) {
+            $transactions = AgentTransaction::with(['agent', 'account', 'bank', 'hajjSeason', 'client'])
+                ->where(function ($query) use ($transaction) {
+                    if ($transaction->reference_no) {
+                        $query->where('reference_no', $transaction->reference_no);
+                    }
+                    if ($transaction->transaction_id) {
+                        $query->orWhere('id', $transaction->transaction_id)
+                              ->orWhere('transaction_id', $transaction->transaction_id)
+                              ->orWhere('transaction_id', $transaction->id);
+                    }
+                })
+                ->where('id', '!=', $transaction->id)
+                ->get();
+        }
+
+        return view('account.agent_transactions.show', compact('transaction', 'transactions'));
+    }
+
+
+
+    }

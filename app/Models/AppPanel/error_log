@@ -1,0 +1,1424 @@
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[16-Nov-2026 07:35:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[16-Nov-2026 07:35:41 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[16-Nov-2026 07:35:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[16-Nov-2026 07:35:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[16-Nov-2026 07:35:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[16-Nov-2026 07:35:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[16-Nov-2026 07:35:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[16-Nov-2026 07:35:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[16-Nov-2026 07:35:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[16-Nov-2026 07:35:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[16-Nov-2026 07:35:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[16-Nov-2026 07:35:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[18-Nov-2026 20:52:00 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[18-Nov-2026 21:19:45 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[18-Nov-2026 21:24:17 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[18-Nov-2026 21:24:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[19-Nov-2026 10:34:42 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[19-Nov-2026 10:34:47 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[19-Nov-2026 10:36:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[19-Nov-2026 10:37:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[19-Nov-2026 10:37:07 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[19-Nov-2026 10:37:10 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[19-Nov-2026 10:37:16 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[19-Nov-2026 10:49:36 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[19-Nov-2026 11:05:10 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[19-Nov-2026 11:26:54 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[20-Nov-2026 17:17:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[20-Nov-2026 17:17:44 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[20-Nov-2026 17:17:45 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[20-Nov-2026 17:17:45 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[20-Nov-2026 17:17:45 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[20-Nov-2026 17:17:45 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[20-Nov-2026 17:17:45 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[20-Nov-2026 17:17:45 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[20-Nov-2026 17:17:45 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[20-Nov-2026 17:17:45 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[20-Nov-2026 17:17:45 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[20-Nov-2026 17:17:45 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[20-Nov-2026 17:17:46 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[20-Nov-2026 17:17:46 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[20-Nov-2026 17:17:46 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[20-Nov-2026 17:17:46 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[20-Nov-2026 17:17:46 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[20-Nov-2026 17:17:46 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[20-Nov-2026 17:17:46 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[20-Nov-2026 17:17:46 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[28-Nov-2026 10:04:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[28-Nov-2026 10:04:15 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[28-Nov-2026 10:04:15 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[28-Nov-2026 10:04:15 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[28-Nov-2026 10:05:02 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[28-Nov-2026 10:05:02 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[28-Nov-2026 10:05:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[28-Nov-2026 10:05:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[28-Nov-2026 10:05:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[28-Nov-2026 10:05:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[28-Nov-2026 10:05:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[28-Nov-2026 10:05:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[28-Nov-2026 10:05:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[28-Nov-2026 10:05:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[28-Nov-2026 10:05:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[28-Nov-2026 10:05:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[28-Nov-2026 10:05:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[28-Nov-2026 10:05:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[28-Nov-2026 10:05:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[28-Nov-2026 10:05:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[28-Nov-2026 10:05:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[28-Nov-2026 10:05:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[28-Nov-2026 10:05:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[28-Nov-2026 20:48:57 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[28-Nov-2026 20:48:58 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[28-Nov-2026 20:48:58 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[28-Nov-2026 20:48:58 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[28-Nov-2026 20:48:58 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[28-Nov-2026 20:48:58 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[28-Nov-2026 20:48:58 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[28-Nov-2026 20:48:58 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[28-Nov-2026 20:48:58 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[28-Nov-2026 20:48:58 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[28-Nov-2026 20:48:58 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[28-Nov-2026 20:48:58 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[28-Nov-2026 20:48:58 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[28-Nov-2026 20:49:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[28-Nov-2026 20:49:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[28-Nov-2026 20:49:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[28-Nov-2026 20:49:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[28-Nov-2026 20:49:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[28-Nov-2026 20:49:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[28-Nov-2026 20:49:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[28-Nov-2026 20:49:22 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[28-Nov-2026 20:49:22 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[28-Nov-2026 20:49:22 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[28-Nov-2026 20:49:22 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[28-Nov-2026 20:49:22 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[28-Nov-2026 20:49:22 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[28-Nov-2026 20:49:22 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[28-Nov-2026 20:49:22 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[28-Nov-2026 20:49:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[28-Nov-2026 20:49:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[28-Nov-2026 20:49:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[28-Nov-2026 20:49:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[30-Nov-2026 09:20:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[30-Nov-2026 09:20:49 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[30-Nov-2026 09:20:50 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[30-Nov-2026 09:20:50 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[30-Nov-2026 09:20:50 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[30-Nov-2026 09:20:50 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[30-Nov-2026 11:05:23 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[30-Nov-2026 11:06:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[30-Nov-2026 11:06:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[30-Nov-2026 11:06:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[30-Nov-2026 11:06:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[30-Nov-2026 11:06:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[30-Nov-2026 11:06:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[30-Nov-2026 11:06:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[30-Nov-2026 11:06:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[30-Nov-2026 11:06:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[30-Nov-2026 11:06:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[30-Nov-2026 11:06:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[30-Nov-2026 11:06:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[30-Nov-2026 11:06:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[30-Nov-2026 11:06:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[30-Nov-2026 11:06:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[30-Nov-2026 11:06:06 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[30-Nov-2026 11:06:06 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[30-Nov-2026 11:06:06 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[30-Nov-2026 11:06:06 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[30-Nov-2026 19:54:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[30-Nov-2026 19:54:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[30-Nov-2026 19:54:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[30-Nov-2026 19:54:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[30-Nov-2026 19:54:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[30-Nov-2026 19:54:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[30-Nov-2026 19:54:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[30-Nov-2026 19:54:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[30-Nov-2026 19:54:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[30-Nov-2026 19:54:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[30-Nov-2026 19:54:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[30-Nov-2026 19:54:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[30-Nov-2026 19:54:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[30-Nov-2026 19:54:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[30-Nov-2026 19:54:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[30-Nov-2026 19:54:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[30-Nov-2026 19:54:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[30-Nov-2026 19:54:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[30-Nov-2026 19:54:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[30-Nov-2026 19:54:57 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[30-Nov-2026 19:54:59 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[30-Nov-2026 19:54:59 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[30-Nov-2026 19:54:59 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[30-Nov-2026 19:55:00 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[30-Nov-2026 19:55:01 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[30-Nov-2026 19:55:02 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[30-Nov-2026 19:55:02 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[30-Nov-2026 19:55:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[30-Nov-2026 19:55:03 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[30-Nov-2026 19:55:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[30-Nov-2026 19:55:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[30-Nov-2026 19:55:04 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[30-Nov-2026 19:55:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[30-Nov-2026 19:55:05 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[30-Nov-2026 19:55:06 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[30-Nov-2026 19:55:06 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[30-Nov-2026 19:55:07 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[30-Nov-2026 19:55:08 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[02-Dec-2026 09:50:39 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[02-Dec-2026 09:50:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[02-Dec-2026 09:50:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[02-Dec-2026 09:50:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[02-Dec-2026 09:50:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[02-Dec-2026 09:50:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[02-Dec-2026 09:50:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[02-Dec-2026 09:50:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[02-Dec-2026 09:50:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[02-Dec-2026 09:50:40 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[02-Dec-2026 09:50:56 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[04-Dec-2026 05:04:20 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[04-Dec-2026 05:04:21 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8
+[04-Dec-2026 05:05:11 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/City.php on line 8
+[04-Dec-2026 05:05:11 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/DomesticPackage.php on line 8
+[04-Dec-2026 05:05:11 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelImage.php on line 8
+[04-Dec-2026 05:05:11 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Hotel.php on line 7
+[04-Dec-2026 05:05:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HajjPackage.php on line 8
+[04-Dec-2026 05:05:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/HotelBooking.php on line 8
+[04-Dec-2026 05:05:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/InternationalPackage.php on line 8
+[04-Dec-2026 05:05:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Package.php on line 8
+[04-Dec-2026 05:05:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/MealType.php on line 8
+[04-Dec-2026 05:05:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php:7
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/PackageBooking.php on line 7
+[04-Dec-2026 05:05:12 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Page.php on line 8
+[04-Dec-2026 05:05:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/TransportationRoute.php on line 8
+[04-Dec-2026 05:05:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/Tutorial.php on line 9
+[04-Dec-2026 05:05:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UmrahPackage.php on line 8
+[04-Dec-2026 05:05:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Foundation\Auth\User" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php:10
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/User.php on line 10
+[04-Dec-2026 05:05:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaApplication.php on line 8
+[04-Dec-2026 05:05:13 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/UserActivity.php on line 8
+[04-Dec-2026 05:05:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php:9
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaCountry.php on line 9
+[04-Dec-2026 05:05:14 UTC] PHP Fatal error:  Uncaught Error: Class "Illuminate\Database\Eloquent\Model" not found in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php:8
+Stack trace:
+#0 {main}
+  thrown in /home/alafuwdh/system.alafuwdhc.com/app/Models/AppPanel/VisaType.php on line 8

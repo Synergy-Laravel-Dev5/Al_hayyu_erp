@@ -1,0 +1,762 @@
+{
+  "info": {
+    "_postman_id": "al-afuw-munazzam-v2-api-collection",
+    "name": "Al-Afuw Munazzam — Full REST API Collection (App & HGO)",
+    "description": "Complete Postman collection for Al-Afuw Munazzam Mobile Client App APIs and HGO Partner Portal APIs.\n\nBase URL: {{base_url}}\nDefault: http://127.0.0.1:8000",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "app_user_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hgo_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "📱 Mobile App - Client Auth & Profile",
+      "item": [
+        {
+          "name": "1. User Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ahmad Ali\",\n  \"email\": \"ahmad.ali@example.com\",\n  \"phone\": \"+923001234567\",\n  \"password\": \"Secret@123\",\n  \"password_confirmation\": \"Secret@123\",\n  \"device_token\": \"fcm_token_device_abc123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "register"]
+            }
+          }
+        },
+        {
+          "name": "2. User Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('app_user_token', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ahmad.ali@example.com\",\n  \"password\": \"Secret@123\",\n  \"device_token\": \"fcm_token_device_abc123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            }
+          }
+        },
+        {
+          "name": "3. Send OTP Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+923001234567\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/send-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "send-otp"]
+            }
+          }
+        },
+        {
+          "name": "4. Verify OTP Code",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+923001234567\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/verify-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "verify-otp"]
+            }
+          }
+        },
+        {
+          "name": "5. Google Social Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"google_id\": \"10982374982374\",\n  \"email\": \"user@gmail.com\",\n  \"name\": \"Google User\",\n  \"avatar\": \"https://lh3.googleusercontent.com/photo.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/google-login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "google-login"]
+            }
+          }
+        },
+        {
+          "name": "6. Get User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{app_user_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile"]
+            }
+          }
+        },
+        {
+          "name": "7. Update Profile Details",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{app_user_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ahmad Ali Khan\",\n  \"phone\": \"+923001234567\",\n  \"address\": \"Clifton Block 5, Karachi\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/profile/update",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile", "update"]
+            }
+          }
+        },
+        {
+          "name": "8. Upload Customer KYC Documents",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{app_user_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "passport_copy", "type": "file", "src": "" },
+                { "key": "cnic_front", "type": "file", "src": "" },
+                { "key": "cnic_back", "type": "file", "src": "" },
+                { "key": "photo", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/profile/documents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile", "documents"]
+            }
+          }
+        },
+        {
+          "name": "9. Change Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{app_user_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"old_password\": \"Secret@123\",\n  \"new_password\": \"NewSecret@456\",\n  \"new_password_confirmation\": \"NewSecret@456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/profile/change-password",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile", "change-password"]
+            }
+          }
+        },
+        {
+          "name": "10. User Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{app_user_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Tour & Travel Packages",
+      "item": [
+        {
+          "name": "1. List Hajj Packages",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/hajj-packages?search=&season_id=",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hajj-packages"],
+              "query": [
+                { "key": "search", "value": "" },
+                { "key": "season_id", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Get Single Hajj Package",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/hajj-packages/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hajj-packages", "1"]
+            }
+          }
+        },
+        {
+          "name": "3. List Umrah Packages",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/umrah-packages",
+              "host": ["{{base_url}}"],
+              "path": ["api", "umrah-packages"]
+            }
+          }
+        },
+        {
+          "name": "4. Get Single Umrah Package",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/umrah-packages/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "umrah-packages", "1"]
+            }
+          }
+        },
+        {
+          "name": "5. List Domestic Tour Packages",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/domestic-packages",
+              "host": ["{{base_url}}"],
+              "path": ["api", "domestic-packages"]
+            }
+          }
+        },
+        {
+          "name": "6. List International Tour Packages",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/international-packages",
+              "host": ["{{base_url}}"],
+              "path": ["api", "international-packages"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏨 Hotels, Cities & Routes",
+      "item": [
+        {
+          "name": "1. List Hotels (Makkah, Madinah, etc.)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/hotels?city_id=&stars=",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hotels"],
+              "query": [
+                { "key": "city_id", "value": "" },
+                { "key": "stars", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Get Single Hotel Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/hotels/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hotels", "1"]
+            }
+          }
+        },
+        {
+          "name": "3. List Destinations / Cities",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/cities",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cities"]
+            }
+          }
+        },
+        {
+          "name": "4. List Transportation Routes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/transportation-routes",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transportation-routes"]
+            }
+          }
+        },
+        {
+          "name": "5. List Meal Types",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/meal-types",
+              "host": ["{{base_url}}"],
+              "path": ["api", "meal-types"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🛒 Client Bookings & Orders",
+      "item": [
+        {
+          "name": "1. Create Package Booking (Hajj/Umrah/Tour)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{app_user_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"package_id\": 1,\n  \"package_type\": \"hajj\",\n  \"room_type\": \"double\",\n  \"travelers_count\": 2,\n  \"travelers_data\": [\n    {\n      \"name\": \"Ahmad Ali\",\n      \"passport\": \"AB1234567\",\n      \"cnic\": \"42101-1234567-1\",\n      \"gender\": \"male\",\n      \"age\": 38\n    },\n    {\n      \"name\": \"Fatima Bibi\",\n      \"passport\": \"CD7654321\",\n      \"cnic\": \"42101-7654321-2\",\n      \"gender\": \"female\",\n      \"age\": 35\n    }\n  ],\n  \"special_requests\": \"Ground floor room preferred\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/package-bookings",
+              "host": ["{{base_url}}"],
+              "path": ["api", "package-bookings"]
+            }
+          }
+        },
+        {
+          "name": "2. Get Package Bookings History",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{app_user_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/package-bookings",
+              "host": ["{{base_url}}"],
+              "path": ["api", "package-bookings"]
+            }
+          }
+        },
+        {
+          "name": "3. Book Hotel Room",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{app_user_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hotel_id\": 1,\n  \"check_in\": \"2026-06-01\",\n  \"check_out\": \"2026-06-10\",\n  \"room_type\": \"Executive Double Room\",\n  \"rooms_count\": 1,\n  \"adults\": 2,\n  \"children\": 0,\n  \"guest_name\": \"Ahmad Ali\",\n  \"guest_phone\": \"+923001234567\",\n  \"special_requests\": \"Late check-in\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/hotel-bookings",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hotel-bookings"]
+            }
+          }
+        },
+        {
+          "name": "4. Get Hotel Bookings History",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{app_user_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/hotel-bookings",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hotel-bookings"]
+            }
+          }
+        },
+        {
+          "name": "5. Submit Flight Inquiry / Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{app_user_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_type\": \"round_trip\",\n  \"origin\": \"KHI - Karachi\",\n  \"destination\": \"JED - Jeddah\",\n  \"departure_date\": \"2026-05-20\",\n  \"return_date\": \"2026-06-15\",\n  \"passengers\": 2,\n  \"cabin_class\": \"Economy\",\n  \"passenger_names\": \"Ahmad Ali, Fatima Bibi\",\n  \"contact_phone\": \"+923001234567\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/flight-bookings",
+              "host": ["{{base_url}}"],
+              "path": ["api", "flight-bookings"]
+            }
+          }
+        },
+        {
+          "name": "6. Get Flight Inquiries History",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{app_user_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/flight-bookings",
+              "host": ["{{base_url}}"],
+              "path": ["api", "flight-bookings"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🛂 Visa Services",
+      "item": [
+        {
+          "name": "1. List Visa Countries",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/visa-countries",
+              "host": ["{{base_url}}"],
+              "path": ["api", "visa-countries"]
+            }
+          }
+        },
+        {
+          "name": "2. List Visa Types by Country",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/visa-types?country_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "visa-types"],
+              "query": [{ "key": "country_id", "value": "1" }]
+            }
+          }
+        },
+        {
+          "name": "3. Submit Visa Application",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{app_user_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "visa_country_id", "value": "1", "type": "text" },
+                { "key": "applicant_name", "value": "Ahmad Ali", "type": "text" },
+                { "key": "passport_number", "value": "AB9876543", "type": "text" },
+                { "key": "phone", "value": "+923001234567", "type": "text" },
+                { "key": "travel_date", "value": "2026-07-10", "type": "text" },
+                { "key": "passport_image", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/visa-applications",
+              "host": ["{{base_url}}"],
+              "path": ["api", "visa-applications"]
+            }
+          }
+        },
+        {
+          "name": "4. Get Visa Applications History",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{app_user_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/visa-applications",
+              "host": ["{{base_url}}"],
+              "path": ["api", "visa-applications"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📖 Tutorials & Information Pages",
+      "item": [
+        {
+          "name": "1. List Video Tutorials & Ritual Guides",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/tutorials",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tutorials"]
+            }
+          }
+        },
+        {
+          "name": "2. Get Single Tutorial Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/tutorials/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tutorials", "1"]
+            }
+          }
+        },
+        {
+          "name": "3. List CMS Pages (About, Terms, Privacy, FAQ)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/pages",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pages"]
+            }
+          }
+        },
+        {
+          "name": "4. Get Page by Slug (e.g. privacy-policy)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/pages/privacy-policy",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pages", "privacy-policy"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏢 HGO Partner Portal APIs",
+      "item": [
+        {
+          "name": "1. HGO Agent Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('hgo_token', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hgo_partner@example.com\",\n  \"password\": \"password\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/hgo/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hgo", "login"]
+            }
+          }
+        },
+        {
+          "name": "2. HGO Dashboard Overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hgo_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/hgo/dashboard",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hgo", "dashboard"]
+            }
+          }
+        },
+        {
+          "name": "3. HGO Transactions List",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hgo_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/hgo/transactions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hgo", "transactions"]
+            }
+          }
+        },
+        {
+          "name": "4. HGO Submit Deposit / Payment Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hgo_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "amount", "value": "500000", "type": "text" },
+                { "key": "reason", "value": "Hajj Package Deposit 2026", "type": "text" },
+                { "key": "transaction_date", "value": "2026-03-20", "type": "text" },
+                { "key": "account_id", "value": "1", "type": "text" },
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/hgo/transactions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hgo", "transactions"]
+            }
+          }
+        },
+        {
+          "name": "5. HGO Financial Ledger & Statement",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hgo_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/hgo/ledger?account_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hgo", "ledger"],
+              "query": [{ "key": "account_id", "value": "1" }]
+            }
+          }
+        },
+        {
+          "name": "6. HGO Pilgrims / Clients List",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hgo_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/hgo/clients",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hgo", "clients"]
+            }
+          }
+        },
+        {
+          "name": "7. HGO Register Pilgrim Client",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hgo_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Muhammad Usman\",\n  \"father_name\": \"Abdul Rehman\",\n  \"cnic\": \"42101-9876543-1\",\n  \"passport_no\": \"AB9876543\",\n  \"phone\": \"+923009988776\",\n  \"gender\": \"male\",\n  \"package_name\": \"Executive VIP 2026\",\n  \"package_amount\": 1450000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/hgo/clients",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hgo", "clients"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

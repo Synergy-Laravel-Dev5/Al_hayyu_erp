@@ -188,6 +188,18 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            animation: cardReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes cardReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(24px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
         .top-bismillah {
@@ -375,6 +387,29 @@
             gap: 8px;
             box-shadow: 0 10px 24px rgba(212, 175, 55, 0.35);
             transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.22s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pill-btn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+            transform: skewX(-22deg);
+            animation: btnShimmer 4.5s ease-in-out infinite;
+        }
+
+        @keyframes btnShimmer {
+            0%, 65% {
+                left: -100%;
+            }
+            100% {
+                left: 160%;
+            }
         }
 
         .pill-btn:hover:not(:disabled) {
@@ -397,6 +432,29 @@
             font-size: 0.85rem;
             padding: 11px 14px;
             margin-bottom: 18px;
+        }
+
+        .card-strip {
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--emerald-rich);
+        }
+
+        .card-strip .sep {
+            width: 5px;
+            height: 5px;
+            background: var(--gold-primary);
+            transform: rotate(45deg);
+            display: inline-block;
         }
 
         .bottom-footer {
@@ -536,6 +594,16 @@
                             </svg>
                         </button>
                     </form>
+
+                    <div class="card-strip">
+                        <span>Makkah</span>
+                        <span class="sep"></span>
+                        <span>Madinah</span>
+                        <span class="sep"></span>
+                        <span>Hajj</span>
+                        <span class="sep"></span>
+                        <span>Umrah</span>
+                    </div>
                 </div>
             </div>
 

@@ -3,10 +3,10 @@
 
 <head>
     <meta charset="utf-8" />
-    <title>Account Panel - Al Afuw Munazzam</title>
+    <title>Account Panel - Al-Hayyu Munazzam</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo/logo.png') }}">
+    <link rel="shortcut icon" href="{{ asset('assets/images/al_hayyu.png') }}">
 
     <!-- CSS -->
     <link href="{{ asset('assets/css/app.min.css') }}" rel="stylesheet" type="text/css" />
@@ -229,7 +229,7 @@
 
                             <!-- LOGO -->
                             <div class="login-logo">
-                                <img src="{{ asset('assets/images/logo/logo.png') }}" alt="Al-Afuw Munazzam">
+                                <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Al-Hayyu Munazzam">
                             </div>
 
                             <!-- TITLE -->
@@ -383,7 +383,7 @@
 
                             <div class="welcome-content">
                                 <h2>
-                                    Welcome to Al Afuw Munazzam
+                                    Welcome to Al-Hayyu Munazzam
                                 </h2>
 
                                 <p>

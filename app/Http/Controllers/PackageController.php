@@ -2,78 +2,54 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Airline;
 use App\Models\Company;
 use App\Models\Giveaway;
-use App\Models\Hotel;
 use App\Models\Package;
-use App\Models\Train;
 use App\Models\TrainingSession;
-use App\Models\TravelRoute;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class PackageController extends Controller
 {
+    use AuthorizesRequests;
+
     protected $itineraryImagePath = 'assets/images/packages/itinerary';
 
     public function index()
     {
-        if (isCompanyUser()) {
-            $companyId = getAuthCompanyId();
-            $query = Package::with(['company', 'companies'])
-                ->where(function($q) use ($companyId) {
-                    $q->where('company_id', $companyId)
-                      ->orWhereHas('companies', function($cq) use ($companyId) {
-                          $cq->where('companies.id', $companyId);
-                      })
-                      ->orWhere(function($sub) {
-                          $sub->whereNull('company_id')
-                              ->whereDoesntHave('companies');
-                      });
-                })
-                ->latest();
-            $trashCount = 0;
-        } else {
-            $query = Package::with(['company', 'companies'])->latest();
-            $trashCount = Package::onlyTrashed()->count();
-        }
-
-        $packages = $query->get();
+        $this->authorize('package_view');
+        $packages = Package::latest()->paginate(20);
+        $trashCount = Package::onlyTrashed()->count();
 
         return view('package.index', compact('packages', 'trashCount'));
     }
-
     public function create()
     {
-        if (isCompanyUser()) {
-            abort(403, 'Company users can only view packages.');
-        }
-
+        $this->authorize('package_create');
         $package = new Package();
         $giveaways = Giveaway::all();
         $companies = Company::all();
         $trainingSessions = TrainingSession::all();
-        $hotels = Hotel::where('status', 'active')->get();
-        $airlines = Airline::where('status', 'active')->get();
-        $trainsList = Train::where('status', 'active')->get();
-        $travelRoutes = TravelRoute::with('vehicle')->where('status', 'active')->get();
+        $hotels = \App\Models\Hotel::all();
+        $airlines = \App\Models\Airline::all();
+        $trains = \App\Models\Train::all();
 
-        return view('package.create', compact('package', 'giveaways', 'companies', 'trainingSessions', 'hotels', 'airlines', 'trainsList', 'travelRoutes'));
+        return view('package.create', compact('package', 'giveaways', 'companies', 'trainingSessions', 'hotels', 'airlines', 'trains'));
     }
-
     public function store(Request $request)
     {
-        if (isCompanyUser()) {
-            abort(403, 'Company users can only view packages.');
-        }
-
+        $this->authorize('package_create');
         $data = $this->validated($request);
 
-        $createdPackage = DB::transaction(function () use ($request, $data) {
+        $hasManualImage = $request->hasFile('package_image');
+        if ($hasManualImage) {
+            $data['package']['package_image'] = $request->file('package_image')->store('packages/hajj', 'public');
+        }
+
+        $package = DB::transaction(function () use ($request, $data) {
             $package = new Package();
             $package->fill($data['package']);
             $package->save();
@@ -82,34 +58,16 @@ class PackageController extends Controller
             return $package;
         });
 
-        logUserActivity('Package Created', "Package: {$createdPackage->name} ({$createdPackage->code})", $createdPackage->id, 'Package');
-
-        $targetCompanyIds = $createdPackage->companies()->pluck('companies.id')->toArray();
-        if (empty($targetCompanyIds) && $createdPackage->company_id) {
-            $targetCompanyIds = [$createdPackage->company_id];
+        $redirect = redirect()->route('package.show', $package->id)->with('success', 'Package created successfully.');
+        if (!$hasManualImage) {
+            $redirect->with('auto_capture_design', true);
         }
 
-        foreach ($targetCompanyIds as $cid) {
-            sendAppNotification(
-                'New Package Assigned',
-                "Package '{$createdPackage->name}' ({$createdPackage->code}) has been assigned to your company.",
-                route('package.show', $createdPackage->id),
-                'primary',
-                'mdi-package-variant-closed',
-                false,
-                $cid
-            );
-        }
-
-        return redirect()->route('package.index')->with('success', 'Package created successfully.');
+        return $redirect;
     }
-
     public function edit($id)
     {
-        if (isCompanyUser()) {
-            abort(403, 'Company users can only view packages.');
-        }
-
+        $this->authorize('package_edit');
         $package = Package::with([
             'accommodations',
             'itinerary',
@@ -120,27 +78,23 @@ class PackageController extends Controller
             'transportTrains',
             'giveaways',
             'trainingSessions',
-            'company',
-            'companies',
         ])->findOrFail($id);
 
         $giveaways = Giveaway::all();
         $companies = Company::all();
         $trainingSessions = TrainingSession::all();
-        $hotels = Hotel::where('status', 'active')->get();
-        $airlines = Airline::where('status', 'active')->get();
-        $trainsList = Train::where('status', 'active')->get();
-        $travelRoutes = TravelRoute::with('vehicle')->where('status', 'active')->get();
+        $hotels = \App\Models\Hotel::all();
+        $airlines = \App\Models\Airline::all();
+        $trains = \App\Models\Train::all();
 
-        return view('package.edit', compact('package', 'giveaways', 'companies', 'trainingSessions', 'hotels', 'airlines', 'trainsList', 'travelRoutes'));
+        return view('package.edit', compact('package', 'giveaways', 'companies', 'trainingSessions', 'hotels', 'airlines', 'trains'));
     }
-
     public function show($id)
     {
-        $query = Package::with([
+        $this->authorize('package_show');
+        $package = Package::with([
             'company',
-            'companies',
-            'accommodations.hotel',
+            'accommodations',
             'itinerary',
             'terms',
             'maktabAddress',
@@ -149,35 +103,25 @@ class PackageController extends Controller
             'transportTrains',
             'trainingSessions',
             'giveaways',
-        ]);
-
-        if (isCompanyUser()) {
-            $companyId = getAuthCompanyId();
-            $query->where(function($q) use ($companyId) {
-                $q->where('company_id', $companyId)
-                  ->orWhereHas('companies', function($cq) use ($companyId) {
-                      $cq->where('companies.id', $companyId);
-                  })
-                  ->orWhere(function($sub) {
-                      $sub->whereNull('company_id')
-                          ->whereDoesntHave('companies');
-                  });
-            });
-        }
-
-        $package = $query->findOrFail($id);
+        ])->findOrFail($id);
 
         return view('package.show', compact('package'));
     }
-
     public function update(Request $request, $id)
     {
-        if (isCompanyUser()) {
-            abort(403, 'Company users can only view packages.');
-        }
-
+        $this->authorize('package_edit');
         $package = Package::findOrFail($id);
         $data = $this->validated($request);
+
+        $hasManualImage = $request->hasFile('package_image');
+        if ($hasManualImage) {
+            if ($package->package_image && Storage::disk('public')->exists($package->package_image)) {
+                Storage::disk('public')->delete($package->package_image);
+            }
+            $data['package']['package_image'] = $request->file('package_image')->store('packages/hajj', 'public');
+        } else {
+            unset($data['package']['package_image']);
+        }
 
         DB::transaction(function () use ($request, $package, $data) {
             $package->fill($data['package']);
@@ -191,150 +135,58 @@ class PackageController extends Controller
             $this->saveRelations($request, $package, $data);
         });
 
-        logUserActivity('Package Updated', "Package: {$package->name} ({$package->code})", $package->id, 'Package');
-
-        $targetCompanyIds = $package->companies()->pluck('companies.id')->toArray();
-        if (empty($targetCompanyIds) && $package->company_id) {
-            $targetCompanyIds = [$package->company_id];
+        $redirect = redirect()->route('package.show', $package->id)->with('success', 'Package updated successfully.');
+        if (!$hasManualImage) {
+            $redirect->with('auto_capture_design', true);
         }
 
-        foreach ($targetCompanyIds as $cid) {
-            sendAppNotification(
-                'Package Updated',
-                "Package '{$package->name}' ({$package->code}) assigned to your company was updated.",
-                route('package.show', $package->id),
-                'info',
-                'mdi-package-variant-closed',
-                false,
-                $cid
-            );
-        }
-
-        return redirect()->route('package.index')->with('success', 'Package updated successfully.');
+        return $redirect;
     }
 
-   public function copy($id)
-{
-    if (isCompanyUser()) {
-        abort(403, 'Company users can only view packages.');
-    }
-
-    $original = Package::with([
-        'accommodations',
-        'itinerary',
-        'terms',
-        'maktabAddress',
-        'transports',
-        'transportFlights',
-        'transportTrains',
-        'giveaways',
-        'trainingSessions',
-        'companies',
-    ])->findOrFail($id);
-
-    $package = new Package();
-    $package->fill($original->attributesToArray());
-    $package->id = null;
-
-    $package->setRelation('accommodations', $original->accommodations);
-    $package->setRelation('itinerary', $original->itinerary);
-    $package->setRelation('terms', $original->terms);
-    $package->setRelation('maktabAddress', $original->maktabAddress);
-    $package->setRelation('transports', $original->transports);
-    $package->setRelation('transportFlights', $original->transportFlights);
-    $package->setRelation('transportTrains', $original->transportTrains);
-    $package->setRelation('giveaways', $original->giveaways);
-    $package->setRelation('trainingSessions', $original->trainingSessions);
-    $package->setRelation('companies', $original->companies);
-
-    $giveaways = Giveaway::all();
-    $companies = Company::all();
-    $trainingSessions = TrainingSession::all();
-    $hotels = Hotel::where('status', 'active')->get();
-    $airlines = Airline::where('status', 'active')->get();
-    $trainsList = Train::where('status', 'active')->get();
-    $travelRoutes = TravelRoute::with('vehicle')->where('status', 'active')->get();
-
-     return view('package.copy', compact(
-        'package',
-        'giveaways',
-        'companies',
-        'trainingSessions',
-        'hotels',
-        'airlines',
-        'trainsList',
-        'travelRoutes'
-    ));
-}
-
-    public function report(Request $request)
+    /**
+     * Save the rendered Hajj brochure design image into package_image for the mobile app.
+     */
+    public function uploadDesignImage(Request $request, $id)
     {
-        $query = Package::with(['company', 'companies'])->latest();
+        $this->authorize('package_show');
+        $package = Package::findOrFail($id);
 
-        if (isCompanyUser()) {
-            $companyId = getAuthCompanyId();
-            $query->where(function($q) use ($companyId) {
-                $q->where('company_id', $companyId)
-                  ->orWhereHas('companies', function($cq) use ($companyId) {
-                      $cq->where('companies.id', $companyId);
-                  })
-                  ->orWhere(function($sub) {
-                      $sub->whereNull('company_id')
-                          ->whereDoesntHave('companies');
-                  });
-            });
-        } elseif ($request->filled('company_id')) {
-            $filterId = $request->company_id;
-            $query->where(function($q) use ($filterId) {
-                $q->where('company_id', $filterId)
-                  ->orWhereHas('companies', function($cq) use ($filterId) {
-                      $cq->where('companies.id', $filterId);
-                  });
-            });
+        $request->validate([
+            'design_image' => 'required|image|mimes:jpeg,png,jpg,webp|max:10240',
+        ]);
+
+        if ($package->package_image && Storage::disk('public')->exists($package->package_image)) {
+            Storage::disk('public')->delete($package->package_image);
         }
 
-        if ($request->filled('year')) {
-            $query->where('year', $request->year);
-        }
+        $path = $request->file('design_image')->store('packages/hajj', 'public');
+        $package->update(['package_image' => $path]);
 
-        $packages  = $query->get();
-        $companies = Company::all();
-
-        return view('package.report', compact('packages', 'companies'));
+        return response()->json([
+            'success'           => true,
+            'message'           => 'Design image saved to package.',
+            'package_image'     => $path,
+            'package_image_url' => $package->package_image_url,
+        ]);
     }
     public function destroy($id)
     {
-        if (isCompanyUser()) {
-            abort(403, 'Company users can only view packages.');
-        }
-
-        $pkg = Package::findOrFail($id);
-        $pkg->delete();
-
-        logUserActivity('Package Moved to Trash', "Package: {$pkg->name} ({$pkg->code})", $pkg->id, 'Package');
+        $this->authorize('package_trash');
+        Package::findOrFail($id)->delete();
 
         return back()->with('success', 'Package moved to trash.');
     }
     public function trash()
     {
-        if (isCompanyUser()) {
-            abort(403, 'Company users can only view packages.');
-        }
-
+        $this->authorize('package_trash_view');
         $packages = Package::onlyTrashed()->latest()->paginate(20);
 
         return view('package.trash', compact('packages'));
     }
     public function restore($id)
     {
-        if (isCompanyUser()) {
-            abort(403, 'Company users can only view packages.');
-        }
-
-        $pkg = Package::onlyTrashed()->findOrFail($id);
-        $pkg->restore();
-
-        logUserActivity('Package Restored', "Package: {$pkg->name} ({$pkg->code})", $pkg->id, 'Package');
+        $this->authorize('package_restore');
+        Package::onlyTrashed()->findOrFail($id)->restore();
 
         return redirect()->route('package.trash')->with('success', 'Package restored successfully.');
     }
@@ -353,50 +205,65 @@ class PackageController extends Controller
     }
     private function validated(Request $request): array
     {
-
-      $amountFields = [
-        'package_amount',
-        'ticket_amount',
-        'extra_facilities_amount',
-        'air_ticket_amount',
-    ];
-
-    foreach ($amountFields as $field) {
-        if ($request->has($field)) {
-            $request[$field] = str_replace(',', '', $request[$field]);
-        }
-    }
         $package = $request->validate([
             'year' => 'nullable|string|max:20',
             'company_id' => 'nullable|integer|exists:companies,id',
             'package_number' => 'nullable|string|max:100',
             'category' => 'nullable|string|max:150',
             'zone' => 'nullable|string|max:150',
+            'camp_category' => 'nullable|string|max:150',
+            'camp_zone' => 'nullable|string|max:150',
+            'stay_type' => 'nullable|string|max:100',
+            'stay_duration' => 'nullable|string|max:100',
+            'departure_date_str' => 'nullable|string|max:150',
+            'arrival_date_str' => 'nullable|string|max:150',
+            'departure_sector' => 'nullable|string|max:150',
+            'arrival_sector' => 'nullable|string|max:150',
+            'hijri_year' => 'nullable|string|max:50',
+            'gregorian_year' => 'nullable|string|max:50',
+
+            'qurbani_status' => 'nullable|string|max:150',
+            'qurbani_charges' => 'nullable|numeric|min:0',
+            'qurbani_note' => 'nullable|string',
+
+            'maktab_c_quad_pkr' => 'nullable|numeric|min:0',
+            'maktab_c_quad_usd' => 'nullable|numeric|min:0',
+            'maktab_c_triple_pkr' => 'nullable|numeric|min:0',
+            'maktab_c_triple_usd' => 'nullable|numeric|min:0',
+            'maktab_c_double_pkr' => 'nullable|numeric|min:0',
+            'maktab_c_double_usd' => 'nullable|numeric|min:0',
+
+            'maktab_a_quad_pkr' => 'nullable|numeric|min:0',
+            'maktab_a_quad_usd' => 'nullable|numeric|min:0',
+            'maktab_a_triple_pkr' => 'nullable|numeric|min:0',
+            'maktab_a_triple_usd' => 'nullable|numeric|min:0',
+            'maktab_a_double_pkr' => 'nullable|numeric|min:0',
+            'maktab_a_double_usd' => 'nullable|numeric|min:0',
+
+            'azizia_quad_pkr' => 'nullable|numeric|min:0',
+            'azizia_quad_usd' => 'nullable|numeric|min:0',
+            'azizia_triple_pkr' => 'nullable|numeric|min:0',
+            'azizia_triple_usd' => 'nullable|numeric|min:0',
+            'azizia_double_pkr' => 'nullable|numeric|min:0',
+            'azizia_double_usd' => 'nullable|numeric|min:0',
+
+            'package_included_points' => 'nullable',
+            'instructions_points' => 'nullable',
+            'instructions_content' => 'nullable|string',
+            'documents_required' => 'nullable|string',
+            'important_note' => 'nullable|string',
+
+            'package_title' => 'nullable|string|max:200',
             'name' => 'nullable|string|max:200',
             'code' => 'nullable|string|max:100',
             'days' => 'nullable|integer',
-
-            // ================= Pakage Type =================
-            'package_type' => 'nullable|string',
-            'package_amount' => 'nullable|numeric',
-            'food_package' => 'nullable|string',
-            'food_included' => 'nullable|in:yes,no',
-            'ticket_amount' => 'nullable|numeric',
-            'extra_facilities' => 'nullable|in:yes,no',
-            'extra_facilities_amount' => 'nullable|numeric',
-            'other_extra_facilities' => 'nullable|string',
-            'qurbani_included' => 'nullable|in:yes,no',
-            'ticket_included' => 'nullable|in:yes,no',
-            'place_of_departure' => 'nullable|string',
-            'air_ticket_amount' => 'nullable|numeric',
-            'flight_type' => 'nullable|string',
-            'flight_class' => 'nullable|string',
-            // =============================================
-
             'maktab' => 'nullable|string|max:150',
             'maktab_number' => 'nullable|string|max:100',
             'medina_arrival' => 'nullable|in:before_hajj,after_hajj',
             'hajj_duration' => 'nullable|in:short,long',
+
+            'hijri_start_day' => 'nullable|integer|min:1|max:30',
+            'hijri_start_month' => 'nullable|integer|min:1|max:12',
 
             'room_type' => 'nullable|string|max:100',
             'azizia_room_type' => 'nullable|string|max:100',
@@ -406,7 +273,6 @@ class PackageController extends Controller
             'mina_type' => 'nullable|string|max:100',
             'giveaway_note' => 'nullable|string',
 
-            // Makkah / Madinah Sharing Breakdown
             'makkah_a' => 'nullable|array',
             'makkah_a.double' => 'nullable|integer|min:0',
             'makkah_a.triple' => 'nullable|integer|min:0',
@@ -430,18 +296,76 @@ class PackageController extends Controller
             'madinah_b.triple' => 'nullable|integer|min:0',
             'madinah_b.quad' => 'nullable|integer|min:0',
             'madinah_b.sharing' => 'nullable|integer|min:0',
+            'notes' => 'nullable|string',
+            'price_disclaimer' => 'nullable|string',
+            'jeddah_taxi_fare' => 'nullable|string|max:100',
+            'madinah_taxi_fare' => 'nullable|string|max:100',
+            'services_title' => 'nullable|string|max:255',
+            'services_content' => 'nullable|string',
+            'feature_icons' => 'nullable|array',
+            'package_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
+
+        if ($request->hasFile('feature_icons_files')) {
+            $featureIcons = $package['feature_icons'] ?? [];
+            foreach ($request->file('feature_icons_files') as $key => $file) {
+                if ($file && $file->isValid()) {
+                    $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                    $file->move(public_path('uploads/package_icons'), $filename);
+                    $featureIcons[$key]['icon'] = 'uploads/package_icons/' . $filename;
+                }
+            }
+            $package['feature_icons'] = $featureIcons;
+        }
+
+        // Process inclusion points from textarea if provided
+        if ($request->filled('package_included_points')) {
+            if (is_string($request->input('package_included_points'))) {
+                $package['package_included_points'] = array_values(array_filter(array_map('trim', explode("\n", $request->input('package_included_points')))));
+            }
+        } elseif ($request->filled('terms_content')) {
+            $package['package_included_points'] = array_values(array_filter(array_map('trim', explode("\n", $request->input('terms_content')))));
+        }
+
+        // Process instruction points from textarea if provided
+        if ($request->filled('instructions_points')) {
+            if (is_string($request->input('instructions_points'))) {
+                $package['instructions_points'] = array_values(array_filter(array_map('trim', explode("\n", $request->input('instructions_points')))));
+            }
+        } elseif ($request->filled('instructions_content')) {
+            $package['instructions_points'] = array_values(array_filter(array_map('trim', explode("\n", $request->input('instructions_content')))));
+        }
+
+        // Process notes & disclaimer
+        if ($request->filled('notes')) {
+            $package['notes'] = $request->input('notes');
+            $package['important_note'] = $request->input('notes');
+        } elseif ($request->filled('important_note')) {
+            $package['notes'] = $request->input('important_note');
+            $package['important_note'] = $request->input('important_note');
+        }
 
         $accommodations = $request->validate([
             'accommodations' => 'nullable|array',
             'accommodations.*.place' => 'nullable|string|max:150',
-            'accommodations.*.accommodation_type' => 'nullable|string|max:150',
-            'accommodations.*.saudi_star_rating' => 'nullable|string|max:50',
-            'accommodations.*.hotel_id' => 'nullable|integer|exists:hotels,id',
-            'accommodations.*.distance' => 'nullable|integer',
             'accommodations.*.check_in' => 'nullable|date',
             'accommodations.*.check_out' => 'nullable|date',
+            'accommodations.*.same_for_both' => 'nullable|boolean',
             'accommodations.*.azizia_date' => 'nullable|date',
+
+            'accommodations.*.package_a' => 'nullable|array',
+            'accommodations.*.package_a.accommodation_type' => 'nullable|string|max:150',
+            'accommodations.*.package_a.saudi_star_rating' => 'nullable|string|max:50',
+            'accommodations.*.package_a.hotel' => 'nullable|string|max:150',
+            'accommodations.*.package_a.food_package' => 'nullable|string|max:100',
+
+            'accommodations.*.package_b' => 'nullable|array',
+            'accommodations.*.package_b.accommodation_type' => 'nullable|string|max:150',
+            'accommodations.*.package_b.saudi_star_rating' => 'nullable|string|max:50',
+            'accommodations.*.package_b.hotel' => 'nullable|string|max:150',
+            'accommodations.*.package_b.food_package' => 'nullable|string|max:100',
+
+            'accommodations.*.distance' => 'nullable|integer',
             'accommodations.*.food_package' => 'nullable|string|max:100',
             'accommodations.*.actual_check_in_time' => 'nullable|date',
             'accommodations.*.actual_check_out_time' => 'nullable|date',
@@ -472,8 +396,6 @@ class PackageController extends Controller
             'transports.*.route' => 'nullable|string|max:150',
             'transports.*.arrival' => 'nullable|string|max:100',
             'transports.*.departure' => 'nullable|string|max:100',
-            'transports.*.arrival_date' => 'nullable|date',
-            'transports.*.arrival_time' => 'nullable',
             'transports.*.type' => 'nullable|string|max:100',
             'transports.*.vehicle' => 'nullable|string|max:100',
         ])['transports'] ?? [];
@@ -524,23 +446,8 @@ class PackageController extends Controller
             'training_sessions.*' => 'integer|exists:training_sessions,id',
         ])['training_sessions'] ?? [];
 
-        $companyIds = $request->validate([
-            'company_ids' => 'nullable|array',
-            'company_ids.*' => 'integer|exists:companies,id',
-        ])['company_ids'] ?? [];
-
-        $package        = $this->sanitizeInput($package);
-        $accommodations = $this->sanitizeInput($accommodations);
-        $itinerary      = $this->sanitizeInput($itinerary);
-        $terms          = $this->sanitizeInput($terms);
-        $transports     = $this->sanitizeInput($transports);
-        $flights        = $this->sanitizeInput($flights);
-        $trains         = $this->sanitizeInput($trains);
-        $maktabAddress  = $this->sanitizeInput($maktabAddress);
-
         return compact(
             'package',
-            'companyIds',
             'accommodations',
             'itinerary',
             'terms',
@@ -552,21 +459,60 @@ class PackageController extends Controller
             'trainingSessions'
         );
     }
-
-    private function sanitizeInput($data)
-    {
-        if (is_array($data)) {
-            foreach ($data as $key => $value) {
-                $data[$key] = $this->sanitizeInput($value);
-            }
-            return $data;
-        }
-        return ($data === '' || $data === 'null') ? null : $data;
-    }
     private function saveRelations(Request $request, Package $package, array $data): void
     {
-        foreach ($data['accommodations'] as $row) {
-            $package->accommodations()->create($row);
+        if (!empty($data['accommodations']) && is_array($data['accommodations'])) {
+            foreach ($data['accommodations'] as $row) {
+                // Skip empty accommodation rows
+                $hasContent = !empty($row['place']) || !empty($row['check_in']) || !empty($row['check_out']) 
+                    || !empty($row['package_a']['hotel']) || !empty($row['food_package']) || !empty($row['note'])
+                    || !empty($row['sharing']) || !empty($row['sharing_type']);
+                if (!$hasContent) {
+                    continue;
+                }
+
+                $sameForBoth = filter_var($row['same_for_both'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+                $packageA = $row['package_a'] ?? [];
+                $packageB = $sameForBoth ? $packageA : ($row['package_b'] ?? []);
+
+                $accommodationData = [
+                    'place' => $row['place'] ?? null,
+                    'check_in' => $row['check_in'] ?? null,
+                    'check_out' => $row['check_out'] ?? null,
+                    'same_for_both' => $sameForBoth,
+                    'azizia_date' => $row['azizia_date'] ?? null,
+
+                    'package_a_accommodation_type' => $packageA['accommodation_type'] ?? null,
+                    'package_a_saudi_star_rating' => $packageA['saudi_star_rating'] ?? null,
+                    'package_a_hotel' => $packageA['hotel'] ?? null,
+                    'package_a_food_package' => $packageA['food_package'] ?? ($row['food_package'] ?? null),
+
+                    'package_b_accommodation_type' => $packageB['accommodation_type'] ?? null,
+                    'package_b_saudi_star_rating' => $packageB['saudi_star_rating'] ?? null,
+                    'package_b_hotel' => $packageB['hotel'] ?? null,
+                    'package_b_food_package' => $packageB['food_package'] ?? ($row['food_package'] ?? null),
+
+                    'distance' => $row['distance'] ?? null,
+                    'food_package' => $row['food_package'] ?? null,
+                    'actual_check_in_time' => $row['actual_check_in_time'] ?? null,
+                    'actual_check_out_time' => $row['actual_check_out_time'] ?? null,
+                    'days' => $row['days'] ?? null,
+                    'nights' => $row['nights'] ?? null,
+                    'makkah_ziarat' => $row['makkah_ziarat'] ?? null,
+                    'madinah_ziarat' => $row['madinah_ziarat'] ?? null,
+                    'distribution' => $row['distribution'] ?? null,
+                    'camp' => $row['camp'] ?? null,
+                    'arafat' => $row['arafat'] ?? null,
+                    'shuttle' => $row['shuttle'] ?? null,
+                    'bedding' => $row['bedding'] ?? null,
+                    'sharing' => $row['sharing'] ?? null,
+                    'sharing_type' => $row['sharing_type'] ?? null,
+                    'note' => $row['note'] ?? null,
+                ];
+
+                $package->accommodations()->create($accommodationData);
+            }
         }
 
         $existingItinerary = $package->itinerary;
@@ -592,26 +538,37 @@ class PackageController extends Controller
 
         $package->itinerary()->updateOrCreate(['package_id' => $package->id], $itineraryData);
 
-        // Terms & Condition
-        $package->terms()->updateOrCreate(
-            ['package_id' => $package->id],
-            ['content' => $data['terms']['terms_content'] ?? null]
-        );
-
-        // Transport (repeatable)
-        foreach ($data['transports'] as $row) {
-            $package->transports()->create($row);
+        $termsContent = $data['terms']['terms_content'] ?? ($request->input('terms_content') ?? ($request->input('package_included_points') ?? null));
+        if ($termsContent) {
+            $package->terms()->updateOrCreate(
+                ['package_id' => $package->id],
+                ['content' => is_array($termsContent) ? implode("\n", $termsContent) : $termsContent]
+            );
         }
 
-        // Flights (repeatable)
-        foreach ($data['flights'] as $row) {
-            $row['is_preferred'] = filter_var($row['is_preferred'] ?? false, FILTER_VALIDATE_BOOLEAN);
-            $package->transportFlights()->create($row);
+        if (!empty($data['transports']) && is_array($data['transports'])) {
+            foreach ($data['transports'] as $row) {
+                if (!empty($row['route']) || !empty($row['vehicle']) || !empty($row['type'])) {
+                    $package->transports()->create($row);
+                }
+            }
         }
 
-        // Trains (repeatable)
-        foreach ($data['trains'] as $row) {
-            $package->transportTrains()->create($row);
+        if (!empty($data['flights']) && is_array($data['flights'])) {
+            foreach ($data['flights'] as $row) {
+                if (!empty($row['airline']) || !empty($row['flight_no'])) {
+                    $row['is_preferred'] = filter_var($row['is_preferred'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                    $package->transportFlights()->create($row);
+                }
+            }
+        }
+
+        if (!empty($data['trains']) && is_array($data['trains'])) {
+            foreach ($data['trains'] as $row) {
+                if (!empty($row['railway']) || !empty($row['train_no'])) {
+                    $package->transportTrains()->create($row);
+                }
+            }
         }
 
         $package->maktabAddress()->updateOrCreate(
@@ -622,13 +579,5 @@ class PackageController extends Controller
         $package->giveaways()->sync($data['giveaways']);
 
         $package->trainingSessions()->sync($data['trainingSessions']);
-
-        $companyIds = $data['companyIds'] ?? [];
-        if (empty($companyIds) && $request->filled('company_id')) {
-            $companyIds = [(int)$request->company_id];
-        }
-        $package->companies()->sync($companyIds);
-        $package->company_id = !empty($companyIds) ? $companyIds[0] : null;
-        $package->saveQuietly();
     }
 }

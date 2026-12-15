@@ -3,12 +3,12 @@
 
 <head>
     <meta charset="utf-8" />
-    <title>@yield('page_title', 'Account Panel | AL-Afuw Munnazzam')</title>
+    <title>@yield('page_title', 'Account Panel | Al-Hayyu Munazzam')</title>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta content="AL-Afuw Munnazzam - Financial & Accounts Portal" name="description" />
+    <meta content="Al-Hayyu Munazzam - Financial & Accounts Portal" name="description" />
     <meta content="Themesbrand" name="author" />
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo/logo.png') }}">
+    <link rel="shortcut icon" href="{{ asset('assets/images/al_hayyu.png') }}">
     <link href="{{ asset('assets/al_hayyu/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/al_hayyu/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/al_hayyu/libs/select2/css/select2.min.css') }}" rel="stylesheet" type="text/css">
@@ -366,7 +366,7 @@
     z-index: 99999;
 ">
         <div class="circle">
-            <img src="{{ asset('assets/images/logo/logo.png') }}" alt="Al-Afuw Munazzam" />
+            <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Al-Hayyu Munazzam" />
             <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"
                 style="enable-background:new -580 439 577.9 194;" xml:space="preserve">
                 <circle cx="50" cy="50" r="40" />
@@ -413,7 +413,7 @@
                 <div class="container-fluid">
                     <div class="row">
                         <div class="col-sm-6 text-muted">
-                            &copy; {{ date('Y') }} AL-Afuw Munnazzam PVT LTD.
+                            &copy; {{ date('Y') }} Al-Hayyu Munazzam PVT LTD.
                         </div>
                         <div class="col-sm-6">
                             <div class="text-sm-end d-none d-sm-block text-muted">
@@ -509,10 +509,10 @@
                                  "<'row mt-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
                             buttons: [
                                 { extend: 'copy', className: 'dt-button', text: 'Copy', footer: true },
-                                { extend: 'csv', className: 'dt-button', text: 'CSV', footer: true, title: 'AL-Afuw Munnazzam' },
-                                { extend: 'excel', className: 'dt-button', text: 'Excel', footer: true, title: 'AL-Afuw Munnazzam' },
-                                { extend: 'pdf', className: 'dt-button', text: 'PDF', footer: true, title: 'AL-Afuw Munnazzam' },
-                                { extend: 'print', className: 'dt-button', text: 'Print', footer: true, title: 'AL-Afuw Munnazzam' }
+                                { extend: 'csv', className: 'dt-button', text: 'CSV', footer: true, title: 'Al-Hayyu Munazzam' },
+                                { extend: 'excel', className: 'dt-button', text: 'Excel', footer: true, title: 'Al-Hayyu Munazzam' },
+                                { extend: 'pdf', className: 'dt-button', text: 'PDF', footer: true, title: 'Al-Hayyu Munazzam' },
+                                { extend: 'print', className: 'dt-button', text: 'Print', footer: true, title: 'Al-Hayyu Munazzam' }
                             ]
                         });
                     } catch(e) {

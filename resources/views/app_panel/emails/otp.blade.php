@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verification Code - Al-Afuw Munazzam</title>
+    <title>Verification Code - Al-Hayyu Munazzam</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -88,7 +88,7 @@
 <body>
     <div class="email-container">
         <div class="header">
-            <h1>Al-Afuw Munazzam</h1>
+            <h1>Al-Hayyu Munazzam</h1>
             <p>Hajj & Umrah Management System</p>
         </div>
         <div class="content">
@@ -105,7 +105,7 @@
             </div>
         </div>
         <div class="footer">
-            &copy; {{ date('Y') }} Al-Afuw Munazzam. All rights reserved.
+            &copy; {{ date('Y') }} Al-Hayyu Munazzam. All rights reserved.
         </div>
     </div>
 </body>

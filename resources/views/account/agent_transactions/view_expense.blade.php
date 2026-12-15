@@ -24,7 +24,7 @@
                     <!-- Account Information -->
                     <div class="card-title fs-4 fw-semibold">
                         @if($account_id == 1)
-                            Al-Afuw Munazzam : Collection Account (PKR)
+                            Al-Hayyu Munazzam : Collection Account (PKR)
                         @elseif($account_id != 1)
                         (Cheque Entries)
                         @endif

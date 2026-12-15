@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome - Al Afuw Munazzam</title>
+    <title>Welcome - Al-Hayyu Munazzam</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- FontAwesome 6 -->
@@ -243,9 +243,9 @@
     <header class="top-navbar">
         <div class="d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-2">
-                <img src="{{ asset('assets/images/logo/logo.png') }}" alt="Al Afuw" class="logo-box" style="height: 50px; object-fit: contain;">
+                <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Al-Hayyu" class="logo-box" style="height: 50px; object-fit: contain;">
                 <div>
-                    <div class="brand-title">Al Afuw Munazzam PVT LTD</div>
+                    <div class="brand-title">Al-Hayyu Munazzam PVT LTD</div>
                     <div class="brand-tag">Hajj Operations Portal</div>
                 </div>
             </div>

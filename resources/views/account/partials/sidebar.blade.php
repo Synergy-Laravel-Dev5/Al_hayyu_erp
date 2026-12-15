@@ -8,7 +8,7 @@
     <!-- Top Logo Box inside Sidebar -->
     <div class="sidebar-logo-box text-center py-2 px-3 bg-white" style="border-bottom: 1px solid #e2e8f0; height: 70px; display: flex; align-items: center; justify-content: center;">
         <a href="{{ route('account.home') }}" class="d-flex align-items-center justify-content-center w-100 h-100 text-decoration-none">
-            <img src="{{ asset('assets/images/logo/logo.png') }}" alt="Al-Afuw Munazzam" style="max-height: 55px; max-width: 200px; object-fit: contain;">
+            <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Al-Hayyu Munazzam" style="max-height: 55px; max-width: 200px; object-fit: contain;">
         </a>
     </div>
 

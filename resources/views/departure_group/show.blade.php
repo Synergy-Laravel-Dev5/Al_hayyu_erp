@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VIP Departure Group — {{ $group->group_name }} | Al-Afuw Munazzam</title>
+    <title>VIP Departure Group — {{ $group->group_name }} | Al-Hayyu Munazzam</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/7.2.96/css/materialdesignicons.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -72,7 +72,7 @@
                 <h1>{{ $group->group_name }}</h1>
             </div>
             <div class="sheet-logo">
-                <img src="{{ asset('assets/images/logo/logo.png') }}" alt="Logo" onerror="this.style.display='none'">
+                <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Logo" onerror="this.style.display='none'">
             </div>
         </div>
 
@@ -160,7 +160,7 @@
 
             <div style="margin-top: 40px; display: flex; justify-content: space-between; border-top: 1px dashed #cbd5e1; padding-top: 20px; font-size: 12px; color: #64748b;">
                 <div><strong>Printed Date:</strong> {{ date('d M Y, h:i A') }}</div>
-                <div><strong>Al-Afuw Munazzam Hajj Management System</strong></div>
+                <div><strong>Al-Hayyu Munazzam Hajj Management System</strong></div>
             </div>
 
         </div>
@@ -179,7 +179,7 @@
 
             const wb = XLSX.utils.book_new();
             const rows = [
-                ["AL-AFUW MUNAZZAM - VIP DEPARTURE GROUP MANIFEST"],
+                ["Al-Hayyu Munazzam - VIP DEPARTURE GROUP MANIFEST"],
                 ["Generated On:", new Date().toLocaleString()],
                 [],
                 ["GROUP INFORMATION", ""],

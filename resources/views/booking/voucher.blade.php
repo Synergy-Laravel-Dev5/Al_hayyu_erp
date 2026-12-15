@@ -228,9 +228,9 @@
 
             {{-- Header --}}
             <div class="header-row">
-                <img src="{{ asset('assets/images/logo/logo.png') }}" alt="Logo" style="height:60px; object-fit:contain;">
+                <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Logo" style="height:60px; object-fit:contain;">
                 <div class="header-right">
-                    <div class="company-name">AL AFUW HAJJ SERVICES (PVT) LTD</div>
+                    <div class="company-name">Al-Hayyu HAJJ SERVICES (PVT) LTD</div>
                     <div class="company-address-ar">شركــة إعـمـار الضیافــة الفندقیــة</div>
                     <div class="company-meta">
                         Telephone: +92-XXX-XXXXXXX &nbsp;|&nbsp; Email: info@gulfhajj.com
@@ -398,7 +398,7 @@
             <div class="bank-cols">
                 <div class="bank-col">
                     <strong>UNITED BANK LIMITED</strong><br>
-                    AL AFUW HAJJ SERVICES<br>
+                    Al-Hayyu HAJJ SERVICES<br>
                     Account #: 050701047181<br>
                     IBAN: PK46UNIL0112050701047181<br>
                     LIAQUAT BAZAR BRANCH QUETTA.
@@ -407,7 +407,7 @@
 
             <div class="footer-note">
                 This is a system generated voucher. Please collect official receipt after payment.<br>
-                <span class="footer-company">AL AFUW HAJJ SERVICES (PVT) LTD</span><br>
+                <span class="footer-company">Al-Hayyu HAJJ SERVICES (PVT) LTD</span><br>
                 Printed by {{ auth()->user()->name ?? 'Admin' }} on {{ now()->format('d-m-Y H:i:s') }}
             </div>
 

@@ -11,7 +11,7 @@
                     <a href="{{ route('booking.index') }}" class="btn btn-secondary btn-sm">Back</a>
                 </div>
 
-                @if ($errors->any())
+                @if (isset($errors) && $errors->any())
                     <div class="alert alert-danger alert-dismissible fade show">
                         <ul class="mb-0">
                             @foreach ($errors->all() as $e)
@@ -20,33 +20,29 @@
                         </ul>
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
-                    <script>
-                        document.addEventListener("DOMContentLoaded", function() {
-                            if (typeof Swal !== 'undefined') {
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Validation Error',
-                                    html: `<ul style="text-align:left; font-size:13px; max-height:220px; overflow-y:auto; padding-left:20px;">
-                                        @foreach ($errors->all() as $e)
-                                            <li class="text-danger mb-1">{{ $e }}</li>
-                                        @endforeach
-                                    </ul>`,
-                                    confirmButtonText: 'OK',
-                                    confirmButtonColor: '#142132'
-                                });
-                            }
-                        });
-                    </script>
+                @endif
+
+                @if (session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <i class="mdi mdi-alert-circle me-1"></i> {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
                 @endif
 
                 {{-- Summary Bar --}}
                 <div class="booking-summary-bar mb-3 px-3 py-2 d-flex flex-wrap gap-3 align-items-center rounded"
                     style="background:#f0f4ff; border:1px solid #d0d9f0; font-size:13px;">
+                    <span>Persons: <strong id="bar_pax">1</strong></span>
+                    <span>|</span>
                     <span>Adult Costing: <strong id="bar_adult">0.00</strong></span>
                     <span>|</span>
-                    <span>Extra Facilities: <strong id="bar_extra">0.00</strong></span>
+                    <span>Visa: <strong id="bar_visa">0.00</strong></span>
                     <span>|</span>
-                    <span>Discount: <strong id="bar_discount" class="text-danger">0.00</strong></span>
+                    <span>Flight: <strong id="bar_flight">0.00</strong></span>
+                    <span>|</span>
+                    <span>Qurbani: <strong id="bar_qurbani">0.00</strong></span>
+                    <span>|</span>
+                    <span class="text-danger">Discount: <strong id="bar_discount">0.00</strong></span>
                     <span>|</span>
                     <span class="text-primary fw-semibold">Total: <strong id="bar_total">0.00</strong></span>
                     <span>|</span>
@@ -58,144 +54,128 @@
 
                     {{-- TAB NAV --}}
                     <ul class="nav nav-tabs booking-tabs mb-0" id="bookingTabs" role="tablist">
-                        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-package"><i
-                                    class="mdi mdi-tag me-1"></i>Package</a></li>
-                        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-details"><i
-                                    class="mdi mdi-account me-1"></i>Booking Details</a></li>
-                        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-persons"><i
-                                    class="mdi mdi-account me-1"></i>Main Passenger</a></li>
-                        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-flight"><i
-                                    class="mdi mdi-airplane me-1"></i>Flight</a></li>
-                        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-hotel"><i
-                                    class="mdi mdi-hotel me-1"></i>Hotel</a></li>
-                        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-transport"><i
-                                    class="mdi mdi-bus me-1"></i>Transport</a></li>
-                        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-visa"><i
-                                    class="mdi mdi-passport me-1"></i>Visa</a></li>
-                        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-costing"><i
-                                    class="mdi mdi-cash me-1"></i>Costing</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#tab-details">
+                                <i class="mdi mdi-account me-1"></i>Booking Details
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#tab-package">
+                                <i class="mdi mdi-cube-outline me-1"></i>Package
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#tab-camp-qurbani">
+                                <i class="mdi mdi-tent me-1"></i>Camp & Qurbani
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#tab-persons">
+                                <i class="mdi mdi-account-group me-1"></i>Persons
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#tab-flight">
+                                <i class="mdi mdi-airplane me-1"></i>Flight
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#tab-hotel">
+                                <i class="mdi mdi-hotel me-1"></i>Hotel
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#tab-transport">
+                                <i class="mdi mdi-bus me-1"></i>Transport
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#tab-visa">
+                                <i class="mdi mdi-passport me-1"></i>Visa
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#tab-costing">
+                                <i class="mdi mdi-cash me-1"></i>Costing
+                            </a>
+                        </li>
                     </ul>
 
                     <div class="tab-content border border-top-0 rounded-bottom p-4 bg-white" id="bookingTabsContent">
 
-                        {{-- TAB 1: Package --}}
-                        <div class="tab-pane fade show active" id="tab-package">
+                        {{-- TAB 1: Booking Details --}}
+                        <div class="tab-pane fade show active" id="tab-details">
+
                             <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label">Select Package <span class="text-danger">*</span></label>
-                                    <select name="package_id" id="packageSelect" class="form-select" onchange="onPackageSelectChange(this)" required>
-                                        <option value="">-- Select Package --</option>
-                                        @foreach ($packages as $pkg)
-                                            <option value="{{ $pkg->id }}">
-                                                {{ $pkg->name }}{{ $pkg->code ? ' (' . $pkg->code . ')' : '' }}
+
+                                {{-- BOOKING FOR TOGGLE --}}
+                                <div class="col-md-12 mb-2">
+                                    <label class="form-label d-block">Booking For <span
+                                            class="text-danger">*</span></label>
+                                    <div class="d-flex gap-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="booking_for"
+                                                id="for_client" value="client" checked>
+                                            <label class="form-check-label" for="for_client">Client</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="booking_for"
+                                                id="for_company" value="company">
+                                            <label class="form-check-label" for="for_company">Company</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- CLIENT BLOCK --}}
+                                <div class="col-md-6" id="clientBlock">
+                                    <label class="form-label">Client <span class="text-danger">*</span></label>
+                                    <select name="client_id" id="clientSelect" class="form-select" data-placeholder="-- Search & Select Client --" required>
+                                        <option value="">-- Search & Select Client --</option>
+                                        @foreach ($clients as $c)
+                                            <option value="{{ $c->id }}">
+                                                {{ $c->name }}{{ $c->company_name ? ' (' . $c->company_name . ')' : '' }}{{ $c->phone ? ' - ' . $c->phone : '' }}
                                             </option>
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-md-6 form-group">
-                                    <label>Year</label>
-                                    <input type="number" name="package_year" id="package_year" class="form-control"
-                                        value="{{ old('package_year', 2027) }}" min="2000"
-                                        max="{{ date('Y') + 5 }}">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Package Name</label>
-                                    <input type="text" name="package_name" id="package_name" class="form-control"
-                                        placeholder="e.g. Economy Hajj 2025">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Package Type</label>
-                                    <select class="form-select" disabled>
-                                        <option value="hajj" selected>Hajj</option>
+
+                                {{-- COMPANY BLOCK --}}
+                                <div class="col-md-6 d-none" id="companyBlock">
+                                    <label class="form-label">Company <span class="text-danger">*</span></label>
+                                    <select name="company_id" id="companySelect" class="form-select" data-placeholder="-- Search & Select Company --">
+                                        <option value="">-- Search & Select Company --</option>
+                                        @foreach ($companies as $co)
+                                            <option value="{{ $co->id }}">{{ $co->company_name }}</option>
+                                        @endforeach
                                     </select>
-                                    <input type="hidden" name="package_type" id="package_type" value="hajj">
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Booking Status</label>
-                                    <select class="form-select" disabled>
-                                        <option value="pending" selected>Pending</option>
-                                    </select>
-                                    <input type="hidden" name="status" value="pending">
+
+                                <div class="col-md-3">
+                                    <label class="form-label">No of Pax <span class="text-danger">*</span></label>
+                                    <input type="number" name="no_of_pax" id="no_of_pax" class="form-control"
+                                        value="1" min="1" required>
+                                    <small class="text-muted">Auto-calculated from Room Sharing Pax</small>
                                 </div>
-                            </div>
-                            <div class="d-flex justify-content-end mt-4">
-                                <button type="button" class="btn btn-primary btn-next">Next <i
-                                        class="mdi mdi-arrow-right ms-1"></i></button>
-                            </div>
-                        </div>
-
-                        {{-- TAB 2: Booking Details --}}
-                        <div class="tab-pane fade" id="tab-details">
-
-                            <div class="row g-3">
-                                @if (isCompanyUser())
-                                    <input type="hidden" name="booking_for" value="company">
-                                    <input type="hidden" name="company_id" value="{{ getAuthCompanyId() }}">
-                                    @php
-                                        $authCo = getAuthCompany();
-                                    @endphp
-                                    <div class="col-md-4">
-                                        <label class="form-label">Booking Owner</label>
-                                        <input type="text" class="form-control" value="Company: {{ $authCo->company_name ?? $authCo->name ?? 'Company' }}" readonly>
-                                    </div>
-                                    @if ($authCo)
-                                    <div class="col-md-8">
-                                        <label class="form-label text-muted">Company Quota Status</label>
-                                        <div class="alert alert-info py-2 px-3 mb-0 d-flex flex-wrap gap-3 align-items-center rounded shadow-sm" style="font-size:13px;">
-                                            <span>Allocated Quota: <strong class="badge bg-primary fs-6">{{ $authCo->allocated_quota }}</strong></span>
-                                            <span>Booked Pax: <strong class="badge bg-warning text-dark fs-6">{{ $authCo->booked_pax_count }}</strong></span>
-                                            <span>Remaining Quota: <strong class="badge bg-success fs-6">{{ $authCo->remaining_quota }}</strong></span>
-                                        </div>
-                                    </div>
-                                    @endif
-                                @else
-                                    <div class="col-md-4">
-                                        <label class="form-label">Booking Owner / Type <span class="text-danger">*</span></label>
-                                        <select name="booking_for" id="booking_for_select" class="form-select" onchange="toggleBookingOwner(this.value)">
-                                            <option value="client" {{ old('booking_for', 'client') === 'client' ? 'selected' : '' }}>Admin / Direct Client</option>
-                                            <option value="company" {{ old('booking_for') === 'company' ? 'selected' : '' }}>Company Booking</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-4" id="companyBlock" style="{{ old('booking_for') === 'company' ? '' : 'display:none;' }}">
-                                        <label class="form-label">Select Company <span class="text-danger">*</span></label>
-                                        <select name="company_id" id="companySelect" class="form-select" onchange="updateSelectedCompanyQuota(this)">
-                                            <option value="">-- Select Company --</option>
-                                            @foreach ($companies as $co)
-                                                <option value="{{ $co->id }}" 
-                                                    data-allocated="{{ $co->allocated_quota }}" 
-                                                    data-booked="{{ $co->booked_pax_count }}" 
-                                                    data-remaining="{{ $co->remaining_quota }}"
-                                                    {{ old('company_id') == $co->id ? 'selected' : '' }}>
-                                                    {{ $co->company_name ?? $co->name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <div id="companyQuotaBadge" class="mt-1" style="display:none;">
-                                            <span class="badge bg-soft-info text-info border border-info py-1 px-2" id="companyQuotaText"></span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4" id="clientBlock" style="{{ old('booking_for') === 'company' ? 'display:none;' : '' }}">
-                                        <label class="form-label">Select Client (Optional)</label>
-                                        <select name="client_id" id="clientSelect" class="form-select">
-                                            <option value="">-- Select Client --</option>
-                                            @foreach ($clients as $client)
-                                                <option value="{{ $client->id }}" {{ old('client_id') == $client->id ? 'selected' : '' }}>{{ $client->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                @endif
-
-                                <input type="hidden" name="no_of_pax" id="no_of_pax" value="1">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <label class="form-label">Care Of</label>
                                     <input type="text" name="care_of" class="form-control"
                                         placeholder="Guardian / Agent">
                                 </div>
 
                                 <div class="col-md-4">
+                                    <label class="form-label">Passport Number</label>
+                                    <input type="text" name="passport_number" id="fill_passport" class="form-control"
+                                        placeholder="Auto-filled from client">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">CNIC Number</label>
+                                    <input type="text" name="cnic" id="fill_cnic" class="form-control"
+                                        placeholder="Auto-filled from client">
+                                </div>
+                                <div class="col-md-4">
                                     <label class="form-label">Phone Number</label>
                                     <input type="text" name="phone" id="fill_phone" class="form-control"
-                                        placeholder="Phone #">
+                                        placeholder="Auto-filled from client">
                                 </div>
 
                                 <div class="col-md-4">
@@ -203,17 +183,398 @@
                                     <input type="text" name="emergency_phone" class="form-control"
                                         placeholder="+92 300 0000000">
                                 </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Voucher Number</label>
+                                    <input type="text" name="voucher_number" class="form-control"
+                                        placeholder="VCH-XXXX">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Card Number</label>
+                                    <input type="text" name="card_number" class="form-control">
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label">Remarks / Special Notes</label>
+                                    <textarea name="remarks" class="form-control" rows="2" placeholder="Special requests, instructions, booking remarks...">{{ old('remarks') }}</textarea>
+                                </div>
                             </div>
 
-                            <div class="d-flex justify-content-between mt-4">
-                                <button type="button" class="btn btn-outline-secondary btn-prev"><i
-                                        class="mdi mdi-arrow-left me-1"></i> Prev</button>
+                            <div class="d-flex justify-content-end mt-4">
                                 <button type="button" class="btn btn-primary btn-next">Next <i
                                         class="mdi mdi-arrow-right ms-1"></i></button>
                             </div>
                         </div>
 
-                        {{-- TAB 3: Persons --}}
+                        {{-- TAB 2: Package Selection & Details --}}
+                        <div class="tab-pane fade" id="tab-package">
+                            <input type="hidden" name="package_type" value="hajj">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">
+                                        <i class="mdi mdi-cube-send me-1 text-primary"></i>Select Package
+                                    </label>
+                                    <select name="package_id" id="packageSelect" class="form-select border-primary" data-placeholder="-- Select Package --">
+                                        <option value="">-- Select Package --</option>
+                                        @foreach ($packages as $pkg)
+                                            @php
+                                                $pCode = $pkg->code ?? $pkg->package_number ?? '';
+                                                $pTitle = $pkg->package_title ?? $pkg->name ?? 'Hajj Package';
+                                                $pYear = $pkg->year ?? $pkg->gregorian_year;
+                                                $pStay = $pkg->stay_type ?? $pkg->category ?? 'Package';
+                                            @endphp
+                                            <option value="{{ $pkg->id }}" {{ old('package_id') == $pkg->id ? 'selected' : '' }}>
+                                                {{ $pCode ? '[' . $pCode . '] ' : '' }}{{ $pTitle }} ({{ $pYear }}) - {{ $pStay }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <small class="text-muted">Selecting a package will auto-populate pricing, camp category and qurbani options.</small>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Package Year <span class="text-danger">*</span></label>
+                                    <input type="number" name="package_year" id="package_year" class="form-control"
+                                        value="{{ old('package_year', date('Y')) }}" min="2000"
+                                        max="{{ date('Y') + 5 }}" required>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Booking Status</label>
+                                    <select name="status" class="form-select" data-placeholder="Booking Status">
+                                        <option value="pending" {{ old('status') == 'pending' ? 'selected' : '' }}>Pending</option>
+                                        <option value="confirmed" {{ old('status', 'confirmed') == 'confirmed' ? 'selected' : '' }}>Confirmed</option>
+                                        <option value="cancelled" {{ old('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold text-primary"><i class="mdi mdi-barcode me-1"></i>Package Code</label>
+                                    <input type="text" id="package_code_display" class="form-control bg-light fw-bold text-dark"
+                                        placeholder="e.g. PW001" readonly>
+                                </div>
+
+                                <div class="col-md-9">
+                                    <label class="form-label fw-semibold">Package Name / Title</label>
+                                    <input type="text" name="package_name" id="package_name" class="form-control"
+                                        placeholder="e.g. Hajj Long Stay 29-30 Days (Maktab C / A)" value="{{ old('package_name') }}">
+                                </div>
+
+                                {{-- Selected Package Preview Card --}}
+                                <div class="col-md-12 d-none" id="packageInfoCard">
+                                    <div class="card border border-primary-subtle bg-light mb-0">
+                                        <div class="card-body p-3">
+                                            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                                                <h6 class="m-0 text-primary fw-bold">
+                                                    <i class="mdi mdi-information-outline me-1"></i>Package Details & Rate Matrix
+                                                </h6>
+                                                <div class="d-flex gap-2 align-items-center">
+                                                    <span class="badge bg-dark px-2 py-1" id="preview_pkg_code">CODE: —</span>
+                                                    <span class="badge bg-primary px-2 py-1" id="preview_pkg_stay">LONG STAY</span>
+                                                </div>
+                                            </div>
+                                            <div class="row g-2" style="font-size:12.5px;">
+                                                <div class="col-md-3">
+                                                    <span class="text-muted">Package Code:</span>
+                                                    <strong class="d-block text-primary fw-bold" id="preview_pkg_code_text">—</strong>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <span class="text-muted">Camp / Category:</span>
+                                                    <strong class="d-block text-dark" id="preview_pkg_camp">—</strong>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <span class="text-muted">Duration:</span>
+                                                    <strong class="d-block text-dark" id="preview_pkg_duration">—</strong>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <span class="text-muted">Sectors:</span>
+                                                    <strong class="d-block text-dark" id="preview_pkg_sectors">—</strong>
+                                                </div>
+                                                <div class="col-md-3 mt-2">
+                                                    <span class="text-muted">Qurbani Policy:</span>
+                                                    <strong class="d-block text-success" id="preview_pkg_qurbani">—</strong>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-outline-secondary btn-prev">
+                                    <i class="mdi mdi-arrow-left me-1"></i> Prev
+                                </button>
+                                <button type="button" class="btn btn-primary btn-next">
+                                    Next <i class="mdi mdi-arrow-right ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        {{-- TAB 2: Camp & Qurbani (DEDICATED SEPARATE TAB) --}}
+                        <div class="tab-pane fade" id="tab-camp-qurbani">
+                            <div class="row g-3">
+
+                                {{-- Camp / Maktab Select Top --}}
+                                <div class="col-md-12">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center bg-light p-3 border rounded">
+                                        <div class="flex-grow-1 me-3">
+                                            <label class="form-label fw-bold mb-1"><i class="mdi mdi-tent me-1 text-primary"></i>Camp / Maktab Category</label>
+                                            <select name="camp" id="campSelect" class="form-select">
+                                                <option value="">-- Select Camp / Maktab --</option>
+                                                <option value="Maktab A (Zone 1/2)" {{ old('camp') == 'Maktab A (Zone 1/2)' ? 'selected' : '' }}>Maktab A (Zone 1 or 2 - VIP Close to Jamarat)</option>
+                                                <option value="Maktab C (Zone 5)" {{ old('camp') == 'Maktab C (Zone 5)' ? 'selected' : '' }}>Maktab C (Zone 5 - Standard)</option>
+                                                <option value="Maktab A & C (Combo)" {{ old('camp') == 'Maktab A & C (Combo)' ? 'selected' : '' }}>Maktab A & C (Combo)</option>
+                                                <option value="VIP Mina Camp" {{ old('camp') == 'VIP Mina Camp' ? 'selected' : '' }}>VIP Mina Camp</option>
+                                                <option value="Standard Camp" {{ old('camp') == 'Standard Camp' ? 'selected' : '' }}>Standard Camp</option>
+                                            </select>
+                                        </div>
+                                        <div class="text-muted small mt-2 mt-md-0">
+                                            <i class="mdi mdi-information-outline text-info"></i> You can select <strong>Quad, Triple & Double</strong> sharing together in a single booking!
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- No Package Selected Alert --}}
+                                <div class="col-12" id="noPackageSelectedAlert">
+                                    <div class="alert alert-warning py-2 mb-0 d-flex align-items-center gap-2 border-warning">
+                                        <i class="mdi mdi-alert-circle-outline fs-18"></i>
+                                        <span><strong>Package Not Selected:</strong> Please select a package from the <strong>Package</strong> tab to load real-time prices, camp rates, and stay schedule.</span>
+                                    </div>
+                                </div>
+
+                                {{-- Authentic Golden Pricing Cards (Brochure Style) --}}
+                                <div class="col-12">
+                                    <div class="row g-3">
+
+                                        {{-- Maktab C Card --}}
+                                        <div class="col-lg-6" id="maktabCCard">
+                                            <div class="pkg-pricing-card h-100">
+                                                <div class="pkg-pricing-header d-flex">
+                                                    <div class="pkg-maktab-badge d-flex flex-column align-items-center justify-content-center">
+                                                        <span class="maktab-letter">C</span>
+                                                        <span class="maktab-text">MAKTAB</span>
+                                                        <span class="maktab-zone" id="lbl_maktab_c_zone">ZONE —</span>
+                                                    </div>
+                                                    <div class="pkg-pricing-cols d-flex flex-grow-1">
+                                                        {{-- Quad --}}
+                                                        <div class="pkg-col flex-1 text-center p-2 border-end">
+                                                            <div class="pkg-col-title">QUAD / SHARING</div>
+                                                            <div class="pkg-col-pkr" id="disp_c_quad_pkr">0.00</div>
+                                                            <div class="pkg-col-usd" id="disp_c_quad_usd">$ 0.00</div>
+                                                            <div class="pax-stepper mt-2">
+                                                                <label class="small text-muted d-block" style="font-size:11px;">Pax in Quad</label>
+                                                                <div class="input-group input-group-sm">
+                                                                    <button class="btn btn-outline-secondary btn-step-minus" type="button" data-target="c_quad_pax">-</button>
+                                                                    <input type="number" name="room_breakdown[c_quad_pax]" id="c_quad_pax" class="form-control text-center room-pax-input" value="0" min="0">
+                                                                    <button class="btn btn-outline-secondary btn-step-plus" type="button" data-target="c_quad_pax">+</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        {{-- Triple --}}
+                                                        <div class="pkg-col flex-1 text-center p-2 border-end">
+                                                            <div class="pkg-col-title">TRIPLE</div>
+                                                            <div class="pkg-col-pkr" id="disp_c_triple_pkr">0.00</div>
+                                                            <div class="pkg-col-usd" id="disp_c_triple_usd">$ 0.00</div>
+                                                            <div class="pax-stepper mt-2">
+                                                                <label class="small text-muted d-block" style="font-size:11px;">Pax in Triple</label>
+                                                                <div class="input-group input-group-sm">
+                                                                    <button class="btn btn-outline-secondary btn-step-minus" type="button" data-target="c_triple_pax">-</button>
+                                                                    <input type="number" name="room_breakdown[c_triple_pax]" id="c_triple_pax" class="form-control text-center room-pax-input" value="0" min="0">
+                                                                    <button class="btn btn-outline-secondary btn-step-plus" type="button" data-target="c_triple_pax">+</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        {{-- Double --}}
+                                                        <div class="pkg-col flex-1 text-center p-2">
+                                                            <div class="pkg-col-title">DOUBLE</div>
+                                                            <div class="pkg-col-pkr" id="disp_c_double_pkr">0.00</div>
+                                                            <div class="pkg-col-usd" id="disp_c_double_usd">$ 0.00</div>
+                                                            <div class="pax-stepper mt-2">
+                                                                <label class="small text-muted d-block" style="font-size:11px;">Pax in Double</label>
+                                                                <div class="input-group input-group-sm">
+                                                                    <button class="btn btn-outline-secondary btn-step-minus" type="button" data-target="c_double_pax">-</button>
+                                                                    <input type="number" name="room_breakdown[c_double_pax]" id="c_double_pax" class="form-control text-center room-pax-input" value="0" min="0">
+                                                                    <button class="btn btn-outline-secondary btn-step-plus" type="button" data-target="c_double_pax">+</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {{-- Maktab A Card --}}
+                                        <div class="col-lg-6" id="maktabACard">
+                                            <div class="pkg-pricing-card h-100">
+                                                <div class="pkg-pricing-header d-flex">
+                                                    <div class="pkg-maktab-badge d-flex flex-column align-items-center justify-content-center">
+                                                        <span class="maktab-letter">A</span>
+                                                        <span class="maktab-text">MAKTAB</span>
+                                                        <span class="maktab-zone" id="lbl_maktab_a_zone">ZONE 1 OR 2</span>
+                                                    </div>
+                                                    <div class="pkg-pricing-cols d-flex flex-grow-1">
+                                                        {{-- Quad --}}
+                                                        <div class="pkg-col flex-1 text-center p-2 border-end">
+                                                            <div class="pkg-col-title">QUAD / SHARING</div>
+                                                            <div class="pkg-col-pkr" id="disp_a_quad_pkr">0.00</div>
+                                                            <div class="pkg-col-usd" id="disp_a_quad_usd">$ 0.00</div>
+                                                            <div class="pax-stepper mt-2">
+                                                                <label class="small text-muted d-block" style="font-size:11px;">Pax in Quad</label>
+                                                                <div class="input-group input-group-sm">
+                                                                    <button class="btn btn-outline-secondary btn-step-minus" type="button" data-target="a_quad_pax">-</button>
+                                                                    <input type="number" name="room_breakdown[a_quad_pax]" id="a_quad_pax" class="form-control text-center room-pax-input" value="0" min="0">
+                                                                    <button class="btn btn-outline-secondary btn-step-plus" type="button" data-target="a_quad_pax">+</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        {{-- Triple --}}
+                                                        <div class="pkg-col flex-1 text-center p-2 border-end">
+                                                            <div class="pkg-col-title">TRIPLE</div>
+                                                            <div class="pkg-col-pkr" id="disp_a_triple_pkr">0.00</div>
+                                                            <div class="pkg-col-usd" id="disp_a_triple_usd">$ 0.00</div>
+                                                            <div class="pax-stepper mt-2">
+                                                                <label class="small text-muted d-block" style="font-size:11px;">Pax in Triple</label>
+                                                                <div class="input-group input-group-sm">
+                                                                    <button class="btn btn-outline-secondary btn-step-minus" type="button" data-target="a_triple_pax">-</button>
+                                                                    <input type="number" name="room_breakdown[a_triple_pax]" id="a_triple_pax" class="form-control text-center room-pax-input" value="0" min="0">
+                                                                    <button class="btn btn-outline-secondary btn-step-plus" type="button" data-target="a_triple_pax">+</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        {{-- Double --}}
+                                                        <div class="pkg-col flex-1 text-center p-2">
+                                                            <div class="pkg-col-title">DOUBLE</div>
+                                                            <div class="pkg-col-pkr" id="disp_a_double_pkr">0.00</div>
+                                                            <div class="pkg-col-usd" id="disp_a_double_usd">$ 0.00</div>
+                                                            <div class="pax-stepper mt-2">
+                                                                <label class="small text-muted d-block" style="font-size:11px;">Pax in Double</label>
+                                                                <div class="input-group input-group-sm">
+                                                                    <button class="btn btn-outline-secondary btn-step-minus" type="button" data-target="a_double_pax">-</button>
+                                                                    <input type="number" name="room_breakdown[a_double_pax]" id="a_double_pax" class="form-control text-center room-pax-input" value="0" min="0">
+                                                                    <button class="btn btn-outline-secondary btn-step-plus" type="button" data-target="a_double_pax">+</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {{-- Azizia Separate Room Addon Card --}}
+                                        <div class="col-12" id="aziziaAddonCard">
+                                            <div class="pkg-azizia-card p-3 rounded">
+                                                <div class="d-flex flex-wrap align-items-center justify-content-between px-3 py-2 mb-2 rounded" style="background:#f1bf66;">
+                                                    <strong class="text-dark fs-14" style="letter-spacing:1px;"><i class="mdi mdi-home-city me-1"></i>AZIZIA SEPARATE ROOM (OPTIONAL ADD-ON)</strong>
+                                                    <small class="text-dark fw-bold">Separate Room Supplement</small>
+                                                </div>
+                                                <div class="row g-2 text-center">
+                                                    <div class="col-md-4">
+                                                        <div class="p-2 border rounded bg-white">
+                                                            <span class="badge bg-warning text-dark px-2 py-1 mb-1">QUAD / SHARING</span>
+                                                            <div class="fw-bold fs-16 text-dark" id="disp_az_quad_pkr">0.00 PKR</div>
+                                                            <small class="text-muted d-block">Per Person <span id="disp_az_quad_usd">$ 0.00</span></small>
+                                                            <div class="input-group input-group-sm mt-2">
+                                                                <span class="input-group-text">Pax</span>
+                                                                <input type="number" name="room_breakdown[az_quad_pax]" id="az_quad_pax" class="form-control text-center room-pax-input" value="0" min="0">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="p-2 border rounded bg-white">
+                                                            <span class="badge bg-warning text-dark px-2 py-1 mb-1">TRIPLE</span>
+                                                            <div class="fw-bold fs-16 text-dark" id="disp_az_triple_pkr">0.00 PKR</div>
+                                                            <small class="text-muted d-block">Per Person <span id="disp_az_triple_usd">$ 0.00</span></small>
+                                                            <div class="input-group input-group-sm mt-2">
+                                                                <span class="input-group-text">Pax</span>
+                                                                <input type="number" name="room_breakdown[az_triple_pax]" id="az_triple_pax" class="form-control text-center room-pax-input" value="0" min="0">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="p-2 border rounded bg-white">
+                                                            <span class="badge bg-warning text-dark px-2 py-1 mb-1">DOUBLE</span>
+                                                            <div class="fw-bold fs-16 text-dark" id="disp_az_double_pkr">0.00 PKR</div>
+                                                            <small class="text-muted d-block">Per Person <span id="disp_az_double_usd">$ 0.00</span></small>
+                                                            <div class="input-group input-group-sm mt-2">
+                                                                <span class="input-group-text">Pax</span>
+                                                                <input type="number" name="room_breakdown[az_double_pax]" id="az_double_pax" class="form-control text-center room-pax-input" value="0" min="0">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {{-- Live Calculation Summary Box --}}
+                                        <div class="col-12">
+                                            <div class="alert alert-warning border-warning p-3 d-flex flex-wrap justify-content-between align-items-center mb-0" style="background:#fff9e6;">
+                                                <div>
+                                                    <div class="fw-bold text-dark fs-14">
+                                                        <i class="mdi mdi-calculator me-1 text-primary"></i>Live Multi-Room Costing Breakdown:
+                                                    </div>
+                                                    <div id="room_calculation_breakdown_text" class="text-muted mt-1" style="font-size:13px;">
+                                                        Enter passenger quantities in Quad, Triple, and/or Double cards above.
+                                                    </div>
+                                                </div>
+                                                <div class="text-end">
+                                                    <div class="text-muted small">Total Package Amount:</div>
+                                                    <div class="fw-bold fs-18 text-primary" id="room_total_cost_display">PKR 0.00</div>
+                                                    <div class="text-muted" style="font-size:11.5px;">Assigned Pax: <strong id="room_total_pax_display">0</strong></div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                {{-- Qurbani Section --}}
+                                <div class="col-12">
+                                    <div class="card border shadow-none mb-0">
+                                        <div class="card-header bg-light py-2">
+                                            <h6 class="m-0 fw-bold text-success">
+                                                <i class="mdi mdi-sheep me-1"></i>Qurbani Option & Charges
+                                            </h6>
+                                        </div>
+                                        <div class="card-body p-3">
+                                            <div class="row g-3">
+                                                <div class="col-md-4">
+                                                    <label class="form-label fw-bold">Qurbani Option</label>
+                                                    <select name="qurbani_option" id="qurbani_option" class="form-select">
+                                                        <option value="not_included" {{ old('qurbani_option') == 'not_included' ? 'selected' : '' }}>Not Included (Nusuk Masar Direct)</option>
+                                                        <option value="included" {{ old('qurbani_option') == 'included' ? 'selected' : '' }}>Included in Package</option>
+                                                        <option value="separate_request" {{ old('qurbani_option') == 'separate_request' ? 'selected' : '' }}>Separate Add-on</option>
+                                                    </select>
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <label class="form-label fw-bold">Qurbani Qty (Heads)</label>
+                                                    <input type="number" name="qurbani_qty" id="qurbani_qty" class="form-control"
+                                                        value="{{ old('qurbani_qty', 0) }}" min="0">
+                                                </div>
+
+                                                <div class="col-md-4">
+                                                    <label class="form-label fw-bold">Qurbani Total Charges (PKR)</label>
+                                                    <input type="number" name="qurbani_charges" id="qurbani_charges" class="form-control calc"
+                                                        value="{{ old('qurbani_charges', 0) }}" min="0" step="0.01" placeholder="0.00">
+                                                    <small class="text-muted">This amount will be automatically included in the Costing tab.</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-outline-secondary btn-prev">
+                                    <i class="mdi mdi-arrow-left me-1"></i> Prev
+                                </button>
+                                <button type="button" class="btn btn-primary btn-next">
+                                    Next <i class="mdi mdi-arrow-right ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+
+
+
+                        {{-- TAB 4: Persons --}}
                         <div class="tab-pane fade" id="tab-persons">
                             <div id="personsBookingForNote" class="alert alert-info py-2 px-3 d-none"
                                 style="font-size:13px;">
@@ -222,6 +583,11 @@
                                 enter the name and passport details manually.
                             </div>
                             <div id="personsList"></div>
+                            <div class="mt-2 mb-3">
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddPerson">
+                                    <i class="mdi mdi-account-plus me-1"></i>+ Add Passenger
+                                </button>
+                            </div>
 
                             <div class="d-flex justify-content-between mt-4">
                                 <button type="button" class="btn btn-outline-secondary btn-prev"><i
@@ -231,94 +597,117 @@
                             </div>
                         </div>
 
-                        {{-- TAB 4: Flight --}}
+                        {{-- TAB 5: Flight --}}
+                        {{-- TAB 5: Flight --}}
                         <div class="tab-pane fade" id="tab-flight">
 
                             {{-- DEPARTURE --}}
                             <div class="row g-3 mb-4">
                                 <div class="col-12">
-                                    <h6 class="text-muted border-bottom pb-2">
-                                        <i class="mdi mdi-airplane-takeoff me-1"></i> Departure Info
-                                    </h6>
+                                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2">
+                                        <h6 class="text-primary mb-0 fw-bold">
+                                            <i class="mdi mdi-airplane-takeoff me-1"></i> Departure Flight Information
+                                        </h6>
+                                        <span class="badge bg-light text-muted border" id="pkg_flight_dep_badge">Auto-populated from Package</span>
+                                    </div>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label">Date of Departure</label>
-                                    <input type="date" name="departure_date" class="form-control">
+                                    <label class="form-label fw-semibold">Date of Departure</label>
+                                    <input type="date" name="departure_date" id="departure_date" class="form-control" value="{{ old('departure_date') }}">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label">Departure Flight #</label>
-                                    <input type="text" name="departure_flight" class="form-control"
-                                        placeholder="PK-301">
+                                    <label class="form-label fw-semibold">Departure Flight #</label>
+                                    <input type="text" name="departure_flight" id="departure_flight" class="form-control"
+                                        placeholder="e.g. SV-701 or PK-741" value="{{ old('departure_flight') }}">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label">Time of Departure</label>
-                                    <input type="time" name="departure_time" class="form-control">
+                                    <label class="form-label fw-semibold">Time of Departure</label>
+                                    <input type="time" name="departure_time" id="departure_time" class="form-control" value="{{ old('departure_time') }}">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Airline</label>
-                                    <select name="departure_airline" class="form-select">
-                                        <option value="">-- Select --</option>
-                                        <option>PIA</option>
-                                        <option>Air Arabia</option>
-                                        <option>Emirates</option>
-                                        <option>Qatar Airways</option>
-                                        <option>FlyDubai</option>
-                                        <option>Other</option>
+                                    <label class="form-label fw-semibold">Departure Airline</label>
+                                    <select name="departure_airline" id="departure_airline" class="form-select">
+                                        <option value="">-- Select Airline --</option>
+                                        @if(isset($airlines) && $airlines->count())
+                                            @foreach($airlines as $al)
+                                                <option value="{{ $al->name }}" {{ old('departure_airline') == $al->name ? 'selected' : '' }}>
+                                                    {{ $al->name }} ({{ $al->code ?? $al->iata_code ?? 'AIR' }})
+                                                </option>
+                                            @endforeach
+                                        @else
+                                            <option {{ old('departure_airline') == 'Saudi Arabian Airlines (Saudia)' ? 'selected' : '' }}>Saudi Arabian Airlines (Saudia)</option>
+                                            <option {{ old('departure_airline') == 'Pakistan International Airlines (PIA)' ? 'selected' : '' }}>Pakistan International Airlines (PIA)</option>
+                                            <option {{ old('departure_airline') == 'Flynas' ? 'selected' : '' }}>Flynas</option>
+                                            <option {{ old('departure_airline') == 'Air Arabia' ? 'selected' : '' }}>Air Arabia</option>
+                                            <option {{ old('departure_airline') == 'Emirates' ? 'selected' : '' }}>Emirates</option>
+                                            <option {{ old('departure_airline') == 'Qatar Airways' ? 'selected' : '' }}>Qatar Airways</option>
+                                            <option {{ old('departure_airline') == 'FlyDubai' ? 'selected' : '' }}>FlyDubai</option>
+                                            <option {{ old('departure_airline') == 'Other' ? 'selected' : '' }}>Other</option>
+                                        @endif
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Departure PNR / Ticket #</label>
-                                    <input type="text" name="departure_pnr" class="form-control"
-                                        placeholder="ABC123">
+                                    <label class="form-label fw-semibold">Departure PNR / Ticket #</label>
+                                    <input type="text" name="departure_pnr" id="departure_pnr" class="form-control"
+                                        placeholder="e.g. ABC123" value="{{ old('departure_pnr') }}">
                                 </div>
                             </div>
 
                             {{-- ARRIVAL --}}
                             <div class="row g-3 mb-4">
                                 <div class="col-12">
-                                    <h6 class="text-muted border-bottom pb-2">
-                                        <i class="mdi mdi-airplane-landing me-1"></i> Arrival Info
-                                    </h6>
+                                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2">
+                                        <h6 class="text-primary mb-0 fw-bold">
+                                            <i class="mdi mdi-airplane-landing me-1"></i> Return / Arrival Flight Information
+                                        </h6>
+                                        <span class="badge bg-light text-muted border" id="pkg_flight_arr_badge">Auto-populated from Package</span>
+                                    </div>
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Date of Arrival</label>
-                                    <input type="date" name="arrival_date" class="form-control">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Date of Return / Arrival</label>
+                                    <input type="date" name="arrival_date" id="arrival_date" class="form-control" value="{{ old('arrival_date') }}">
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Arrival Flight #</label>
-                                    <input type="text" name="arrival_flight" class="form-control"
-                                        placeholder="PK-302">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Arrival Flight #</label>
+                                    <input type="text" name="arrival_flight" id="arrival_flight" class="form-control"
+                                        placeholder="e.g. SV-702 or PK-742" value="{{ old('arrival_flight') }}">
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Time of Arrival</label>
-                                    <input type="time" name="arrival_time" class="form-control">
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Airline</label>
-                                    <select name="arrival_airline" class="form-select">
-                                        <option value="">-- Select --</option>
-                                        <option>PIA</option>
-                                        <option>Air Arabia</option>
-                                        <option>Emirates</option>
-                                        <option>Qatar Airways</option>
-                                        <option>FlyDubai</option>
-                                        <option>Other</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Arrival PNR / Ticket #</label>
-                                    <input type="text" name="arrival_pnr" class="form-control" placeholder="XYZ456">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Time of Arrival</label>
+                                    <input type="time" name="arrival_time" id="arrival_time" class="form-control" value="{{ old('arrival_time') }}">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Upload Air Ticket / Flight Document</label>
-                                    <input type="file" name="flight_attachment" class="form-control"
-                                        accept="image/*,.pdf">
+                                    <label class="form-label fw-semibold">Arrival Airline</label>
+                                    <select name="arrival_airline" id="arrival_airline" class="form-select">
+                                        <option value="">-- Select Airline --</option>
+                                        @if(isset($airlines) && $airlines->count())
+                                            @foreach($airlines as $al)
+                                                <option value="{{ $al->name }}" {{ old('arrival_airline') == $al->name ? 'selected' : '' }}>
+                                                    {{ $al->name }} ({{ $al->code ?? $al->iata_code ?? 'AIR' }})
+                                                </option>
+                                            @endforeach
+                                        @else
+                                            <option {{ old('arrival_airline') == 'Saudi Arabian Airlines (Saudia)' ? 'selected' : '' }}>Saudi Arabian Airlines (Saudia)</option>
+                                            <option {{ old('arrival_airline') == 'Pakistan International Airlines (PIA)' ? 'selected' : '' }}>Pakistan International Airlines (PIA)</option>
+                                            <option {{ old('arrival_airline') == 'Flynas' ? 'selected' : '' }}>Flynas</option>
+                                            <option {{ old('arrival_airline') == 'Air Arabia' ? 'selected' : '' }}>Air Arabia</option>
+                                            <option {{ old('arrival_airline') == 'Emirates' ? 'selected' : '' }}>Emirates</option>
+                                            <option {{ old('arrival_airline') == 'Qatar Airways' ? 'selected' : '' }}>Qatar Airways</option>
+                                            <option {{ old('arrival_airline') == 'FlyDubai' ? 'selected' : '' }}>FlyDubai</option>
+                                            <option {{ old('arrival_airline') == 'Other' ? 'selected' : '' }}>Other</option>
+                                        @endif
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Arrival PNR / Ticket #</label>
+                                    <input type="text" name="arrival_pnr" id="arrival_pnr" class="form-control" placeholder="e.g. XYZ456" value="{{ old('arrival_pnr') }}">
                                 </div>
                             </div>
 
                             {{-- PASSENGER TICKETS --}}
                             <h6 class="text-muted border-bottom pb-2 mb-3">
-                                <i class="mdi mdi-ticket-outline me-1"></i> Main Passenger Ticket
+                                <i class="mdi mdi-ticket-account me-1"></i> Passenger Tickets
+                                <small class="text-info ms-2">(Auto-generated from No. of Pax)</small>
                             </h6>
                             <div id="flightPersonsList"></div>
 
@@ -332,101 +721,130 @@
                             </div>
                         </div>
 
-                        {{-- TAB 5: Hotel --}}
+                        {{-- TAB 6: Hotel --}}
                         <div class="tab-pane fade" id="tab-hotel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h5 class="fs-16 fw-bold text-dark m-0">🏨 Hotel & Accommodation Schedule</h5>
+                                    <small class="text-muted">Auto-loaded from selected package stay segments (Makkah, Azizia, Mina/Arafat, Madinah)</small>
+                                </div>
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="addHotel">
+                                    <i class="mdi mdi-plus"></i> Add Additional Hotel
+                                </button>
+                            </div>
+
                             <div id="hotelsList">
-                                @foreach ([['makkah', 'Makkah'], ['madinah', 'Madinah']] as [$val, $label])
-                                    <div class="hotel-block border rounded p-3 mb-3">
-                                        <div class="d-flex justify-content-between mb-2">
-                                            <h6 class="text-primary mb-0">{{ $label }}</h6>
-                                            <button type="button" class="btn btn-outline-danger btn-sm remove-hotel"><i class="mdi mdi-close"></i> Remove</button>
+                                @foreach ([['makkah', 'Makkah Hotel'], ['madinah', 'Madinah Hotel']] as [$val, $label])
+                                    <div class="hotel-block border rounded p-3 mb-3 bg-light-subtle">
+                                        <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+                                            <h6 class="text-primary mb-0 fw-bold"><i class="mdi mdi-hotel me-1"></i>{{ $label }}</h6>
+                                            @if ($loop->index > 0)
+                                                <button type="button" class="btn btn-outline-danger btn-sm remove-hotel py-0 px-2" style="font-size:12px;">× Remove</button>
+                                            @endif
                                         </div>
-                                        <input type="hidden" name="hotels[{{ $loop->index }}][location]"
-                                            value="{{ $val }}">
                                         <div class="row g-3">
-                                            <div class="col-md-4">
-                                                <label class="form-label">Hotel Name</label>
-                                                <input type="text" name="hotels[{{ $loop->index }}][hotel_name]"
-                                                    class="form-control" placeholder="Hotel name">
-                                            </div>
                                             <div class="col-md-2">
-                                                <label class="form-label">Nights</label>
-                                                <input type="number" name="hotels[{{ $loop->index }}][no_of_nights]"
-                                                    class="form-control" value="1" min="1">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label class="form-label">Room Type</label>
-                                                <select name="hotels[{{ $loop->index }}][room_type]"
-                                                    class="form-select room-type-select">
-                                                    <option value="single">Single</option>
-                                                    <option value="double" selected>Double</option>
-                                                    <option value="triple">Triple</option>
-                                                    <option value="quad">Quad</option>
-                                                    <option value="suite">Suite</option>
-                                                    <option value="sharing">Sharing</option>
+                                                <label class="form-label fw-semibold" style="font-size:12px;">Location / Place</label>
+                                                <select name="hotels[{{ $loop->index }}][location]" class="form-select form-select-sm hotel-loc-select">
+                                                    <option value="makkah" {{ $val === 'makkah' ? 'selected' : '' }}>Makkah</option>
+                                                    <option value="azizia" {{ $val === 'azizia' ? 'selected' : '' }}>Azizia</option>
+                                                    <option value="mina" {{ $val === 'mina' ? 'selected' : '' }}>Hajj Days (Mina / Arafat)</option>
+                                                    <option value="madinah" {{ $val === 'madinah' ? 'selected' : '' }}>Madinah</option>
+                                                    <option value="other" {{ $val === 'other' ? 'selected' : '' }}>Other</option>
                                                 </select>
                                             </div>
-                                            <div class="col-md-3">
-                                                <label class="form-label hotel-rooms-label">No. of Rooms</label>
+                                            <div class="col-md-4">
+                                                <label class="form-label fw-semibold" style="font-size:12px;">Hotel / Building Name</label>
+                                                <select class="form-select form-select-sm hotel-crud-select mb-1">
+                                                    <option value="">-- Select from Hotel CRUD --</option>
+                                                    @foreach ($hotels as $h)
+                                                        <option value="{{ $h->name }}" data-place="{{ strtolower($h->place instanceof \BackedEnum ? $h->place->value : ($h->place ?? '')) }}">
+                                                            {{ $h->name }} ({{ $h->place ?? 'Hotel' }})
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                <input type="text" name="hotels[{{ $loop->index }}][hotel_name]"
+                                                    class="form-control form-control-sm hotel-name-input" placeholder="Hotel name">
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label fw-semibold" style="font-size:12px;">Nights</label>
+                                                <input type="number" name="hotels[{{ $loop->index }}][no_of_nights]"
+                                                    class="form-control form-control-sm" value="1" min="1">
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label fw-semibold" style="font-size:12px;">Allotment Basis</label>
+                                                <select name="hotels[{{ $loop->index }}][allotment_basis]" class="form-select form-select-sm">
+                                                    <option value="room" selected>Room Basis</option>
+                                                    <option value="bed">Bed Basis</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label fw-semibold" style="font-size:12px;">Room / Bed Type</label>
+                                                <select name="hotels[{{ $loop->index }}][room_type]"
+                                                    class="form-select form-select-sm">
+                                                    @if(isset($roomTypes) && $roomTypes->count())
+                                                        @foreach($roomTypes as $rt)
+                                                            <option value="{{ $rt->code ?? strtolower($rt->name) }}" {{ strtolower($rt->name) == 'quad' ? 'selected' : '' }}>
+                                                                {{ $rt->name }}
+                                                            </option>
+                                                        @endforeach
+                                                    @else
+                                                        <option value="quad">Quad</option>
+                                                        <option value="triple">Triple</option>
+                                                        <option value="double">Double</option>
+                                                        <option value="single">Single</option>
+                                                        <option value="bed">Bed</option>
+                                                        <option value="suite">Suite</option>
+                                                    @endif
+                                                </select>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label fw-semibold" style="font-size:12px;">Meal Plan</label>
+                                                <select name="hotels[{{ $loop->index }}][meal_plan]" class="form-select form-select-sm">
+                                                    <option value="Room Only">Room Only (RO)</option>
+                                                    <option value="Bed & Breakfast">Bed & Breakfast (BB)</option>
+                                                    <option value="Half Board" selected>Half Board (HB)</option>
+                                                    <option value="Full Board">Full Board (FB)</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label fw-semibold" style="font-size:12px;">Room Number</label>
+                                                <input type="text" name="hotels[{{ $loop->index }}][room_number]"
+                                                    class="form-control form-control-sm hotel-room-number-input" placeholder="e.g. 101, 204">
+                                                <div class="room-capacity-feedback mt-1 small"></div>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label fw-semibold" style="font-size:12px;">Room Gender</label>
+                                                <select name="hotels[{{ $loop->index }}][gender]" class="form-select form-select-sm">
+                                                    <option value="Any">Any / Mixed</option>
+                                                    <option value="Male">Male Room (Men)</option>
+                                                    <option value="Female">Female Room (Women)</option>
+                                                    <option value="Family">Family / Couple</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label fw-semibold" style="font-size:12px;">No. of Rooms / Beds</label>
                                                 <input type="number" name="hotels[{{ $loop->index }}][no_of_rooms]"
-                                                    class="form-control hotel-rooms-input" value="1" min="1">
+                                                    class="form-control form-control-sm" value="1" min="1">
                                             </div>
-                                            <div class="col-12 sharing-details-row" style="display: none;">
-                                                <div class="p-2 border border-info border-opacity-25 rounded bg-light">
-                                                    <div class="d-flex align-items-center justify-content-between mb-2">
-                                                        <span class="fs-12 fw-bold text-primary">
-                                                            <i class="mdi mdi-account-group me-1"></i> Sharing Room Allocation (Male &amp; Female)
-                                                        </span>
-                                                        <small class="text-muted fs-11">Enter rooms / beds for Male &amp; Female (Auto-sums to Total Rooms)</small>
-                                                    </div>
-                                                    <div class="row g-2 align-items-center">
-                                                        <div class="col-md-4">
-                                                            <label class="form-label fs-12 mb-1 text-primary fw-semibold">
-                                                                <i class="mdi mdi-gender-male me-1"></i> Male Rooms / Beds
-                                                            </label>
-                                                            <input type="number" name="hotels[{{ $loop->index }}][male_beds]"
-                                                                class="form-control form-control-sm sharing-male-input border-primary fw-bold"
-                                                                value="0" min="0" placeholder="0">
-                                                        </div>
-                                                        <div class="col-md-4">
-                                                            <label class="form-label fs-12 mb-1 text-danger fw-semibold">
-                                                                <i class="mdi mdi-gender-female me-1"></i> Female Rooms / Beds
-                                                            </label>
-                                                            <input type="number" name="hotels[{{ $loop->index }}][female_beds]"
-                                                                class="form-control form-control-sm sharing-female-input border-danger fw-bold"
-                                                                value="0" min="0" placeholder="0">
-                                                        </div>
-                                                        <div class="col-md-4">
-                                                            <label class="form-label fs-12 mb-1 text-dark fw-semibold">
-                                                                <i class="mdi mdi-calculator me-1"></i> Total Sharing Rooms
-                                                            </label>
-                                                            <input type="number" class="form-control form-control-sm sharing-total-display fw-bold bg-white text-center"
-                                                                value="0" readonly>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label class="form-label">Check In</label>
+                                            <div class="col-md-2">
+                                                <label class="form-label fw-semibold" style="font-size:12px;">Check In (Gregorian & Hijri)</label>
+                                                <input type="text" name="hotels[{{ $loop->index }}][hijri_check_in]"
+                                                    class="form-control form-control-sm mb-1 text-primary fw-semibold" placeholder="Hijri e.g. 22-ZILQAIDA">
                                                 <input type="date" name="hotels[{{ $loop->index }}][check_in]"
-                                                    class="form-control">
+                                                    class="form-control form-control-sm">
                                             </div>
-                                            <div class="col-md-3">
-                                                <label class="form-label">Check Out</label>
+                                            <div class="col-md-2">
+                                                <label class="form-label fw-semibold" style="font-size:12px;">Check Out (Gregorian & Hijri)</label>
+                                                <input type="text" name="hotels[{{ $loop->index }}][hijri_check_out]"
+                                                    class="form-control form-control-sm mb-1 text-primary fw-semibold" placeholder="Hijri e.g. 01-ZILHAJJ">
                                                 <input type="date" name="hotels[{{ $loop->index }}][check_out]"
-                                                    class="form-control">
-                                            </div>
-                                            <div class="col-md-6">
-                                                <label class="form-label">Hotel Voucher / Booking Confirmation</label>
-                                                <input type="file" name="hotels[{{ $loop->index }}][hotel_voucher]"
-                                                    class="form-control" accept="image/*,.pdf">
+                                                    class="form-control form-control-sm">
                                             </div>
                                         </div>
                                     </div>
                                 @endforeach
                             </div>
-                            <button type="button" class="btn btn-outline-primary btn-sm" id="addHotel">+ Add
-                                Hotel</button>
 
                             <div class="d-flex justify-content-between mt-4">
                                 <button type="button" class="btn btn-outline-secondary btn-prev"><i
@@ -436,42 +854,83 @@
                             </div>
                         </div>
 
-                        {{-- TAB 6: Transport --}}
+                        {{-- TAB 7: Transport --}}
                         <div class="tab-pane fade" id="tab-transport">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h5 class="fs-16 fw-bold text-dark m-0">🚌 Transportation & Route Schedule</h5>
+                                    <small class="text-muted">Auto-loaded from selected package transportation sectors</small>
+                                </div>
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="addRoute">
+                                    <i class="mdi mdi-plus"></i> Add Route Segment
+                                </button>
+                            </div>
+
                             <div id="routesList">
-                                <div class="route-block border rounded p-3 mb-2">
+                                <div class="route-block border rounded p-3 mb-2 bg-light-subtle">
                                     <div class="row g-3">
                                         <div class="col-md-5">
-                                            <label class="form-label">Route</label>
-                                            <input type="text" name="transports[0][route]" class="form-control"
-                                                placeholder="Karachi → Makkah">
+                                            <label class="form-label fw-semibold" style="font-size:12px;">Route (Travel Sector)</label>
+                                            <select name="transports[0][route]" class="form-select form-select-sm route-select" data-placeholder="-- Select Route or Type Custom --">
+                                                <option value="">-- Select Route --</option>
+                                                @if(isset($routes) && $routes->count())
+                                                    <optgroup label="Routes (Route CRUD)">
+                                                        @foreach($routes as $r)
+                                                            @php $rVal = $r->formatted_route ?: ($r->start_place . ' TO ' . $r->end_place); @endphp
+                                                            <option value="{{ $rVal }}">{{ $rVal }}</option>
+                                                        @endforeach
+                                                    </optgroup>
+                                                @endif
+                                                @if(isset($travelRoutes) && $travelRoutes->count())
+                                                    <optgroup label="Travel Routes (Itineraries)">
+                                                        @foreach($travelRoutes as $tr)
+                                                            <option value="{{ $tr->name }}">{{ $tr->name }}</option>
+                                                        @endforeach
+                                                    </optgroup>
+                                                @endif
+                                                <optgroup label="Common Routes">
+                                                    <option value="Karachi → Jeddah → Makkah → Madinah">Karachi → Jeddah → Makkah → Madinah</option>
+                                                    <option value="Jeddah Airport → Makkah Hotel">Jeddah Airport → Makkah Hotel</option>
+                                                    <option value="Makkah Hotel → Madinah Hotel">Makkah Hotel → Madinah Hotel</option>
+                                                    <option value="Madinah Hotel → Makkah Hotel">Madinah Hotel → Makkah Hotel</option>
+                                                    <option value="Makkah Hotel → Jeddah Airport">Makkah Hotel → Jeddah Airport</option>
+                                                    <option value="Madinah Hotel → Jeddah Airport">Madinah Hotel → Jeddah Airport</option>
+                                                    <option value="Makkah → Mina → Arafat → Muzdalifah → Mina">Makkah → Mina → Arafat → Muzdalifah → Mina</option>
+                                                    <option value="Ziyarat Makkah Mukarramah">Ziyarat Makkah Mukarramah</option>
+                                                    <option value="Ziyarat Madinah Munawwarah">Ziyarat Madinah Munawwarah</option>
+                                                </optgroup>
+                                            </select>
                                         </div>
                                         <div class="col-md-4">
-                                            <label class="form-label">Transport Type</label>
-                                            <select name="transports[0][transport_type]" class="form-select">
-                                                <option value="private_car">Private Car</option>
-                                                <option value="bus">Bus / Coach</option>
-                                                <option value="train">Train</option>
-                                                <option value="shared_van">Shared Van</option>
-                                                <option value="taxi">Taxi</option>
-                                                <option value="flight">Flight</option>
+                                            <label class="form-label fw-semibold" style="font-size:12px;">Transport Type (Vehicle)</label>
+                                            <select name="transports[0][transport_type]" class="form-select form-select-sm">
+                                                <option value="">-- Select Vehicle / Transport --</option>
+                                                @if(isset($vehicles) && $vehicles->count())
+                                                    @foreach($vehicles as $veh)
+                                                        @php
+                                                            $vehLabel = trim(($veh->vehicle_type ?: 'Vehicle') . ($veh->brand_name ? ' - ' . $veh->brand_name : '') . ($veh->plate_number ? ' (' . $veh->plate_number . ')' : ''));
+                                                            $vehVal = $veh->vehicle_type ?: $vehLabel;
+                                                        @endphp
+                                                        <option value="{{ $vehVal }}">{{ $vehLabel }}</option>
+                                                    @endforeach
+                                                @endif
+                                                <option value="Bus / Coach">Bus / Coach</option>
+                                                <option value="Coaster">Coaster</option>
+                                                <option value="Private Car">Private Car</option>
+                                                <option value="GMC / SUV">GMC / SUV</option>
+                                                <option value="Hiace / Van">Hiace / Van</option>
+                                                <option value="Train">Haramain Train</option>
+                                                <option value="Taxi">Taxi</option>
                                             </select>
                                         </div>
                                         <div class="col-md-3">
-                                            <label class="form-label">Notes</label>
-                                            <input type="text" name="transports[0][notes]" class="form-control"
-                                                placeholder="Optional">
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label">Transport Ticket / Receipt</label>
-                                            <input type="file" name="transports[0][transport_ticket]"
-                                                class="form-control" accept="image/*,.pdf">
+                                            <label class="form-label fw-semibold" style="font-size:12px;">Notes</label>
+                                            <input type="text" name="transports[0][notes]" class="form-control form-control-sm"
+                                                placeholder="e.g. Air Conditioned Private Buses">
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addRoute">+ Add
-                                Route</button>
 
                             <div class="d-flex justify-content-between mt-4">
                                 <button type="button" class="btn btn-outline-secondary btn-prev"><i
@@ -481,14 +940,13 @@
                             </div>
                         </div>
 
-                        {{-- TAB 7: Visa --}}
+                        {{-- TAB 8: Visa --}}
                         <div class="tab-pane fade" id="tab-visa">
                             <p class="text-muted small mb-3">
                                 <i class="mdi mdi-information me-1"></i>
                                 Names and passport numbers filled in Persons tab will auto-fill here. You can edit them.
                             </p>
                             <div id="visasList"></div>
-                            <button type="button" class="btn btn-outline-warning btn-sm mt-2" id="addVisaBtn">+ Add Visa Row</button>
 
                             <div class="d-flex justify-content-between mt-4">
                                 <button type="button" class="btn btn-outline-secondary btn-prev"><i
@@ -498,37 +956,35 @@
                             </div>
                         </div>
 
-                        {{-- TAB 8: Costing --}}
+                        {{-- TAB 9: Costing --}}
                         <div class="tab-pane fade" id="tab-costing">
                             <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label">Package Cost</label>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold text-primary">Package Cost (per person avg)</label>
                                     <input type="number" name="package_cost" id="package_cost"
-                                        class="form-control calc" placeholder="Enter package cost" step="0.01">
+                                        class="form-control calc fw-semibold" placeholder="0.00" step="0.01">
+                                    <small class="text-muted">Auto-calculated from Room Sharing Breakdown.</small>
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Extra Facilities Amount</label>
-                                    <input type="number" name="extra_facilities_amount" id="extra_facilities_amount"
-                                        class="form-control calc" placeholder="Enter extra facilities amount" step="0.01">
+                                <div class="col-md-2">
+                                    <label class="form-label">Visa Charges</label>
+                                    <input type="number" name="visa_charges" id="visa_charges"
+                                        class="form-control calc" placeholder="Enter visa charges" step="0.01" value="{{ old('visa_charges', 0) }}">
                                 </div>
-                                <div class="col-md-12">
-                                    <label class="form-label">Extra Facilities Details</label>
-                                    <input type="text" name="extra_facilities_details" id="extra_facilities_details"
-                                        class="form-control" placeholder="e.g. VIP Tent, Special Transport, Private Bath"
-                                        value="{{ old('extra_facilities_details') }}">
-                                    <small class="text-muted">Specify the breakdown or details of extra facilities included in this booking.</small>
+                                <div class="col-md-2">
+                                    <label class="form-label">Flight Charges</label>
+                                    <input type="number" name="flight_charges" id="flight_charges"
+                                        class="form-control calc" placeholder="Enter flight charges" step="0.01" value="{{ old('flight_charges', 0) }}">
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Discount Amount</label>
+                                <div class="col-md-2">
+                                    <label class="form-label">Other Charges</label>
+                                    <input type="number" name="other_charges" id="other_charges"
+                                        class="form-control calc" placeholder="Enter other charges" step="0.01" value="{{ old('other_charges', 0) }}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold text-danger"><i class="mdi mdi-tag-minus me-1"></i>Discount (Minus)</label>
                                     <input type="number" name="discount" id="discount"
-                                        class="form-control calc" placeholder="Enter discount amount" step="0.01"
-                                        value="{{ old('discount') }}">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Discount Reason</label>
-                                    <input type="text" name="discount_reason" id="discount_reason"
-                                        class="form-control" placeholder="Enter discount reason"
-                                        value="{{ old('discount_reason') }}">
+                                        class="form-control calc border-danger text-danger fw-bold" placeholder="0.00" step="0.01" value="{{ old('discount', 0) }}">
+                                    <small class="text-danger">Subtracted from Total Amount</small>
                                 </div>
 
                                 <div class="col-12">
@@ -536,16 +992,24 @@
                                         <table class="table table-bordered table-sm bg-light">
                                             <thead class="table-primary">
                                                 <tr>
-                                                    <th>Package Cost</th>
-                                                    <th>Extra Facilities</th>
-                                                    <th class="text-danger">Discount</th>
+                                                    <th>Persons</th>
+                                                    <th>Pkg Cost × Pax</th>
+                                                    <th>Visa</th>
+                                                    <th>Flight</th>
+                                                    <th>Qurbani</th>
+                                                    <th>Other</th>
+                                                    <th class="text-danger">Discount (-)</th>
                                                     <th class="text-success">Total</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <tr>
+                                                    <td><strong id="sum_pax">1</strong></td>
                                                     <td id="sum_pkg">0.00</td>
-                                                    <td id="sum_extra">0.00</td>
+                                                    <td id="sum_visa">0.00</td>
+                                                    <td id="sum_flight">0.00</td>
+                                                    <td id="sum_qurbani">0.00</td>
+                                                    <td id="sum_other">0.00</td>
                                                     <td class="text-danger fw-bold" id="sum_discount">0.00</td>
                                                     <td class="text-success fw-bold" id="sum_total">0.00</td>
                                                 </tr>
@@ -555,42 +1019,19 @@
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label">Total Amount</label>
+                                    <label class="form-label fw-bold">Total Amount</label>
                                     <input type="number" name="total_amount" id="total_amount"
-                                        class="form-control bg-light fw-bold" readonly>
+                                        class="form-control bg-light fw-bold fs-5 text-primary" readonly>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label">Total Received</label>
+                                    <label class="form-label fw-semibold">Total Received</label>
                                     <input type="number" name="total_received" id="total_received"
-                                        class="form-control bg-light fw-bold text-success" placeholder="0.00" step="0.01" readonly>
-                                    <small class="text-muted" style="font-size: 11px;">Auto-calculated from payment entries</small>
+                                        class="form-control calc" placeholder="0.00" step="0.01" value="{{ old('total_received', 0) }}">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label">Balance Remaining</label>
+                                    <label class="form-label fw-bold">Balance Remaining</label>
                                     <input type="number" name="balance" id="balance"
-                                        class="form-control bg-light text-danger fw-bold" readonly>
-                                </div>
-
-                                {{-- DYNAMIC PAYMENT ENTRIES --}}
-                                <div class="col-12 mt-4">
-                                    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
-                                        <div>
-                                            <h6 class="text-primary mb-0 fw-bold">
-                                                <i class="mdi mdi-cash-multiple me-1"></i> Payment Entries / Transactions
-                                            </h6>
-                                            <small class="text-muted">Click "+ Add Payment" to add payment installments</small>
-                                        </div>
-                                        <button type="button" class="btn btn-outline-primary btn-sm" id="addPaymentBtn">
-                                            <i class="mdi mdi-plus-circle me-1"></i> + Add Payment
-                                        </button>
-                                    </div>
-
-                                    <div id="noPaymentsAlert" class="alert alert-light border text-muted py-3 px-3 text-center mb-3">
-                                        <i class="mdi mdi-cash-plus fs-4 text-primary d-block mb-1"></i>
-                                        <span>No payment entry added yet. Click <strong>+ Add Payment</strong> if you want to record an advance or payment installment.</span>
-                                    </div>
-
-                                    <div id="paymentsList"></div>
+                                        class="form-control bg-light text-danger fw-bold fs-5" readonly>
                                 </div>
                             </div>
 
@@ -600,13 +1041,14 @@
                                 </button>
                                 <div class="d-flex gap-2">
                                     <a href="{{ route('booking.index') }}" class="btn btn-secondary">Cancel</a>
-                                    <button type="submit" class="btn btn-success px-5" id="btnSaveBooking">
+                                    <button type="submit" class="btn btn-success px-5">
                                         <i class="mdi mdi-content-save me-1"></i> Save Booking
                                     </button>
                                 </div>
                             </div>
                         </div>
-                    </div>
+
+                    </div>{{-- end tab-content --}}
                 </form>
             </div>
         </div>
@@ -614,22 +1056,89 @@
 
     <style>
         .booking-tabs .nav-link {
-            color: #555;
+            color: #64748b;
             font-size: 13px;
-            padding: 8px 14px;
-            border-bottom: none;
+            padding: 10px 16px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
         }
-
-        .booking-tabs .nav-link.active {
+        .booking-tabs .nav-link:hover {
             color: #0d6efd;
-            font-weight: 600;
-            border-color: #dee2e6 #dee2e6 #fff;
-            background: #fff;
+            background: rgba(13, 110, 253, 0.05);
+        }
+        .booking-tabs .nav-link.active {
+            color: #0d6efd !important;
+            font-weight: 700 !important;
+            border-color: #cbd5e1 #cbd5e1 #fff !important;
+            border-top: 3px solid #0d6efd !important;
+            background: #fff !important;
+            box-shadow: 0 -2px 6px rgba(13, 110, 253, 0.08);
+        }
+        .tab-content { min-height: 380px; }
+
+        /* Focused Card and Enclosing Block Highlight */
+        .person-card:focus-within,
+        .hotel-block:focus-within,
+        .visa-card:focus-within {
+            border-color: #93c5fd !important;
+            box-shadow: 0 0 0 1px #93c5fd, 0 4px 12px rgba(13, 110, 253, 0.08) !important;
         }
 
-        .tab-content {
-            min-height: 380px;
+        /* Brochure Style Gold Cards */
+        .pkg-pricing-card {
+            border: 2px solid #e0c885;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fffdf8;
+            box-shadow: 0 2px 8px rgba(201,168,76,0.12);
         }
+        .pkg-maktab-badge {
+            background: #f1bf66;
+            padding: 12px 14px;
+            min-width: 90px;
+            color: #1c1508;
+            text-align: center;
+        }
+        .maktab-letter {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1;
+            font-family: 'Outfit', sans-serif;
+        }
+        .maktab-text {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .maktab-zone {
+            font-size: 9.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .pkg-col { flex: 1; min-width: 100px; }
+        .pkg-col-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #1c1508;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+        .pkg-col-pkr {
+            font-size: 15px;
+            font-weight: 800;
+            color: #1c1508;
+            font-family: 'Outfit', sans-serif;
+        }
+        .pkg-col-usd {
+            font-size: 11px;
+            font-weight: 600;
+            color: #826017;
+        }
+        .pkg-azizia-card {
+            border: 2px solid #f1bf66;
+            background: #fffdf5;
+        }
+        .pax-stepper .input-group-sm input { font-weight: 700; }
 
         .person-card {
             background: #f8f9fa;
@@ -638,7 +1147,6 @@
             padding: 12px 16px;
             margin-bottom: 10px;
         }
-
         .visa-card {
             background: #fff8f0;
             border: 1px solid #fde8c8;
@@ -648,42 +1156,107 @@
         }
     </style>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
+        // ═══════════════════════════════════════
+        // DATA ARRAYS
+        // ═══════════════════════════════════════
+        const clientsData = @json($clients);
         const packagesData = @json($packages);
-        const clientsData  = @json($clients);
+        const hotelsData = @json($hotels);
+        const roomTypesData = @json($roomTypes ?? []);
+
+        // ═══════════════════════════════════════
+        // HB NUMBER SYNCHRONIZATION (Requirement #1)
+        // ═══════════════════════════════════════
+        let currentHbNumber = '{{ $nextHbNumber ?? "" }}';
+        let currentNextHajjId = '{{ $nextHajjId ?? "" }}';
+
+        function syncAllHbNumbers(val) {
+            currentHbNumber = (val || '').trim();
+            document.querySelectorAll('.person-hb-input').forEach(input => {
+                if (input.value !== currentHbNumber) {
+                    input.value = currentHbNumber;
+                }
+            });
+        }
+
+        // ═══════════════════════════════════════
+        // SEARCHABLE DROPDOWNS (SELECT2) INITIALIZER (Requirement #2)
+        // ═══════════════════════════════════════
+        function initSearchableSelects(container) {
+            const $root = container ? $(container) : $('#bookingForm');
+            $root.find('select').each(function() {
+                const $el = $(this);
+                if ($el.hasClass('select2-hidden-accessible')) {
+                    return;
+                }
+                const optCount = $el.find('option').length;
+                const isShort = optCount <= 5;
+                const isTag = $el.hasClass('route-select') || $el.data('tags') === true;
+                $el.select2({
+                    theme: 'bootstrap-5',
+                    width: '100%',
+                    dropdownAutoWidth: false,
+                    minimumResultsForSearch: isShort && !isTag ? Infinity : 0,
+                    tags: isTag,
+                    placeholder: $el.data('placeholder') || ($el.find('option[value=""]').first().text() || '-- Select --'),
+                    allowClear: ($el.attr('id') === 'clientSelect' || $el.attr('id') === 'companySelect' || isTag)
+                });
+            });
+        }
+
+        // ═══════════════════════════════════════
+        // BOOKING FOR TOGGLE (client / company)
+        // ═══════════════════════════════════════
+        const forClient = document.getElementById('for_client');
+        const forCompany = document.getElementById('for_company');
+        const clientBlock = document.getElementById('clientBlock');
+        const companyBlock = document.getElementById('companyBlock');
+        const clientSelect = document.getElementById('clientSelect');
+        const companySelect = document.getElementById('companySelect');
+        const personsNote = document.getElementById('personsBookingForNote');
+
+        function isCompanyMode() {
+            return forCompany.checked;
+        }
+
+        function toggleBookingFor() {
+            if (forClient.checked) {
+                clientBlock.classList.remove('d-none');
+                companyBlock.classList.add('d-none');
+                clientSelect.setAttribute('required', 'required');
+                companySelect.removeAttribute('required');
+                companySelect.value = '';
+                $(companySelect).val('').trigger('change.select2');
+                personsNote.classList.add('d-none');
+            } else {
+                companyBlock.classList.remove('d-none');
+                clientBlock.classList.add('d-none');
+                companySelect.setAttribute('required', 'required');
+                clientSelect.removeAttribute('required');
+                clientSelect.value = '';
+                $(clientSelect).val('').trigger('change.select2');
+                document.getElementById('fill_passport').value = '';
+                document.getElementById('fill_cnic').value = '';
+                document.getElementById('fill_phone').value = '';
+                personsNote.classList.remove('d-none');
+            }
+            rebuildPersons();
+        }
+
+        forClient.addEventListener('change', toggleBookingFor);
+        forCompany.addEventListener('change', toggleBookingFor);
+
+        // ═══════════════════════════════════════
+        // TAB NAVIGATION
+        // ═══════════════════════════════════════
+        const tabLinks = Array.from(document.querySelectorAll('#bookingTabs .nav-link'));
 
         function activateTab(idx) {
-            const tabs = Array.from(document.querySelectorAll('#bookingTabs .nav-link'));
-            if (idx < 0 || idx >= tabs.length) return;
-
-            const tabEl = tabs[idx];
-
-            // 1. Toggle Active Nav Link
-            tabs.forEach(t => t.classList.remove('active'));
-            tabEl.classList.add('active');
-
-            // 2. Toggle Target Tab Pane
-            const targetHref = tabEl.getAttribute('href') || tabEl.getAttribute('data-bs-target');
-            if (targetHref) {
-                const panes = document.querySelectorAll('.tab-content .tab-pane');
-                panes.forEach(p => p.classList.remove('show', 'active'));
-                const targetPane = document.querySelector(targetHref);
-                if (targetPane) {
-                    targetPane.classList.add('show', 'active');
-                }
-            }
-
-            // 3. Trigger Bootstrap Tab instance if present
-            if (window.bootstrap && bootstrap.Tab) {
-                try {
-                    bootstrap.Tab.getOrCreateInstance(tabEl).show();
-                } catch(err) {}
-            }
-
-            if (targetHref === '#tab-visa' && typeof syncVisas === 'function') syncVisas();
-            if (targetHref === '#tab-flight' && typeof syncFlightPersons === 'function') syncFlightPersons();
-
+            if (idx < 0 || idx >= tabLinks.length) return;
+            tabLinks[idx].click();
+            if (tabLinks[idx].getAttribute('href') === '#tab-visa') syncVisas();
+            if (tabLinks[idx].getAttribute('href') === '#tab-flight') syncFlightPersons();
             window.scrollTo({
                 top: 0,
                 behavior: 'smooth'
@@ -693,628 +1266,1217 @@
         document.addEventListener('click', function(e) {
             const btn = e.target.closest('.btn-next, .btn-prev');
             if (!btn) return;
-            e.preventDefault();
-            e.stopPropagation();
+            const cur = tabLinks.findIndex(t => t.classList.contains('active'));
+            btn.classList.contains('btn-next') ? activateTab(cur + 1) : activateTab(cur - 1);
+        });
 
-            const tabs = Array.from(document.querySelectorAll('#bookingTabs .nav-link'));
-            const cur = tabs.findIndex(t => t.classList.contains('active'));
-            if (btn.classList.contains('btn-next')) {
-                activateTab(cur + 1);
+        // ═══════════════════════════════════════
+        // CLIENT SELECT → AUTO FILL
+        // ═══════════════════════════════════════
+        function handleClientChange() {
+            const id = parseInt(clientSelect.value);
+            const client = clientsData.find(c => c.id === id);
+            if (client) {
+                document.getElementById('fill_passport').value = client.passport_number || '';
+                document.getElementById('fill_cnic').value = client.cnic || '';
+                document.getElementById('fill_phone').value = client.phone || '';
             } else {
-                activateTab(cur - 1);
+                document.getElementById('fill_passport').value = '';
+                document.getElementById('fill_cnic').value = '';
+                document.getElementById('fill_phone').value = '';
+            }
+            const firstSel = document.querySelector('.person-client-select[data-idx="0"]');
+            if (firstSel && clientSelect.value) {
+                firstSel.value = clientSelect.value;
+                if ($(firstSel).hasClass('select2-hidden-accessible')) {
+                    $(firstSel).val(clientSelect.value).trigger('change.select2');
+                }
+                fillPersonFromClient(firstSel, 0);
+            }
+        }
+        clientSelect.addEventListener('change', handleClientChange);
+        $(clientSelect).on('select2:select select2:clear change', handleClientChange);
+
+        // ═══════════════════════════════════════
+        // PACKAGE SELECTION & BROCHURE RATE CARDS
+        // ═══════════════════════════════════════
+        const packageSelect = document.getElementById('packageSelect');
+        const packageNameInput = document.getElementById('package_name');
+        const packageYearInput = document.getElementById('package_year');
+        const campSelect = document.getElementById('campSelect');
+        const packageInfoCard = document.getElementById('packageInfoCard');
+        const qurbaniOption = document.getElementById('qurbani_option');
+        const qurbaniQty = document.getElementById('qurbani_qty');
+        const qurbaniCharges = document.getElementById('qurbani_charges');
+        const packageCostInput = document.getElementById('package_cost');
+
+        let pkgQurbaniPerHeadRate = 0;
+
+        let currentPkgRates = {
+            c_quad: 0, c_triple: 0, c_double: 0,
+            a_quad: 0, a_triple: 0, a_double: 0,
+            az_quad: 0, az_triple: 0, az_double: 0
+        };
+
+        function formatPkr(num) {
+            return Number(num || 0).toLocaleString('en-US');
+        }
+
+        function updateBrochureRates(pkg) {
+            const noPkgAlert = document.getElementById('noPackageSelectedAlert');
+            if (!pkg) {
+                if (noPkgAlert) noPkgAlert.classList.remove('d-none');
+                currentPkgRates = {
+                    c_quad: 0, c_triple: 0, c_double: 0,
+                    a_quad: 0, a_triple: 0, a_double: 0,
+                    az_quad: 0, az_triple: 0, az_double: 0
+                };
+
+                document.getElementById('lbl_maktab_c_zone').textContent = 'ZONE —';
+                document.getElementById('disp_c_quad_pkr').textContent = '0.00';
+                document.getElementById('disp_c_triple_pkr').textContent = '0.00';
+                document.getElementById('disp_c_double_pkr').textContent = '0.00';
+                document.getElementById('disp_c_quad_usd').textContent = '$ 0.00';
+                document.getElementById('disp_c_triple_usd').textContent = '$ 0.00';
+                document.getElementById('disp_c_double_usd').textContent = '$ 0.00';
+
+                document.getElementById('disp_a_quad_pkr').textContent = '0.00';
+                document.getElementById('disp_a_triple_pkr').textContent = '0.00';
+                document.getElementById('disp_a_double_pkr').textContent = '0.00';
+                document.getElementById('disp_a_quad_usd').textContent = '$ 0.00';
+                document.getElementById('disp_a_triple_usd').textContent = '$ 0.00';
+                document.getElementById('disp_a_double_usd').textContent = '$ 0.00';
+
+                document.getElementById('disp_az_quad_pkr').textContent = '0.00 PKR';
+                document.getElementById('disp_az_triple_pkr').textContent = '0.00 PKR';
+                document.getElementById('disp_az_double_pkr').textContent = '0.00 PKR';
+                document.getElementById('disp_az_quad_usd').textContent = '$ 0.00';
+                document.getElementById('disp_az_triple_usd').textContent = '$ 0.00';
+                document.getElementById('disp_az_double_usd').textContent = '$ 0.00';
+
+                calculateMultiRoomCost();
+                return;
+            }
+
+            if (noPkgAlert) noPkgAlert.classList.add('d-none');
+
+            // Maktab C rates
+            let cQuad = Number(pkg.maktab_c_quad_pkr || 0);
+            if (cQuad === 0 && Number(pkg.adult_pkr || 0) > 0) cQuad = Number(pkg.adult_pkr);
+            let cTriple = Number(pkg.maktab_c_triple_pkr || 0);
+            let cDouble = Number(pkg.maktab_c_double_pkr || 0);
+
+            let cQuadUsd = Number(pkg.maktab_c_quad_usd || 0);
+            if (cQuadUsd === 0 && Number(pkg.adult_usd || 0) > 0) cQuadUsd = Number(pkg.adult_usd);
+            let cTripleUsd = Number(pkg.maktab_c_triple_usd || 0);
+            let cDoubleUsd = Number(pkg.maktab_c_double_usd || 0);
+
+            // Maktab A rates
+            let aQuad = Number(pkg.maktab_a_quad_pkr || 0);
+            let aTriple = Number(pkg.maktab_a_triple_pkr || 0);
+            let aDouble = Number(pkg.maktab_a_double_pkr || 0);
+            let aQuadUsd = Number(pkg.maktab_a_quad_usd || 0);
+            let aTripleUsd = Number(pkg.maktab_a_triple_usd || 0);
+            let aDoubleUsd = Number(pkg.maktab_a_double_usd || 0);
+
+            // Azizia Separate Room rates
+            let azQuad = Number(pkg.azizia_quad_pkr || 0);
+            let azTriple = Number(pkg.azizia_triple_pkr || 0);
+            let azDouble = Number(pkg.azizia_double_pkr || 0);
+            let azQuadUsd = Number(pkg.azizia_quad_usd || 0);
+            let azTripleUsd = Number(pkg.azizia_triple_usd || 0);
+            let azDoubleUsd = Number(pkg.azizia_double_usd || 0);
+
+            currentPkgRates = {
+                c_quad: cQuad,
+                c_triple: cTriple,
+                c_double: cDouble,
+                a_quad: aQuad,
+                a_triple: aTriple,
+                a_double: aDouble,
+                az_quad: azQuad,
+                az_triple: azTriple,
+                az_double: azDouble
+            };
+
+            // Update Maktab C Zone label
+            const zoneLabel = pkg.camp_zone || pkg.zone || 'ZONE 5';
+            document.getElementById('lbl_maktab_c_zone').textContent = zoneLabel;
+
+            // Update Maktab C displays
+            document.getElementById('disp_c_quad_pkr').textContent = cQuad > 0 ? (formatPkr(cQuad) + '.') : '0.00';
+            document.getElementById('disp_c_triple_pkr').textContent = cTriple > 0 ? (formatPkr(cTriple) + '.') : '0.00';
+            document.getElementById('disp_c_double_pkr').textContent = cDouble > 0 ? (formatPkr(cDouble) + '.') : '0.00';
+            document.getElementById('disp_c_quad_usd').textContent = cQuadUsd > 0 ? ('$ ' + formatPkr(cQuadUsd) + '.') : '$ 0.00';
+            document.getElementById('disp_c_triple_usd').textContent = cTripleUsd > 0 ? ('$ ' + formatPkr(cTripleUsd) + '.') : '$ 0.00';
+            document.getElementById('disp_c_double_usd').textContent = cDoubleUsd > 0 ? ('$ ' + formatPkr(cDoubleUsd) + '.') : '$ 0.00';
+
+            // Update Maktab A displays
+            document.getElementById('disp_a_quad_pkr').textContent = aQuad > 0 ? (formatPkr(aQuad) + '.') : '0.00';
+            document.getElementById('disp_a_triple_pkr').textContent = aTriple > 0 ? (formatPkr(aTriple) + '.') : '0.00';
+            document.getElementById('disp_a_double_pkr').textContent = aDouble > 0 ? (formatPkr(aDouble) + '.') : '0.00';
+            document.getElementById('disp_a_quad_usd').textContent = aQuadUsd > 0 ? ('$ ' + formatPkr(aQuadUsd) + '.') : '$ 0.00';
+            document.getElementById('disp_a_triple_usd').textContent = aTripleUsd > 0 ? ('$ ' + formatPkr(aTripleUsd) + '.') : '$ 0.00';
+            document.getElementById('disp_a_double_usd').textContent = aDoubleUsd > 0 ? ('$ ' + formatPkr(aDoubleUsd) + '.') : '$ 0.00';
+
+            // Update Azizia displays
+            document.getElementById('disp_az_quad_pkr').textContent = azQuad > 0 ? (formatPkr(azQuad) + '. PKR') : '0.00 PKR';
+            document.getElementById('disp_az_triple_pkr').textContent = azTriple > 0 ? (formatPkr(azTriple) + '. PKR') : '0.00 PKR';
+            document.getElementById('disp_az_double_pkr').textContent = azDouble > 0 ? (formatPkr(azDouble) + '. PKR') : '0.00 PKR';
+            document.getElementById('disp_az_quad_usd').textContent = azQuadUsd > 0 ? ('Per Person $ ' + formatPkr(azQuadUsd)) : '$ 0.00';
+            document.getElementById('disp_az_triple_usd').textContent = azTripleUsd > 0 ? ('Per Person $ ' + formatPkr(azTripleUsd)) : '$ 0.00';
+            document.getElementById('disp_az_double_usd').textContent = azDoubleUsd > 0 ? ('Per Person $ ' + formatPkr(azDoubleUsd)) : '$ 0.00';
+
+            calculateMultiRoomCost();
+        }
+
+        function getTotalAssignedPax() {
+            return (parseInt(document.getElementById('c_quad_pax').value) || 0)
+                + (parseInt(document.getElementById('c_triple_pax').value) || 0)
+                + (parseInt(document.getElementById('c_double_pax').value) || 0)
+                + (parseInt(document.getElementById('a_quad_pax').value) || 0)
+                + (parseInt(document.getElementById('a_triple_pax').value) || 0)
+                + (parseInt(document.getElementById('a_double_pax').value) || 0);
+        }
+
+        function calculateMultiRoomCost() {
+            const cq = parseInt(document.getElementById('c_quad_pax').value) || 0;
+            const ct = parseInt(document.getElementById('c_triple_pax').value) || 0;
+            const cd = parseInt(document.getElementById('c_double_pax').value) || 0;
+
+            const aq = parseInt(document.getElementById('a_quad_pax').value) || 0;
+            const at = parseInt(document.getElementById('a_triple_pax').value) || 0;
+            const ad = parseInt(document.getElementById('a_double_pax').value) || 0;
+
+            const azq = parseInt(document.getElementById('az_quad_pax').value) || 0;
+            const azt = parseInt(document.getElementById('az_triple_pax').value) || 0;
+            const azd = parseInt(document.getElementById('az_double_pax').value) || 0;
+
+            const totalMainPax = cq + ct + cd + aq + at + ad;
+
+            const totalCost = (cq * currentPkgRates.c_quad)
+                + (ct * currentPkgRates.c_triple)
+                + (cd * currentPkgRates.c_double)
+                + (aq * currentPkgRates.a_quad)
+                + (at * currentPkgRates.a_triple)
+                + (ad * currentPkgRates.a_double)
+                + (azq * currentPkgRates.az_quad)
+                + (azt * currentPkgRates.az_triple)
+                + (azd * currentPkgRates.az_double);
+
+            // Build breakdown text
+            let parts = [];
+            if (cq > 0) parts.push(`Maktab C Quad (${cq} × PKR ${formatPkr(currentPkgRates.c_quad)})`);
+            if (ct > 0) parts.push(`Maktab C Triple (${ct} × PKR ${formatPkr(currentPkgRates.c_triple)})`);
+            if (cd > 0) parts.push(`Maktab C Double (${cd} × PKR ${formatPkr(currentPkgRates.c_double)})`);
+            if (aq > 0) parts.push(`Maktab A Quad (${aq} × PKR ${formatPkr(currentPkgRates.a_quad)})`);
+            if (at > 0) parts.push(`Maktab A Triple (${at} × PKR ${formatPkr(currentPkgRates.a_triple)})`);
+            if (ad > 0) parts.push(`Maktab A Double (${ad} × PKR ${formatPkr(currentPkgRates.a_double)})`);
+            if (azq > 0 || azt > 0 || azd > 0) {
+                const azTotal = (azq * currentPkgRates.az_quad) + (azt * currentPkgRates.az_triple) + (azd * currentPkgRates.az_double);
+                parts.push(`Azizia Room Addon (PKR ${formatPkr(azTotal)})`);
+            }
+
+            const breakdownText = parts.length > 0 ? parts.join(' + ') : 'No room sharing pax selected.';
+            document.getElementById('room_calculation_breakdown_text').textContent = breakdownText;
+            document.getElementById('room_total_cost_display').textContent = 'PKR ' + formatPkr(totalCost);
+            document.getElementById('room_total_pax_display').textContent = totalMainPax + ' Pax';
+
+            // Auto sync No of Pax input
+            if (totalMainPax > 0) {
+                document.getElementById('no_of_pax').value = totalMainPax;
+                // Auto calculate avg per pax
+                const avgPerPax = totalCost / totalMainPax;
+                packageCostInput.value = avgPerPax.toFixed(2);
+
+                // Auto select camp
+                const hasC = (cq + ct + cd) > 0;
+                const hasA = (aq + at + ad) > 0;
+                if (hasC && hasA) {
+                    campSelect.value = 'Maktab A & C (Combo)';
+                } else if (hasA) {
+                    campSelect.value = 'Maktab A (Zone 1/2)';
+                } else if (hasC) {
+                    campSelect.value = 'Maktab C (Zone 5)';
+                }
+                $(campSelect).trigger('change.select2');
+                syncCampCategoryPreview();
+
+                // Sync Qurbani with new Pax
+                if (qurbaniOption.value !== 'not_included' && pkgQurbaniPerHeadRate > 0) {
+                    qurbaniQty.value = totalMainPax;
+                    qurbaniCharges.value = (pkgQurbaniPerHeadRate * totalMainPax).toFixed(2);
+                }
+
+                rebuildPersons();
+                syncFlightPersons();
+                syncVisas();
+            } else {
+                syncCampCategoryPreview();
+            }
+
+            calcTotal();
+        }
+
+        function syncCampCategoryPreview() {
+            const previewCampEl = document.getElementById('preview_pkg_camp');
+            if (!previewCampEl) return;
+
+            const selectedCampVal = (campSelect ? campSelect.value : '').trim();
+
+            const cq = parseInt(document.getElementById('c_quad_pax')?.value) || 0;
+            const ct = parseInt(document.getElementById('c_triple_pax')?.value) || 0;
+            const cd = parseInt(document.getElementById('c_double_pax')?.value) || 0;
+            const aq = parseInt(document.getElementById('a_quad_pax')?.value) || 0;
+            const at = parseInt(document.getElementById('a_triple_pax')?.value) || 0;
+            const ad = parseInt(document.getElementById('a_double_pax')?.value) || 0;
+
+            const hasC = (cq + ct + cd) > 0;
+            const hasA = (aq + at + ad) > 0;
+
+            if (selectedCampVal) {
+                if (selectedCampVal.toLowerCase().includes('combo') || (hasC && hasA)) {
+                    previewCampEl.textContent = 'Maktab A & C (Combo)';
+                } else if (selectedCampVal.toLowerCase().includes('maktab a') || selectedCampVal.toLowerCase().includes('zone 1') || (hasA && !hasC)) {
+                    previewCampEl.textContent = 'Maktab A (Zone 1/2)';
+                } else if (selectedCampVal.toLowerCase().includes('maktab c') || selectedCampVal.toLowerCase().includes('zone 5') || (hasC && !hasA)) {
+                    previewCampEl.textContent = 'Maktab C (Zone 5)';
+                } else {
+                    previewCampEl.textContent = selectedCampVal;
+                }
+            } else if (hasC && hasA) {
+                previewCampEl.textContent = 'Maktab A & C (Combo)';
+            } else if (hasA) {
+                previewCampEl.textContent = 'Maktab A (Zone 1/2)';
+            } else if (hasC) {
+                previewCampEl.textContent = 'Maktab C (Zone 5)';
+            } else {
+                const pkgId = parseInt(packageSelect?.value);
+                const pkg = (typeof packagesData !== 'undefined') ? packagesData.find(p => p.id === pkgId) : null;
+                if (pkg && pkg.camp_category) {
+                    previewCampEl.textContent = 'Maktab ' + pkg.camp_category;
+                } else {
+                    previewCampEl.textContent = '—';
+                }
+            }
+        }
+
+        if (campSelect) {
+            campSelect.addEventListener('change', syncCampCategoryPreview);
+        }
+
+        // Stepper buttons event listener
+        document.addEventListener('click', function(e) {
+            const plusBtn = e.target.closest('.btn-step-plus');
+            const minusBtn = e.target.closest('.btn-step-minus');
+            if (plusBtn) {
+                const targetId = plusBtn.dataset.target;
+                const input = document.getElementById(targetId);
+                if (input) {
+                    input.value = (parseInt(input.value) || 0) + 1;
+                    calculateMultiRoomCost();
+                }
+            } else if (minusBtn) {
+                const targetId = minusBtn.dataset.target;
+                const input = document.getElementById(targetId);
+                if (input && (parseInt(input.value) || 0) > 0) {
+                    input.value = parseInt(input.value) - 1;
+                    calculateMultiRoomCost();
+                }
             }
         });
 
-        function updatePersonFullName(idx) {
-            const given = document.getElementById(`person_given_name_${idx}`)?.value || '';
-            const sur   = document.getElementById(`person_surname_${idx}`)?.value || '';
-            const combined = [given.trim(), sur.trim()].filter(Boolean).join(' ');
-            const el = document.getElementById(`person_name_${idx}`);
-            if (el) el.value = combined;
+        document.querySelectorAll('.room-pax-input').forEach(input => {
+            input.addEventListener('input', calculateMultiRoomCost);
+        });
+
+        // Qurbani Option & Qty Interactions
+        qurbaniOption.addEventListener('change', function() {
+            const pax = parseInt(document.getElementById('no_of_pax').value) || 1;
+            if (this.value === 'not_included') {
+                qurbaniQty.value = 0;
+                qurbaniCharges.value = (0).toFixed(2);
+            } else {
+                if (parseInt(qurbaniQty.value) === 0) {
+                    qurbaniQty.value = pax;
+                }
+                const qty = parseInt(qurbaniQty.value) || pax;
+                if (pkgQurbaniPerHeadRate > 0) {
+                    qurbaniCharges.value = (pkgQurbaniPerHeadRate * qty).toFixed(2);
+                }
+            }
+            calcTotal();
+        });
+
+        qurbaniQty.addEventListener('input', function() {
+            const qty = parseInt(this.value) || 0;
+            if (pkgQurbaniPerHeadRate > 0) {
+                qurbaniCharges.value = (pkgQurbaniPerHeadRate * qty).toFixed(2);
+            }
+            calcTotal();
+        });
+
+        qurbaniCharges.addEventListener('input', function() {
+            const totalChg = parseFloat(this.value) || 0;
+            const qty = parseInt(qurbaniQty.value) || 1;
+            if (qty > 0) {
+                pkgQurbaniPerHeadRate = totalChg / qty;
+            }
+            calcTotal();
+        });
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
         }
 
-        function setSelectValueWithFallback(selectEl, val) {
-            if (!selectEl || !val) return;
-            const strVal = String(val).trim();
+        function selectOrAddAirline(selectEl, airlineName) {
+            if (!selectEl || !airlineName) return;
+            const nameClean = airlineName.trim().toLowerCase();
             let found = false;
-            for (let i = 0; i < selectEl.options.length; i++) {
-                const opt = selectEl.options[i];
-                if (opt.value.toLowerCase() === strVal.toLowerCase() || opt.text.toLowerCase() === strVal.toLowerCase()) {
-                    selectEl.selectedIndex = i;
+            for (let opt of selectEl.options) {
+                const optVal = (opt.value || '').toLowerCase();
+                const optText = (opt.text || '').toLowerCase();
+                if (optVal === nameClean || optText.includes(nameClean) || nameClean.includes(optVal)) {
+                    opt.selected = true;
                     found = true;
                     break;
                 }
             }
-            if (!found) {
-                const newOpt = new Option(strVal, strVal, true, true);
+            if (!found && airlineName.trim()) {
+                const newOpt = new Option(airlineName.trim(), airlineName.trim(), true, true);
                 selectEl.add(newOpt);
+            }
+            $(selectEl).trigger('change.select2');
+        }
+
+        // ═══════════════════════════════════════
+        // DYNAMIC HOTEL CRUD SELECTION & FILTER
+        // ═══════════════════════════════════════
+        function buildHotelOptions(placeFilter = '', selectedHotel = '') {
+            let opts = `<option value="">-- Select from Hotel CRUD --</option>`;
+            const filter = (placeFilter || '').toLowerCase().trim();
+            hotelsData.forEach(h => {
+                const hPlace = (h.place || '').toLowerCase();
+                let match = true;
+                if (filter) {
+                    if (filter === 'makkah') match = hPlace.includes('makkah') || hPlace.includes('mecca');
+                    else if (filter === 'madinah') match = hPlace.includes('madinah') || hPlace.includes('medina');
+                    else if (filter === 'azizia') match = hPlace.includes('azizia');
+                    else if (filter === 'mina') match = hPlace.includes('mina') || hPlace.includes('arafat') || hPlace.includes('hajj');
+                }
+                const selected = (selectedHotel && (h.name.toLowerCase() === selectedHotel.toLowerCase())) ? 'selected' : '';
+                opts += `<option value="${escapeHtml(h.name)}" data-place="${escapeHtml(hPlace)}" ${selected} ${match ? '' : 'style="display:none;"'}>
+                    ${escapeHtml(h.name)} (${escapeHtml(h.place || 'Hotel')})
+                </option>`;
+            });
+            return opts;
+        }
+
+        function buildRoomTypeOptions(selectedVal = 'quad') {
+            let opts = '';
+            const cleanSel = (selectedVal || 'quad').toLowerCase().trim();
+            if (roomTypesData && roomTypesData.length > 0) {
+                roomTypesData.forEach(rt => {
+                    const val = rt.code || rt.name.toLowerCase();
+                    const isSel = (val === cleanSel || rt.name.toLowerCase() === cleanSel) ? 'selected' : '';
+                    opts += `<option value="${escapeHtml(val)}" ${isSel}>${escapeHtml(rt.name)}</option>`;
+                });
+            } else {
+                const defaults = ['Quad', 'Triple', 'Double', 'Single', 'Suite', 'Sharing'];
+                defaults.forEach(d => {
+                    const val = d.toLowerCase();
+                    const isSel = val === cleanSel ? 'selected' : '';
+                    opts += `<option value="${val}" ${isSel}>${d}</option>`;
+                });
+            }
+            return opts;
+        }
+
+        const vehicleListOptions = [
+            @if(isset($vehicles) && $vehicles->count())
+                @foreach($vehicles as $veh)
+                    @php
+                        $vehLabel = trim(($veh->vehicle_type ?: 'Vehicle') . ($veh->brand_name ? ' - ' . $veh->brand_name : '') . ($veh->plate_number ? ' (' . $veh->plate_number . ')' : ''));
+                        $vehVal = $veh->vehicle_type ?: $vehLabel;
+                    @endphp
+                    { val: @json($vehVal), label: @json($vehLabel) },
+                @endforeach
+            @endif
+            { val: "Bus / Coach", label: "Bus / Coach" },
+            { val: "Coaster", label: "Coaster" },
+            { val: "Private Car", label: "Private Car" },
+            { val: "GMC / SUV", label: "GMC / SUV" },
+            { val: "Hiace / Van", label: "Hiace / Van" },
+            { val: "Train", label: "Haramain Train" },
+            { val: "Taxi", label: "Taxi" }
+        ];
+
+        function getVehicleOptionsHtml(selectedVal) {
+            let options = '<option value="">-- Select Vehicle / Transport --</option>';
+            const selectedClean = (selectedVal || '').toLowerCase().trim();
+            vehicleListOptions.forEach(opt => {
+                const isSel = (opt.val.toLowerCase().trim() === selectedClean || opt.label.toLowerCase().trim() === selectedClean);
+                options += `<option value="${escapeHtml(opt.val)}" ${isSel ? 'selected' : ''}>${escapeHtml(opt.label)}</option>`;
+            });
+            return options;
+        }
+
+        const routeListOptions = [
+            @if(isset($routes) && $routes->count())
+                @foreach($routes as $r)
+                    @php $rVal = $r->formatted_route ?: ($r->start_place . ' TO ' . $r->end_place); @endphp
+                    { val: @json($rVal), label: @json($rVal), group: 'Routes (Route CRUD)' },
+                @endforeach
+            @endif
+            @if(isset($travelRoutes) && $travelRoutes->count())
+                @foreach($travelRoutes as $tr)
+                    { val: @json($tr->name), label: @json($tr->name), group: 'Travel Routes' },
+                @endforeach
+            @endif
+            { val: "Karachi → Jeddah → Makkah → Madinah", label: "Karachi → Jeddah → Makkah → Madinah", group: 'Common Routes' },
+            { val: "Jeddah Airport → Makkah Hotel", label: "Jeddah Airport → Makkah Hotel", group: 'Common Routes' },
+            { val: "Makkah Hotel → Madinah Hotel", label: "Makkah Hotel → Madinah Hotel", group: 'Common Routes' },
+            { val: "Madinah Hotel → Makkah Hotel", label: "Madinah Hotel → Makkah Hotel", group: 'Common Routes' },
+            { val: "Makkah Hotel → Jeddah Airport", label: "Makkah Hotel → Jeddah Airport", group: 'Common Routes' },
+            { val: "Madinah Hotel → Jeddah Airport", label: "Madinah Hotel → Jeddah Airport", group: 'Common Routes' },
+            { val: "Makkah → Mina → Arafat → Muzdalifah → Mina", label: "Makkah → Mina → Arafat → Muzdalifah → Mina", group: 'Common Routes' },
+            { val: "Ziyarat Makkah Mukarramah", label: "Ziyarat Makkah Mukarramah", group: 'Common Routes' },
+            { val: "Ziyarat Madinah Munawwarah", label: "Ziyarat Madinah Munawwarah", group: 'Common Routes' }
+        ];
+
+        function getRouteOptionsHtml(selectedVal) {
+            let options = '<option value="">-- Select Route --</option>';
+            const selectedClean = (selectedVal || '').toLowerCase().trim();
+            let hasMatch = false;
+
+            const groups = {};
+            routeListOptions.forEach(opt => {
+                const grp = opt.group || 'Routes';
+                if (!groups[grp]) groups[grp] = [];
+                const isSel = (opt.val.toLowerCase().trim() === selectedClean);
+                if (isSel) hasMatch = true;
+                groups[grp].push({ ...opt, isSel });
+            });
+
+            if (selectedVal && selectedVal.trim() && !hasMatch) {
+                options += `<option value="${escapeHtml(selectedVal)}" selected>${escapeHtml(selectedVal)}</option>`;
+            }
+
+            for (const [groupName, items] of Object.entries(groups)) {
+                options += `<optgroup label="${escapeHtml(groupName)}">`;
+                items.forEach(item => {
+                    options += `<option value="${escapeHtml(item.val)}" ${item.isSel ? 'selected' : ''}>${escapeHtml(item.label)}</option>`;
+                });
+                options += `</optgroup>`;
+            }
+            return options;
+        }
+
+        // Global hotel change listener
+        document.getElementById('hotelsList').addEventListener('change', function(e) {
+            if (e.target.classList.contains('hotel-loc-select')) {
+                const block = e.target.closest('.hotel-block');
+                const crudSel = block.querySelector('.hotel-crud-select');
+                if (crudSel) {
+                    const loc = e.target.value;
+                    const curVal = crudSel.value;
+                    if ($(crudSel).hasClass('select2-hidden-accessible')) {
+                        $(crudSel).select2('destroy');
+                    }
+                    crudSel.innerHTML = buildHotelOptions(loc, curVal);
+                    initSearchableSelects($(crudSel).parent());
+                }
+            } else if (e.target.classList.contains('hotel-crud-select')) {
+                const block = e.target.closest('.hotel-block');
+                const nameInput = block.querySelector('.hotel-name-input');
+                if (nameInput && e.target.value) {
+                    nameInput.value = e.target.value;
+                }
+            }
+        });
+
+        function populateHotelsFromPackage(pkg) {
+            const list = document.getElementById('hotelsList');
+            if (!list) return;
+
+            if (pkg && pkg.accommodations && pkg.accommodations.length > 0) {
+                list.innerHTML = '';
+                pkg.accommodations.forEach((acc, idx) => {
+                    const place = acc.place || '';
+                    const hotelName = acc.package_a_hotel || acc.hotel || acc.package_b_hotel || place || '';
+
+                    // Determine location enum
+                    let loc = 'other';
+                    const placeLower = (place + ' ' + hotelName).toLowerCase();
+                    if (placeLower.includes('makkah') || placeLower.includes('mecca')) {
+                        loc = 'makkah';
+                    } else if (placeLower.includes('madinah') || placeLower.includes('medina')) {
+                        loc = 'madinah';
+                    } else if (placeLower.includes('azizia')) {
+                        loc = 'azizia';
+                    } else if (placeLower.includes('mina') || placeLower.includes('arafat')) {
+                        loc = 'mina';
+                    }
+
+                    const checkIn = acc.check_in ? acc.check_in.substring(0, 10) : '';
+                    const checkOut = acc.check_out ? acc.check_out.substring(0, 10) : '';
+
+                    let nights = 1;
+                    if (checkIn && checkOut) {
+                        const diffTime = Math.abs(new Date(checkOut) - new Date(checkIn));
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                        if (diffDays > 0) nights = diffDays;
+                    } else if (acc.nights) {
+                        nights = acc.nights;
+                    } else if (acc.days) {
+                        nights = acc.days;
+                    }
+
+                    const segmentTitle = place || (loc === 'makkah' ? 'Makkah Hotel' : (loc === 'madinah' ? 'Madinah Hotel' : 'Hotel / Stay'));
+                    const extraNotes = [acc.note, acc.sharing, acc.food_package, acc.sharing_type].filter(Boolean).join(' · ');
+
+                    const html = `
+                    <div class="hotel-block border rounded p-3 mb-3 bg-light-subtle">
+                        <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+                            <div>
+                                <h6 class="text-primary mb-0 d-inline-block fw-bold">
+                                    <i class="mdi mdi-hotel me-1"></i>${escapeHtml(segmentTitle)}
+                                </h6>
+                                ${extraNotes ? `<span class="badge bg-warning-subtle text-dark ms-2 border" style="font-size:11px;">${escapeHtml(extraNotes)}</span>` : ''}
+                            </div>
+                            <button type="button" class="btn btn-outline-danger btn-sm remove-hotel py-0 px-2" style="font-size:12px;">× Remove</button>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold" style="font-size:12px;">Location / Place</label>
+                                <select name="hotels[${idx}][location]" class="form-select form-select-sm hotel-loc-select">
+                                    <option value="makkah" ${loc === 'makkah' ? 'selected' : ''}>Makkah</option>
+                                    <option value="azizia" ${loc === 'azizia' ? 'selected' : ''}>Azizia</option>
+                                    <option value="mina" ${loc === 'mina' ? 'selected' : ''}>Hajj Days (Mina / Arafat)</option>
+                                    <option value="madinah" ${loc === 'madinah' ? 'selected' : ''}>Madinah</option>
+                                    <option value="other" ${loc === 'other' ? 'selected' : ''}>Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold" style="font-size:12px;">Hotel / Building Name</label>
+                                <select class="form-select form-select-sm hotel-crud-select mb-1">
+                                    ${buildHotelOptions(loc, hotelName)}
+                                </select>
+                                <input type="text" name="hotels[${idx}][hotel_name]" class="form-control form-control-sm hotel-name-input"
+                                       value="${escapeHtml(hotelName)}" placeholder="Hotel name">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold" style="font-size:12px;">Nights</label>
+                                <input type="number" name="hotels[${idx}][no_of_nights]" class="form-control form-control-sm"
+                                       value="${nights}" min="1">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold" style="font-size:12px;">Allotment Basis</label>
+                                <select name="hotels[${idx}][allotment_basis]" class="form-select form-select-sm">
+                                    <option value="room" selected>Room Basis</option>
+                                    <option value="bed">Bed Basis</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold" style="font-size:12px;">Room / Bed Type</label>
+                                <select name="hotels[${idx}][room_type]" class="form-select form-select-sm">
+                                    ${buildRoomTypeOptions('quad')}
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold" style="font-size:12px;">Meal Plan</label>
+                                <select name="hotels[${idx}][meal_plan]" class="form-select form-select-sm">
+                                    <option value="Room Only">Room Only (RO)</option>
+                                    <option value="Bed & Breakfast">Bed & Breakfast (BB)</option>
+                                    <option value="Half Board" selected>Half Board (HB)</option>
+                                    <option value="Full Board">Full Board (FB)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold" style="font-size:12px;">Room Number</label>
+                                <input type="text" name="hotels[${idx}][room_number]" class="form-control form-control-sm hotel-room-number-input"
+                                       placeholder="e.g. 101, 204">
+                                <div class="room-capacity-feedback mt-1 small"></div>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold" style="font-size:12px;">Room Gender</label>
+                                <select name="hotels[${idx}][gender]" class="form-select form-select-sm">
+                                    <option value="Any">Any / Mixed</option>
+                                    <option value="Male">Male Room (Men)</option>
+                                    <option value="Female">Female Room (Women)</option>
+                                    <option value="Family">Family / Couple</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold" style="font-size:12px;">No. of Rooms / Beds</label>
+                                <input type="number" name="hotels[${idx}][no_of_rooms]" class="form-control form-control-sm"
+                                       value="1" min="1">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold" style="font-size:12px;">Check In (Gregorian & Hijri)</label>
+                                <input type="text" name="hotels[${idx}][hijri_check_in]" class="form-control form-control-sm mb-1 text-primary fw-semibold" placeholder="Hijri e.g. 22-ZILQAIDA">
+                                <input type="date" name="hotels[${idx}][check_in]" class="form-control form-control-sm"
+                                       value="${checkIn}">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold" style="font-size:12px;">Check Out (Gregorian & Hijri)</label>
+                                <input type="text" name="hotels[${idx}][hijri_check_out]" class="form-control form-control-sm mb-1 text-primary fw-semibold" placeholder="Hijri e.g. 01-ZILHAJJ">
+                                <input type="date" name="hotels[${idx}][check_out]" class="form-control form-control-sm"
+                                       value="${checkOut}">
+                            </div>
+                        </div>
+                    </div>`;
+                    list.insertAdjacentHTML('beforeend', html);
+                });
+                hotelIdx = pkg.accommodations.length;
+                initSearchableSelects('#hotelsList');
             }
         }
 
-        function onPackageSelectChange(sel) {
-            const pkgId = parseInt(sel.value);
-            if (!pkgId) return;
-
-            const pkg = packagesData.find(p => p.id == pkgId);
+        function populateFlightsFromPackage(pkg) {
             if (!pkg) return;
 
-            if (document.getElementById('package_name')) {
-                document.getElementById('package_name').value = pkg.name || '';
-            }
-            if (document.getElementById('package_year') && pkg.year) {
-                document.getElementById('package_year').value = pkg.year;
-            }
-            if (document.getElementById('package_type')) {
-                document.getElementById('package_type').value = 'hajj';
-            }
+            const depDate = document.getElementById('departure_date');
+            const depFlight = document.getElementById('departure_flight');
+            const depTime = document.getElementById('departure_time');
+            const depAirline = document.getElementById('departure_airline');
+            const depPnr = document.getElementById('departure_pnr');
 
-            const pkgCost = parseFloat(pkg.package_amount || pkg.adult_pkr || pkg.adult_sar || pkg.price || pkg.total_price || 0);
-            if (document.getElementById('package_cost')) {
-                document.getElementById('package_cost').value = pkgCost ? pkgCost.toFixed(2) : '0.00';
-            }
-            if (pkg.extra_facilities_amount && document.getElementById('extra_facilities_amount')) {
-                document.getElementById('extra_facilities_amount').value = parseFloat(pkg.extra_facilities_amount).toFixed(2);
-            }
-            if (typeof calcTotal === 'function') {
-                calcTotal();
-            }
+            const arrDate = document.getElementById('arrival_date');
+            const arrFlight = document.getElementById('arrival_flight');
+            const arrTime = document.getElementById('arrival_time');
+            const arrAirline = document.getElementById('arrival_airline');
+            const arrPnr = document.getElementById('arrival_pnr');
 
-            // Flights
             const flights = pkg.transport_flights || pkg.transportFlights || [];
+
             if (flights.length > 0) {
-                const depFlight = flights[0];
-                if (depFlight) {
-                    setSelectValueWithFallback(document.querySelector('select[name="departure_airline"]'), depFlight.airline);
-                    const depFl = document.querySelector('input[name="departure_flight"]') || document.querySelector('input[name="departure_flight_no"]');
-                    if (depFl) depFl.value = depFlight.flight_no || '';
-                    const depOrigin = document.querySelector('input[name="departure_origin"]');
-                    if (depOrigin) depOrigin.value = depFlight.origin || '';
-                    const depDest = document.querySelector('input[name="departure_destination"]');
-                    if (depDest) depDest.value = depFlight.destination || '';
-                    const depDate = document.querySelector('input[name="departure_date"]');
-                    if (depDate && depFlight.departure_date) depDate.value = String(depFlight.departure_date).substring(0, 10);
-                    const depTime = document.querySelector('input[name="departure_time"]');
-                    if (depTime && depFlight.departure_time) depTime.value = String(depFlight.departure_time).substring(0, 5);
-                    const depPnr = document.querySelector('input[name="departure_pnr"]');
-                    if (depPnr) depPnr.value = depFlight.pnr_no || '';
+                const f1 = flights[0];
+                if (f1) {
+                    if (f1.departure_date && depDate) depDate.value = f1.departure_date.substring(0, 10);
+                    if (f1.flight_no && depFlight) depFlight.value = f1.flight_no;
+                    if (f1.departure_time && depTime) depTime.value = f1.departure_time.substring(0, 5);
+                    if (f1.airline && depAirline) selectOrAddAirline(depAirline, f1.airline);
+                    if (f1.pnr_no && depPnr) depPnr.value = f1.pnr_no;
                 }
-                const arrFlight = flights[1] || depFlight;
-                if (arrFlight) {
-                    setSelectValueWithFallback(document.querySelector('select[name="arrival_airline"]'), arrFlight.airline);
-                    const arrFl = document.querySelector('input[name="arrival_flight"]') || document.querySelector('input[name="arrival_flight_no"]');
-                    if (arrFl) arrFl.value = arrFlight.arrival_flight || arrFlight.flight_no || '';
-                    const arrOrigin = document.querySelector('input[name="arrival_origin"]');
-                    if (arrOrigin) arrOrigin.value = arrFlight.origin || '';
-                    const arrDest = document.querySelector('input[name="arrival_destination"]');
-                    if (arrDest) arrDest.value = arrFlight.destination || '';
-                    const arrDate = document.querySelector('input[name="arrival_date"]');
-                    const aDate = arrFlight.arrival_date || arrFlight.departure_date;
-                    if (arrDate && aDate) arrDate.value = String(aDate).substring(0, 10);
-                    const arrTime = document.querySelector('input[name="arrival_time"]');
-                    if (arrTime && arrFlight.arrival_time) arrTime.value = String(arrFlight.arrival_time).substring(0, 5);
-                    const arrPnr = document.querySelector('input[name="arrival_pnr"]');
-                    if (arrPnr) arrPnr.value = arrFlight.pnr_no || '';
+
+                const f2 = flights.length > 1 ? flights[flights.length - 1] : f1;
+                if (f2) {
+                    if (f2.arrival_date && arrDate) arrDate.value = f2.arrival_date.substring(0, 10);
+                    else if (f2.departure_date && arrDate && flights.length > 1) arrDate.value = f2.departure_date.substring(0, 10);
+                    if (f2.flight_no && arrFlight) arrFlight.value = f2.flight_no;
+                    if (f2.arrival_time && arrTime) arrTime.value = f2.arrival_time.substring(0, 5);
+                    else if (f2.departure_time && arrTime && flights.length > 1) arrTime.value = f2.departure_time.substring(0, 5);
+                    if (f2.airline && arrAirline) selectOrAddAirline(arrAirline, f2.airline);
+                    if (f2.pnr_no && arrPnr) arrPnr.value = f2.pnr_no;
+                }
+            } else {
+                if (pkg.accommodations && pkg.accommodations.length > 0) {
+                    const firstAcc = pkg.accommodations[0];
+                    const lastAcc = pkg.accommodations[pkg.accommodations.length - 1];
+
+                    if (firstAcc && firstAcc.check_in && depDate && !depDate.value) {
+                        depDate.value = firstAcc.check_in.substring(0, 10);
+                    }
+                    if (lastAcc && lastAcc.check_out && arrDate && !arrDate.value) {
+                        arrDate.value = lastAcc.check_out.substring(0, 10);
+                    }
                 }
             }
+        }
 
-            // Accommodations / Hotels
-            const accommodations = pkg.accommodations || [];
-            const hotelsList = document.getElementById('hotelsList');
-            if (hotelsList && accommodations.length > 0) {
-                hotelsList.innerHTML = '';
-                accommodations.forEach((acc, idx) => {
-                    let loc = 'other';
-                    if (acc.place) {
-                        const p = String(acc.place).toLowerCase();
-                        if (p.includes('makkah')) loc = 'makkah';
-                        else if (p.includes('madin')) loc = 'madinah';
-                        else if (p.includes('aziz')) loc = 'azizia';
-                        else loc = 'other';
-                    } else {
-                        loc = idx === 0 ? 'makkah' : (idx === 1 ? 'madinah' : 'other');
-                    }
+        function populateTransportsFromPackage(pkg) {
+            const list = document.getElementById('routesList');
+            if (!list) return;
 
-                    const hotelName = (acc.hotel && acc.hotel.name) ? acc.hotel.name : (acc.hotel_name || acc.accommodation_type || '');
-                    const rawRoomType = String(acc.sharing_type || acc.room_type || 'double').toLowerCase();
-                    let roomType = 'double';
-                    if (rawRoomType.includes('single')) roomType = 'single';
-                    else if (rawRoomType.includes('triple')) roomType = 'triple';
-                    else if (rawRoomType.includes('quad')) roomType = 'quad';
-                    else if (rawRoomType.includes('suite')) roomType = 'suite';
-                    else if (rawRoomType.includes('sharing')) roomType = 'sharing';
-
-                    let checkIn = acc.check_in ? String(acc.check_in).substring(0, 10) : '';
-                    let checkOut = acc.check_out ? String(acc.check_out).substring(0, 10) : '';
-                    let nights = acc.nights || acc.days || 1;
-
-                    if (checkIn && checkOut) {
-                        const dIn = new Date(checkIn);
-                        const dOut = new Date(checkOut);
-                        const diff = Math.round((dOut.getTime() - dIn.getTime()) / (1000 * 3600 * 24));
-                        if (!isNaN(diff) && diff >= 0) nights = diff;
-                    } else if (checkIn && nights && !checkOut) {
-                        const dIn = new Date(checkIn);
-                        dIn.setDate(dIn.getDate() + parseInt(nights));
-                        const year = dIn.getFullYear();
-                        const month = String(dIn.getMonth() + 1).padStart(2, '0');
-                        const day = String(dIn.getDate()).padStart(2, '0');
-                        checkOut = `${year}-${month}-${day}`;
-                    } else if (checkOut && nights && !checkIn) {
-                        const dOut = new Date(checkOut);
-                        dOut.setDate(dOut.getDate() - parseInt(nights));
-                        const year = dOut.getFullYear();
-                        const month = String(dOut.getMonth() + 1).padStart(2, '0');
-                        const day = String(dOut.getDate()).padStart(2, '0');
-                        checkIn = `${year}-${month}-${day}`;
-                    }
-
-                    hotelsList.insertAdjacentHTML('beforeend', `
-                        <div class="hotel-block border rounded p-3 mb-3">
-                            <div class="d-flex justify-content-between mb-2">
-                                <h6 class="text-primary mb-0">${acc.place || 'Hotel Option ' + (idx + 1)}</h6>
-                                <button type="button" class="btn btn-outline-danger btn-sm remove-hotel">× Remove</button>
-                            </div>
-                            <div class="row g-3">
-                                <div class="col-md-4">
-                                    <label class="form-label">Location</label>
-                                    <select name="hotels[${idx}][location]" class="form-select">
-                                        <option value="makkah" ${loc === 'makkah' ? 'selected' : ''}>Makkah</option>
-                                        <option value="madinah" ${loc === 'madinah' ? 'selected' : ''}>Madinah</option>
-                                        <option value="azizia" ${loc === 'azizia' ? 'selected' : ''}>Azizia</option>
-                                        <option value="other" ${loc === 'other' ? 'selected' : ''}>Other</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">Hotel Name</label>
-                                    <input type="text" name="hotels[${idx}][hotel_name]" class="form-control" value="${hotelName}" placeholder="Hotel name">
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="form-label">Nights</label>
-                                    <input type="number" name="hotels[${idx}][no_of_nights]" class="form-control" value="${nights}" min="1">
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Room Type</label>
-                                    <select name="hotels[${idx}][room_type]" class="form-select room-type-select">
-                                        <option value="single" ${roomType === 'single' ? 'selected' : ''}>Single</option>
-                                        <option value="double" ${roomType === 'double' ? 'selected' : ''}>Double</option>
-                                        <option value="triple" ${roomType === 'triple' ? 'selected' : ''}>Triple</option>
-                                        <option value="quad" ${roomType === 'quad' ? 'selected' : ''}>Quad</option>
-                                        <option value="suite" ${roomType === 'suite' ? 'selected' : ''}>Suite</option>
-                                        <option value="sharing" ${roomType === 'sharing' ? 'selected' : ''}>Sharing</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label hotel-rooms-label">No. of Rooms</label>
-                                    <input type="number" name="hotels[${idx}][no_of_rooms]" class="form-control hotel-rooms-input" value="1" min="1">
-                                </div>
-                                <div class="col-12 sharing-details-row" style="${roomType === 'sharing' ? '' : 'display: none;'}">
-                                    <div class="p-2 border border-info border-opacity-25 rounded bg-light">
-                                        <div class="d-flex align-items-center justify-content-between mb-2">
-                                            <span class="fs-12 fw-bold text-primary">
-                                                <i class="mdi mdi-account-group me-1"></i> Sharing Room Allocation (Male &amp; Female)
-                                            </span>
-                                            <small class="text-muted fs-11">Enter rooms / beds for Male &amp; Female (Auto-sums to Total Rooms)</small>
-                                        </div>
-                                        <div class="row g-2 align-items-center">
-                                            <div class="col-md-4">
-                                                <label class="form-label fs-12 mb-1 text-primary fw-semibold">
-                                                    <i class="mdi mdi-gender-male me-1"></i> Male Rooms / Beds
-                                                </label>
-                                                <input type="number" name="hotels[${idx}][male_beds]" class="form-control form-control-sm sharing-male-input border-primary fw-bold" value="0" min="0" placeholder="0">
-                                            </div>
-                                            <div class="col-md-4">
-                                                <label class="form-label fs-12 mb-1 text-danger fw-semibold">
-                                                    <i class="mdi mdi-gender-female me-1"></i> Female Rooms / Beds
-                                                </label>
-                                                <input type="number" name="hotels[${idx}][female_beds]" class="form-control form-control-sm sharing-female-input border-danger fw-bold" value="0" min="0" placeholder="0">
-                                            </div>
-                                            <div class="col-md-4">
-                                                <label class="form-label fs-12 mb-1 text-dark fw-semibold">
-                                                    <i class="mdi mdi-calculator me-1"></i> Total Sharing Rooms
-                                                </label>
-                                                <input type="number" class="form-control form-control-sm sharing-total-display fw-bold bg-white text-center" value="0" readonly>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Check In</label>
-                                    <input type="date" name="hotels[${idx}][check_in]" class="form-control" value="${checkIn}">
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Check Out</label>
-                                    <input type="date" name="hotels[${idx}][check_out]" class="form-control" value="${checkOut}">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Hotel Voucher / Booking Confirmation</label>
-                                    <input type="file" name="hotels[${idx}][hotel_voucher]" class="form-control" accept="image/*,.pdf">
-                                </div>
-                            </div>
-                        </div>
-                    `);
-                });
-                refreshAllHotelSharingStates();
-            }
-
-            // Transports & Trains
             const transports = pkg.transports || [];
-            const trains = pkg.transport_trains || pkg.transportTrains || [];
-            const routesList = document.getElementById('routesList');
-            if (routesList && (transports.length > 0 || trains.length > 0)) {
-                routesList.innerHTML = '';
-                let trCount = 0;
+            if (transports.length > 0) {
+                list.innerHTML = '';
+                transports.forEach((t, idx) => {
+                    const route = t.route || '';
+                    let tType = 'bus';
+                    const rawType = ((t.type || '') + ' ' + (t.vehicle || '')).toLowerCase();
+                    if (rawType.includes('train')) tType = 'train';
+                    else if (rawType.includes('car') || rawType.includes('private')) tType = 'private_car';
+                    else if (rawType.includes('taxi')) tType = 'taxi';
+                    else if (rawType.includes('van')) tType = 'shared_van';
 
-                transports.forEach((tr) => {
-                    const rawType = (tr.type || 'bus').toLowerCase();
-                    let trType = 'bus';
-                    if (rawType.includes('car') || rawType.includes('private')) trType = 'private_car';
-                    else if (rawType.includes('train')) trType = 'train';
-                    else if (rawType.includes('van') || rawType.includes('shared')) trType = 'shared_van';
-                    else if (rawType.includes('taxi')) trType = 'taxi';
-                    else if (rawType.includes('flight')) trType = 'flight';
-                    else trType = 'bus';
+                    const notes = [t.vehicle, t.type].filter(Boolean).join(' - ');
 
-                    const routeName = tr.route || (tr.departure && tr.arrival ? `${tr.departure} → ${tr.arrival}` : (tr.vehicle || 'Transport Route'));
-                    const notes = tr.vehicle || tr.notes || '';
-
-                    routesList.insertAdjacentHTML('beforeend', `
-                        <div class="route-block border rounded p-3 mb-2">
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="text-muted small">Route ${trCount + 1}</span>
-                                <button type="button" class="btn btn-outline-danger btn-sm remove-route">× Remove</button>
+                    const html = `
+                    <div class="route-block border rounded p-3 mb-2 bg-light-subtle">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-primary fw-semibold small">
+                                <i class="mdi mdi-bus me-1"></i>Route Segment #${idx + 1}
+                            </span>
+                            ${idx > 0 ? '<button type="button" class="btn btn-outline-danger btn-sm remove-route py-0 px-2" style="font-size:12px;">×</button>' : ''}
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label" style="font-size:12px;">Route (Travel Sector)</label>
+                                <select name="transports[${idx}][route]" class="form-select form-select-sm route-select" data-placeholder="-- Select Route or Type Custom --">
+                                    ${getRouteOptionsHtml(route)}
+                                </select>
                             </div>
-                            <div class="row g-3">
-                                <div class="col-md-5">
-                                    <label class="form-label">Route</label>
-                                    <input type="text" name="transports[${trCount}][route]" class="form-control" value="${routeName}" placeholder="Route">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">Transport Type</label>
-                                    <select name="transports[${trCount}][transport_type]" class="form-select">
-                                        <option value="private_car" ${trType === 'private_car' ? 'selected' : ''}>Private Car</option>
-                                        <option value="bus" ${trType === 'bus' ? 'selected' : ''}>Bus / Coach</option>
-                                        <option value="train" ${trType === 'train' ? 'selected' : ''}>Train</option>
-                                        <option value="shared_van" ${trType === 'shared_van' ? 'selected' : ''}>Shared Van</option>
-                                        <option value="taxi" ${trType === 'taxi' ? 'selected' : ''}>Taxi</option>
-                                        <option value="flight" ${trType === 'flight' ? 'selected' : ''}>Flight</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Notes</label>
-                                    <input type="text" name="transports[${trCount}][notes]" class="form-control" value="${notes}" placeholder="Optional">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Transport Ticket / Receipt</label>
-                                    <input type="file" name="transports[${trCount}][transport_ticket]" class="form-control" accept="image/*,.pdf">
-                                </div>
+                            <div class="col-md-4">
+                                <label class="form-label" style="font-size:12px;">Transport Type (Vehicle)</label>
+                                <select name="transports[${idx}][transport_type]" class="form-select form-select-sm">
+                                    ${getVehicleOptionsHtml(tType)}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" style="font-size:12px;">Notes</label>
+                                <input type="text" name="transports[${idx}][notes]" class="form-control form-control-sm"
+                                       value="${escapeHtml(notes)}" placeholder="Optional">
                             </div>
                         </div>
-                    `);
-                    trCount++;
+                    </div>`;
+                    list.insertAdjacentHTML('beforeend', html);
                 });
+                routeIdx = transports.length;
+                initSearchableSelects('#routesList');
+            }
+        }
 
-                trains.forEach((t) => {
-                    const routeStr = (t.origin && t.destination) ? `${t.origin} → ${t.destination}` : (t.railway || t.route || 'Train Route');
-                    const notes = `${t.railway || ''} ${t.train_no ? 'No: ' + t.train_no : ''}`.trim();
+        packageSelect.addEventListener('change', function() {
+            const pkgId = parseInt(this.value);
+            const pkg = packagesData.find(p => p.id === pkgId);
 
-                    routesList.insertAdjacentHTML('beforeend', `
-                        <div class="route-block border rounded p-3 mb-2">
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="text-muted small">Route ${trCount + 1} (Train)</span>
-                                <button type="button" class="btn btn-outline-danger btn-sm remove-route">× Remove</button>
-                            </div>
-                            <div class="row g-3">
-                                <div class="col-md-5">
-                                    <label class="form-label">Route</label>
-                                    <input type="text" name="transports[${trCount}][route]" class="form-control" value="${routeStr}" placeholder="Route">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">Transport Type</label>
-                                    <select name="transports[${trCount}][transport_type]" class="form-select">
-                                        <option value="train" selected>Train</option>
-                                        <option value="private_car">Private Car</option>
-                                        <option value="bus">Bus / Coach</option>
-                                        <option value="shared_van">Shared Van</option>
-                                        <option value="taxi">Taxi</option>
-                                        <option value="flight">Flight</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Notes</label>
-                                    <input type="text" name="transports[${trCount}][notes]" class="form-control" value="${notes}" placeholder="Optional">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Transport Ticket / Receipt</label>
-                                    <input type="file" name="transports[${trCount}][transport_ticket]" class="form-control" accept="image/*,.pdf">
-                                </div>
-                            </div>
-                        </div>
-                    `);
-                    trCount++;
-                });
+            if (pkg) {
+                const pkgCode = pkg.code || pkg.package_number || '';
+                const codeDisplay = document.getElementById('package_code_display');
+                if (codeDisplay) codeDisplay.value = pkgCode;
+
+                const previewCodeBadge = document.getElementById('preview_pkg_code');
+                if (previewCodeBadge) previewCodeBadge.textContent = pkgCode ? 'CODE: ' + pkgCode : 'CODE: —';
+
+                const previewCodeText = document.getElementById('preview_pkg_code_text');
+                if (previewCodeText) previewCodeText.textContent = pkgCode || '—';
+
+                packageInfoCard.classList.remove('d-none');
+                packageNameInput.value = pkg.package_title || pkg.name || '';
+                packageYearInput.value = pkg.year || pkg.gregorian_year || (new Date()).getFullYear();
+
+                document.getElementById('preview_pkg_stay').textContent = pkg.stay_type || 'PACKAGE';
+                syncCampCategoryPreview();
+                document.getElementById('preview_pkg_duration').textContent = pkg.stay_duration || (pkg.days ? pkg.days + ' Days' : '—');
+                document.getElementById('preview_pkg_sectors').textContent = (pkg.departure_sector || 'KHI') + ' ➔ ' + (pkg.arrival_sector || 'JED/MED');
+                document.getElementById('preview_pkg_qurbani').textContent = pkg.qurbani_status || 'Not Included (Nusuk Masar)';
+
+                if (pkg.qurbani_status && pkg.qurbani_status.toLowerCase().includes('included')) {
+                    qurbaniOption.value = 'included';
+                    $(qurbaniOption).trigger('change.select2');
+                }
+
+                if (pkg.qurbani_charges && Number(pkg.qurbani_charges) > 0) {
+                    pkgQurbaniPerHeadRate = Number(pkg.qurbani_charges);
+                    const pax = parseInt(document.getElementById('no_of_pax').value) || 1;
+                    qurbaniQty.value = pax;
+                    qurbaniCharges.value = (pkgQurbaniPerHeadRate * pax).toFixed(2);
+                } else {
+                    pkgQurbaniPerHeadRate = 0;
+                }
+
+                updateBrochureRates(pkg);
+
+                // 🌟 AUTO SELECT HOTELS, FLIGHTS & TRANSPORTS FROM PACKAGE 🌟
+                populateHotelsFromPackage(pkg);
+                populateFlightsFromPackage(pkg);
+                populateTransportsFromPackage(pkg);
+            } else {
+                const codeDisplay = document.getElementById('package_code_display');
+                if (codeDisplay) codeDisplay.value = '';
+
+                const previewCodeBadge = document.getElementById('preview_pkg_code');
+                if (previewCodeBadge) previewCodeBadge.textContent = 'CODE: —';
+
+                const previewCodeText = document.getElementById('preview_pkg_code_text');
+                if (previewCodeText) previewCodeText.textContent = '—';
+
+                packageInfoCard.classList.add('d-none');
+                updateBrochureRates(null);
             }
 
-            if (typeof calcTotal === 'function') {
-                calcTotal();
-            }
+            calcTotal();
+        });
+
+        // ═══════════════════════════════════════
+        // BUILD PERSON ROWS (WITH FULL DETAILS)
+        // ═══════════════════════════════════════
+        function buildClientOptions(selectedVal = '') {
+            let opts = `<option value="">-- Manual Entry --</option>`;
+            clientsData.forEach(c => {
+                const name = c.name + (c.company_name ? ` (${c.company_name})` : '');
+                opts += `<option value="${c.id}"
+                    data-passport="${c.passport_number || ''}"
+                    data-cnic="${c.cnic || ''}"
+                    data-phone="${c.phone || ''}"
+                    data-surname="${c.surname || ''}"
+                    data-given-name="${c.given_name || c.name || ''}"
+                    data-dob="${c.dob || ''}"
+                    data-passport-exp="${c.passport_expiry_date || ''}"
+                    ${selectedVal == c.id ? 'selected' : ''}>${name}</option>`;
+            });
+            return opts;
         }
 
         function buildPersonRow(idx, isFirst = false) {
-            const label = isFirst ? 'Main Passenger' : `Passenger ${idx + 1}`;
+            const companyMode = isCompanyMode();
+            const label = isFirst ?
+                (companyMode ? 'Main Passenger' : 'Main Passenger (Client)') :
+                `Passenger ${idx + 1}`;
+
+            const clientDropdown = (isFirst && !companyMode) ? `
+                <div class="col-md-12 mb-2">
+                    <label class="form-label" style="font-size:12px;">Select Client to auto-fill</label>
+                    <select class="form-select form-select-sm person-client-select" data-idx="${idx}" onchange="fillPersonFromClient(this, ${idx})">
+                        ${buildClientOptions(clientSelect.value)}
+                    </select>
+                </div>` : '';
 
             return `
-            <div class="person-card border rounded p-3 mb-3 bg-white shadow-sm" id="person_card_${idx}">
-                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-                    <strong class="text-primary fs-14">
-                        <i class="mdi mdi-account-circle me-1"></i> ${label}
+            <div class="person-card" id="person_card_${idx}">
+                <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+                    <strong class="text-primary" style="font-size:13px;">
+                        <i class="mdi mdi-account me-1"></i><span class="person-title-text">${label}</span>
                     </strong>
-                    ${!isFirst ? `<span class="badge bg-soft-info text-info">Pax #${idx + 1}</span>` : '<span class="badge bg-soft-success text-success">Primary Applicant</span>'}
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-light text-muted border person-badge">Person #${idx + 1}</span>
+                        <button type="button" class="btn btn-outline-danger btn-xs py-0 px-2 btn-remove-person" onclick="removePersonCard(this)" title="Remove this person from booking">
+                            <i class="mdi mdi-delete-outline me-1"></i>Remove
+                        </button>
+                    </div>
                 </div>
-
-                {{-- 1. Primary Personal & Passport Info --}}
-                <h6 class="text-secondary fw-bold fs-12 mb-2"><i class="mdi mdi-card-account-details-outline me-1"></i> Personal & Passport Details</h6>
-                <div class="row g-2 mb-3">
+                <input type="hidden" name="persons[${idx}][room_number]" value="">
+                <input type="hidden" name="persons[${idx}][room_type]" value="">
+                <input type="hidden" name="persons[${idx}][hotel_name]" value="">
+                <input type="hidden" name="persons[${idx}][location]" value="">
+                <input type="hidden" name="persons[${idx}][room_gender]" value="">
+                <div class="row g-2">
+                    ${clientDropdown}
                     <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Given Name (Passport) <span class="text-danger">*</span></label>
-                        <input type="text" name="persons[${idx}][given_name]" id="person_given_name_${idx}"
-                               class="form-control form-control-sm" placeholder="Given Name" oninput="updatePersonFullName(${idx})" autocomplete="off" required>
+                        <label class="form-label" style="font-size:12px;">Surname / Family Name</label>
+                        <input type="text" name="persons[${idx}][surname]" id="person_surname_${idx}"
+                               class="form-control form-control-sm" placeholder="e.g. Khan" oninput="updatePersonFullName(${idx})">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Surname (Passport) <span class="text-danger">*</span></label>
-                        <input type="text" name="persons[${idx}][surname]" id="person_surname_${idx}"
-                               class="form-control form-control-sm" placeholder="Surname" oninput="updatePersonFullName(${idx})" autocomplete="off" required>
+                        <label class="form-label" style="font-size:12px;">Given Name</label>
+                        <input type="text" name="persons[${idx}][given_name]" id="person_given_name_${idx}"
+                               class="form-control form-control-sm" placeholder="e.g. Muhammad" oninput="updatePersonFullName(${idx})">
                     </div>
                     <div class="col-md-3">
                         <label class="form-label" style="font-size:12px;">Full Name</label>
                         <input type="text" name="persons[${idx}][full_name]" id="person_name_${idx}"
-                               class="form-control form-control-sm" placeholder="Full Name" autocomplete="off">
+                               class="form-control form-control-sm" placeholder="Muhammad Khan" oninput="onPersonManualName(${idx})">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Father / Husband Name</label>
+                        <label class="form-label" style="font-size:12px;">Husband / Father Name</label>
                         <input type="text" name="persons[${idx}][father_name]" id="person_father_name_${idx}"
-                               class="form-control form-control-sm" placeholder="Father or Husband Name" autocomplete="off">
+                               class="form-control form-control-sm" placeholder="Husband or Father Name">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Passport # <span class="text-danger">*</span></label>
+                        <label class="form-label" style="font-size:12px;">Date of Birth</label>
+                        <input type="date" name="persons[${idx}][dob]" id="person_dob_${idx}"
+                               class="form-control form-control-sm" onchange="syncVisas()">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" style="font-size:12px;">Passport #</label>
                         <input type="text" name="persons[${idx}][passport_number]" id="person_passport_${idx}"
-                               class="form-control form-control-sm" placeholder="Passport #" required>
+                               class="form-control form-control-sm" placeholder="Passport #" oninput="onPersonPassportInput(${idx})">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Passport Type</label>
-                        <select name="persons[${idx}][passport_type]" id="person_passport_type_${idx}" class="form-select form-select-sm">
-                            <option value="P">Ordinary (P)</option>
-                            <option value="S">Official (S)</option>
-                            <option value="D">Diplomatic (D)</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Passport Issue Date</label>
-                        <input type="date" name="persons[${idx}][passport_issue_date]" id="person_passport_issue_${idx}"
+                        <label class="form-label" style="font-size:12px;">Date of Issue</label>
+                        <input type="date" name="persons[${idx}][date_of_issue]" id="person_passport_doi_${idx}"
                                class="form-control form-control-sm">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Passport Expiry Date <span class="text-danger">*</span></label>
-                        <input type="date" name="persons[${idx}][passport_expiry_date]" id="person_passport_expiry_${idx}"
-                               class="form-control form-control-sm" required>
+                        <label class="form-label" style="font-size:12px;">Passport Expiry Date</label>
+                        <input type="date" name="persons[${idx}][passport_expiry_date]" id="person_passport_exp_${idx}"
+                               class="form-control form-control-sm">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Date of Birth <span class="text-danger">*</span></label>
-                        <input type="date" name="persons[${idx}][dob]" id="person_dob_${idx}"
-                               class="form-control form-control-sm" onchange="updatePersonAge(${idx})" oninput="updatePersonAge(${idx})" required>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Age <small class="text-muted">(Auto)</small></label>
-                        <input type="text" id="person_age_${idx}"
-                               class="form-control form-control-sm bg-light fw-bold text-primary"
-                               placeholder="Auto Calculated" readonly tabindex="-1">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Gender</label>
-                        <select name="persons[${idx}][gender]" id="person_gender_${idx}" class="form-select form-select-sm">
-                            <option value="">-- Select --</option>
-                            <option value="male">Male</option>
-                            <option value="female">Female</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Marital Status</label>
-                        <select name="persons[${idx}][marital_status]" id="person_marital_status_${idx}" class="form-select form-select-sm">
-                            <option value="Married">Married</option>
-                            <option value="Single">Single</option>
-                            <option value="Divorced">Divorced</option>
-                            <option value="Widowed">Widowed</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">CNIC / B-Form</label>
+                        <label class="form-label" style="font-size:12px;">CNIC</label>
                         <input type="text" name="persons[${idx}][cnic]" id="person_cnic_${idx}"
                                class="form-control form-control-sm" placeholder="XXXXX-XXXXXXX-X">
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Blood Group</label>
-                        <select name="persons[${idx}][blood_group]" id="person_blood_group_${idx}" class="form-select form-select-sm">
-                            <option value="">-- Select --</option>
-                            <option value="A+">A+</option>
-                            <option value="A-">A-</option>
-                            <option value="B+">B+</option>
-                            <option value="B-">B-</option>
-                            <option value="O+">O+</option>
-                            <option value="O-">O-</option>
-                            <option value="AB+">AB+</option>
-                            <option value="AB-">AB-</option>
+                    <div class="col-md-2">
+                        <label class="form-label" style="font-size:12px;">Gender</label>
+                        <select name="persons[${idx}][gender]" id="person_gender_${idx}" class="form-select form-select-sm">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
                         </select>
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Fiqa</label>
-                        <select name="persons[${idx}][fiqa]" id="person_fiqa_${idx}" class="form-select form-select-sm">
-                            <option value="Sunni">Sunni</option>
-                            <option value="Shia">Shia</option>
-                            <option value="Other">Other</option>
-                        </select>
+                    <div class="col-md-2">
+                        <label class="form-label" style="font-size:12px;">Hajj ID</label>
+                        <input type="text" name="persons[${idx}][hajj_id]" id="person_hajj_id_${idx}"
+                               class="form-control form-control-sm" placeholder="e.g. PW27001"
+                               value="${idx === 0 ? (currentNextHajjId || '') : ''}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" style="font-size:12px;">HB #</label>
+                        <input type="text" name="persons[${idx}][hb_number]" id="person_hb_number_${idx}"
+                               class="form-control form-control-sm person-hb-input" placeholder="e.g. HB0001"
+                               value="${currentHbNumber || ''}" oninput="syncAllHbNumbers(this.value)">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Hajj Application #</label>
-                        <input type="text" name="persons[${idx}][hajj_app_no]" id="person_hajj_app_no_${idx}"
-                               class="form-control form-control-sm" placeholder="e.g. HA-123456">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label" style="font-size:12px;">Phone / Mobile</label>
+                        <label class="form-label" style="font-size:12px;">Phone</label>
                         <input type="text" name="persons[${idx}][phone]" id="person_phone_${idx}"
                                class="form-control form-control-sm" placeholder="+92 300 0000000">
                     </div>
+                    <div class="col-md-3">
+                        <label class="form-label" style="font-size:12px;"><i class="mdi mdi-camera text-primary me-1"></i>Pilgrim Photo</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="file" name="persons[${idx}][photo]" id="person_photo_${idx}"
+                                   class="form-control form-control-sm" accept="image/*" onchange="previewPersonPhoto(this, ${idx})">
+                            <div id="person_photo_preview_${idx}" class="flex-shrink-0" style="width:34px; height:34px; border-radius:4px; border:1px dashed #ced4da; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#f8f9fa;">
+                                <i class="mdi mdi-account text-muted fs-16"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" style="font-size:12px;"><i class="mdi mdi-ticket-confirmation-outline text-info me-1"></i>Ticket Option</label>
+                        <select name="persons[${idx}][ticket_status]" id="person_ticket_status_${idx}" class="form-select form-select-sm">
+                            <option value="on_ticket" selected>On Ticket (With Ticket)</option>
+                            <option value="without_ticket">Without Ticket</option>
+                        </select>
+                    </div>
                     <div class="col-md-4">
-                        <label class="form-label" style="font-size:12px;">WhatsApp Number</label>
-                        <input type="text" name="persons[${idx}][whatsapp_number]" id="person_whatsapp_${idx}"
-                               class="form-control form-control-sm" placeholder="+92 300 0000000">
-                    </div>
-                    ${idx === 0 ? `
-                    <div class="col-md-4">
-                        <label class="form-label text-primary fw-bold" style="font-size:12px;"><i class="mdi mdi-email-outline me-1"></i>Email (App Login)</label>
-                        <input type="email" name="persons[${idx}][email]" id="person_email_${idx}"
-                               class="form-control form-control-sm" placeholder="client@example.com">
-                    </div>
-                    ` : `
-                    <div class="col-md-4">
-                        <label class="form-label" style="font-size:12px;">Email Address</label>
-                        <input type="email" name="persons[${idx}][email]" id="person_email_${idx}"
-                               class="form-control form-control-sm" placeholder="email@example.com">
-                    </div>
-                    `}
-                </div>
-
-                {{-- 2. Address & Location Details --}}
-                <div class="border-top pt-3 mt-2 mb-3">
-                    <h6 class="text-secondary fw-bold fs-12 mb-2"><i class="mdi mdi-map-marker-radius-outline me-1"></i> Address & Location Details</h6>
-                    <div class="row g-2">
-                        <div class="col-md-3">
-                            <label class="form-label" style="font-size:12px;">Province</label>
-                            <input type="text" name="persons[${idx}][province]" id="person_province_${idx}"
-                                   class="form-control form-control-sm" placeholder="e.g. Punjab / Sindh">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label" style="font-size:12px;">District</label>
-                            <input type="text" name="persons[${idx}][district]" id="person_district_${idx}"
-                                   class="form-control form-control-sm" placeholder="e.g. Sargodha / Lahore">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label" style="font-size:12px;">Tehsil</label>
-                            <input type="text" name="persons[${idx}][tehsil]" id="person_tehsil_${idx}"
-                                   class="form-control form-control-sm" placeholder="e.g. Bhalwal">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label" style="font-size:12px;">City</label>
-                            <input type="text" name="persons[${idx}][city]" id="person_city_${idx}"
-                                   class="form-control form-control-sm" placeholder="e.g. Lahore / Karachi">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" style="font-size:12px;">Residential Address</label>
-                            <input type="text" name="persons[${idx}][residential_address]" id="person_res_address_${idx}"
-                                   class="form-control form-control-sm" placeholder="Complete residential address">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" style="font-size:12px;">Postal Address</label>
-                            <input type="text" name="persons[${idx}][postal_address]" id="person_post_address_${idx}"
-                                   class="form-control form-control-sm" placeholder="Complete postal / mailing address">
-                        </div>
-                    </div>
-                </div>
-
-                {{-- 3. Nominee / Next of Kin Details --}}
-                <div class="border-top pt-3 mt-2 mb-3">
-                    <h6 class="text-secondary fw-bold fs-12 mb-2"><i class="mdi mdi-account-alert-outline me-1"></i> Nominee / Next of Kin Details</h6>
-                    <div class="row g-2">
-                        <div class="col-md-3">
-                            <label class="form-label" style="font-size:12px;">Nominee Name</label>
-                            <input type="text" name="persons[${idx}][nominee_name]" id="person_nominee_name_${idx}"
-                                   class="form-control form-control-sm" placeholder="Nominee full name">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label" style="font-size:12px;">Relation with Haji</label>
-                            <input type="text" name="persons[${idx}][nominee_relation]" id="person_nominee_relation_${idx}"
-                                   class="form-control form-control-sm" placeholder="e.g. Son / Wife / Brother">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label" style="font-size:12px;">Nominee CNIC</label>
-                            <input type="text" name="persons[${idx}][nominee_cnic]" id="person_nominee_cnic_${idx}"
-                                   class="form-control form-control-sm" placeholder="XXXXX-XXXXXXX-X">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label" style="font-size:12px;">Nominee Mobile #</label>
-                            <input type="text" name="persons[${idx}][nominee_mobile]" id="person_nominee_mobile_${idx}"
-                                   class="form-control form-control-sm" placeholder="+92 300 0000000">
-                        </div>
-                    </div>
-                </div>
-
-                {{-- 4. Bank Account / IBAN Details --}}
-                <div class="border-top pt-3 mt-2 mb-3">
-                    <h6 class="text-secondary fw-bold fs-12 mb-2"><i class="mdi mdi-bank me-1"></i> Bank Account / IBAN Details</h6>
-                    <div class="row g-2">
-                        <div class="col-md-4">
-                            <label class="form-label" style="font-size:12px;">Bank Name</label>
-                            <input type="text" name="persons[${idx}][bank_name]" id="person_bank_name_${idx}"
-                                   class="form-control form-control-sm" placeholder="e.g. Meezan Bank / HBL / UBL">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" style="font-size:12px;">Account Number / Title</label>
-                            <input type="text" name="persons[${idx}][account_number]" id="person_account_number_${idx}"
-                                   class="form-control form-control-sm" placeholder="Account Number or Title">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" style="font-size:12px;">IBAN Number</label>
-                            <input type="text" name="persons[${idx}][iban]" id="person_iban_${idx}"
-                                   class="form-control form-control-sm" placeholder="e.g. PK33UNIL0109000203086476">
-                        </div>
-                    </div>
-                </div>
-
-                {{-- 5. Upload Documents --}}
-                <div class="border-top pt-3 mt-2">
-                    <h6 class="text-secondary fw-bold fs-12 mb-2"><i class="mdi mdi-file-document-multiple-outline me-1"></i> Documents & Photographs</h6>
-                    <div class="row g-2">
-                        <div class="col-md-4">
-                            <label class="form-label" style="font-size:11px;">CNIC Front</label>
-                            <input type="file" name="persons[${idx}][cnic_front]" class="form-control form-control-sm" accept="image/*,.pdf">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" style="font-size:11px;">CNIC Back</label>
-                            <input type="file" name="persons[${idx}][cnic_back]" class="form-control form-control-sm" accept="image/*,.pdf">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label" style="font-size:11px;">Passport First Page</label>
-                            <input type="file" name="persons[${idx}][passport_photo]" class="form-control form-control-sm" accept="image/*,.pdf">
-                        </div>
-                        <div class="col-md-6 mt-2">
-                            <label class="form-label" style="font-size:11px;">Picture of Haji</label>
-                            <input type="file" name="persons[${idx}][photo]" class="form-control form-control-sm" accept="image/*,.pdf">
-                        </div>
-                        <div class="col-md-6 mt-2">
-                            <label class="form-label" style="font-size:11px;">Medical Fitness Certificate</label>
-                            <input type="file" name="persons[${idx}][medical_certificate]" class="form-control form-control-sm" accept="image/*,.pdf">
-                        </div>
+                        <label class="form-label" style="font-size:12px;"><i class="mdi mdi-file-document-outline text-success me-1"></i>Passport Upload (Scan/PDF)</label>
+                        <input type="file" name="persons[${idx}][passport_image]" id="person_passport_image_${idx}" class="form-control form-control-sm" accept="image/*,.pdf">
                     </div>
                 </div>
             </div>`;
         }
 
+        function previewPersonPhoto(input, idx) {
+            const previewBox = document.getElementById(`person_photo_preview_${idx}`);
+            if (input.files && input.files[0] && previewBox) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewBox.innerHTML = `<img src="${e.target.result}" style="width:100%; height:100%; object-fit:cover;">`;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function updatePersonFullName(idx) {
+            const sName = (document.getElementById(`person_surname_${idx}`)?.value || '').trim();
+            const gName = (document.getElementById(`person_given_name_${idx}`)?.value || '').trim();
+            const fullEl = document.getElementById(`person_name_${idx}`);
+            if (fullEl) {
+                fullEl.value = [gName, sName].filter(Boolean).join(' ');
+            }
+            syncFlightPersons();
+            syncVisas();
+        }
+
+        function onPersonManualName(idx) {
+            syncFlightPersons();
+            syncVisas();
+        }
+
+        function onPersonPassportInput(idx) {
+            syncFlightPersons();
+            syncVisas();
+        }
+
+        function fillPersonFromClient(sel, idx) {
+            const opt = sel.options[sel.selectedIndex];
+            document.getElementById(`person_passport_${idx}`).value = opt.dataset.passport || '';
+            document.getElementById(`person_cnic_${idx}`).value = opt.dataset.cnic || '';
+            document.getElementById(`person_phone_${idx}`).value = opt.dataset.phone || '';
+            if (opt.dataset.dob) document.getElementById(`person_dob_${idx}`).value = opt.dataset.dob;
+            if (opt.dataset.passportExp) document.getElementById(`person_passport_exp_${idx}`).value = opt.dataset.passportExp;
+            if (opt.dataset.surname) document.getElementById(`person_surname_${idx}`).value = opt.dataset.surname;
+            if (opt.dataset.givenName) document.getElementById(`person_given_name_${idx}`).value = opt.dataset.givenName;
+
+            const id = parseInt(sel.value);
+            const c = clientsData.find(x => x.id === id);
+            if (c) {
+                document.getElementById(`person_name_${idx}`).value = c.name;
+            }
+            syncFlightPersons();
+            syncVisas();
+        }
+
         function rebuildPersons() {
             const pax = parseInt(document.getElementById('no_of_pax').value) || 1;
             const list = document.getElementById('personsList');
-            list.innerHTML = '';
-            for (let i = 0; i < pax; i++) {
-                list.insertAdjacentHTML('beforeend', buildPersonRow(i, i === 0));
+            const currentCards = list.querySelectorAll('.person-card');
+            const currentCount = currentCards.length;
+
+            if (pax < currentCount) {
+                for (let i = currentCount - 1; i >= pax; i--) {
+                    const card = document.getElementById('person_card_' + i);
+                    if (card) card.remove();
+                }
+            } else if (pax > currentCount) {
+                for (let i = currentCount; i < pax; i++) {
+                    list.insertAdjacentHTML('beforeend', buildPersonRow(i, i === 0));
+                }
             }
+
+            if (currentCount === 0 && !isCompanyMode()) {
+                const clientId = clientSelect.value;
+                if (clientId) {
+                    const firstSel = document.querySelector('.person-client-select[data-idx="0"]');
+                    if (firstSel) {
+                        firstSel.value = clientId;
+                        $(firstSel).val(clientId).trigger('change.select2');
+                        fillPersonFromClient(firstSel, 0);
+                    }
+                }
+            }
+            initSearchableSelects('#personsList');
             calcTotal();
         }
 
+        // ═══════════════════════════════════════
+        // REMOVE & ADD PERSON FUNCTIONS
+        // ═══════════════════════════════════════
+        function removePersonCard(btn) {
+            const card = btn.closest('.person-card');
+            if (!card) return;
+
+            const container = document.getElementById('personsList');
+            const allCards = container.querySelectorAll('.person-card');
+
+            if (allCards.length <= 1) {
+                alert('A booking must have at least 1 passenger. You cannot remove the only passenger.');
+                return;
+            }
+
+            const nameInput = card.querySelector('input[name*="[full_name]"]');
+            const pName = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : 'this passenger';
+
+            if (!confirm(`Are you sure you want to remove "${pName}" from this booking?`)) {
+                return;
+            }
+
+            card.remove();
+
+            // Re-index remaining person cards
+            reindexPersonCards();
+
+            // Update No of Pax input and bar pax
+            const remainingCards = container.querySelectorAll('.person-card');
+            const newPax = remainingCards.length;
+            
+            const paxInput = document.getElementById('no_of_pax');
+            if (paxInput) {
+                paxInput.value = newPax;
+            }
+            const barPax = document.getElementById('bar_pax');
+            if (barPax) {
+                barPax.innerText = newPax;
+            }
+
+            if (typeof qurbaniOption !== 'undefined' && qurbaniOption.value !== 'not_included' && typeof pkgQurbaniPerHeadRate !== 'undefined' && pkgQurbaniPerHeadRate > 0) {
+                if (typeof qurbaniQty !== 'undefined' && qurbaniQty) qurbaniQty.value = newPax;
+                if (typeof qurbaniCharges !== 'undefined' && qurbaniCharges) qurbaniCharges.value = (pkgQurbaniPerHeadRate * newPax).toFixed(2);
+            }
+
+            // Sync other tabs
+            if (typeof syncFlightPersons === 'function') syncFlightPersons();
+            if (typeof syncVisas === 'function') syncVisas();
+            if (typeof calcTotal === 'function') calcTotal();
+        }
+
+        function reindexPersonCards() {
+            const container = document.getElementById('personsList');
+            const cards = container.querySelectorAll('.person-card');
+            const companyMode = isCompanyMode();
+
+            cards.forEach((card, idx) => {
+                card.id = 'person_card_' + idx;
+
+                // Update title
+                const isFirst = (idx === 0);
+                const titleEl = card.querySelector('.person-title-text');
+                if (titleEl) {
+                    titleEl.innerText = isFirst 
+                        ? (companyMode ? 'Main Passenger' : 'Main Passenger (Client)')
+                        : `Passenger ${idx + 1}`;
+                }
+
+                // Update badge
+                const badgeEl = card.querySelector('.person-badge');
+                if (badgeEl) {
+                    badgeEl.innerText = `Person #${idx + 1}`;
+                }
+
+                // Update input names and IDs for all elements inside this card
+                card.querySelectorAll('input, select, textarea').forEach(input => {
+                    if (input.name) {
+                        input.name = input.name.replace(/persons\[\d+\]/, `persons[${idx}]`);
+                    }
+                    if (input.id) {
+                        input.id = input.id.replace(/_\d+$/, `_${idx}`);
+                    }
+                    if (input.hasAttribute('data-idx')) {
+                        input.setAttribute('data-idx', idx);
+                    }
+                    if (input.hasAttribute('oninput')) {
+                        const oninput = input.getAttribute('oninput');
+                        input.setAttribute('oninput', oninput.replace(/\(\d+\)/, `(${idx})`));
+                    }
+                    if (input.hasAttribute('onchange')) {
+                        const onchange = input.getAttribute('onchange');
+                        input.setAttribute('onchange', onchange.replace(/,\s*\d+\)/, `, ${idx})`));
+                    }
+                });
+            });
+        }
+
+        document.getElementById('btnAddPerson')?.addEventListener('click', function() {
+            const container = document.getElementById('personsList');
+            const currentCount = container.querySelectorAll('.person-card').length;
+            const newIdx = currentCount;
+            container.insertAdjacentHTML('beforeend', buildPersonRow(newIdx, newIdx === 0));
+            initSearchableSelects('#personsList');
+            
+            const paxInput = document.getElementById('no_of_pax');
+            if (paxInput) {
+                paxInput.value = newIdx + 1;
+            }
+            const barPax = document.getElementById('bar_pax');
+            if (barPax) {
+                barPax.innerText = newIdx + 1;
+            }
+
+            if (typeof qurbaniOption !== 'undefined' && qurbaniOption.value !== 'not_included' && typeof pkgQurbaniPerHeadRate !== 'undefined' && pkgQurbaniPerHeadRate > 0) {
+                if (typeof qurbaniQty !== 'undefined' && qurbaniQty) qurbaniQty.value = newIdx + 1;
+                if (typeof qurbaniCharges !== 'undefined' && qurbaniCharges) qurbaniCharges.value = (pkgQurbaniPerHeadRate * (newIdx + 1)).toFixed(2);
+            }
+
+            if (typeof syncFlightPersons === 'function') syncFlightPersons();
+            if (typeof syncVisas === 'function') syncVisas();
+            if (typeof calcTotal === 'function') calcTotal();
+        });
+
         document.getElementById('no_of_pax').addEventListener('input', function() {
+            const pax = parseInt(this.value) || 1;
+            if (qurbaniOption.value !== 'not_included' && pkgQurbaniPerHeadRate > 0) {
+                qurbaniQty.value = pax;
+                qurbaniCharges.value = (pkgQurbaniPerHeadRate * pax).toFixed(2);
+            }
             rebuildPersons();
             syncFlightPersons();
             syncVisas();
+            calcTotal();
         });
 
         rebuildPersons();
 
+        // ═══════════════════════════════════════
+        // FLIGHT PERSONS
+        // ═══════════════════════════════════════
         function syncFlightPersons() {
             const pax = parseInt(document.getElementById('no_of_pax').value) || 1;
             const list = document.getElementById('flightPersonsList');
@@ -1323,7 +2485,7 @@
                 const personName = document.getElementById(`person_name_${i}`)?.value || `Passenger ${i + 1}`;
                 const personPass = document.getElementById(`person_passport_${i}`)?.value || '';
                 list.insertAdjacentHTML('beforeend', `
-                <div class="border rounded p-3 mb-2">
+                <div class="border rounded p-3 mb-2 bg-light-subtle">
                     <strong class="text-primary" style="font-size:13px;">Passenger ${i + 1}: ${personName}</strong>
                     <div class="row g-2 mt-1">
                         <div class="col-md-4">
@@ -1345,794 +2507,573 @@
                 </div>`);
             }
         }
-           function buildVisaCardHtml(idx, data = {}, titleLabel = '') {
-            const passNum = data.passport_number || '';
-            const fullName = data.given_name || data.full_name || '';
-            const dob = data.date_of_birth || '';
-            const company = data.company || '';
-            const sendTo = data.send_to || '';
-            const status = data.status || 'pending';
-            const title = titleLabel || `Visa ${idx + 1}`;
 
-            return `
-            <div class="visa-card mb-3" id="visa_card_${idx}">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <strong class="text-warning visa-title" style="font-size:13px;">
-                        <i class="mdi mdi-passport me-1"></i> ${title}
-                    </strong>
-                    <button type="button" class="btn btn-outline-danger btn-sm remove-visa-card">× Remove</button>
-                </div>
-                <div class="row g-2 mt-1">
-                    <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Passport Number</label>
-                        <input type="text" name="visas[${idx}][passport_number]"
-                            class="form-control form-control-sm"
-                            value="${passNum}" placeholder="Passport #">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Full Name</label>
-                        <input type="text" name="visas[${idx}][given_name]"
-                            class="form-control form-control-sm"
-                            value="${fullName}" placeholder="Full Name">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Date of Birth</label>
-                        <input type="date" name="visas[${idx}][date_of_birth]"
-                            class="form-control form-control-sm"
-                            value="${dob}">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Company</label>
-                        <input type="text" name="visas[${idx}][company]"
-                            class="form-control form-control-sm"
-                            value="${company}" placeholder="Company">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Send To</label>
-                        <select name="visas[${idx}][send_to]" class="form-select form-select-sm">
-                            <option value="">-- Select --</option>
-                            <option value="shirka" ${sendTo === 'shirka' ? 'selected' : ''}>Shirka</option>
-                            <option value="consulate" ${sendTo === 'consulate' ? 'selected' : ''}>Consulate</option>
-                            <option value="both" ${sendTo === 'both' ? 'selected' : ''}>Both</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label" style="font-size:12px;">Status</label>
-                        <select name="visas[${idx}][status]" class="form-select form-select-sm">
-                            <option value="pending" ${status === 'pending' ? 'selected' : ''}>Pending</option>
-                            <option value="submitted" ${status === 'submitted' ? 'selected' : ''}>Submitted</option>
-                            <option value="approved" ${status === 'approved' ? 'selected' : ''}>Approved</option>
-                            <option value="rejected" ${status === 'rejected' ? 'selected' : ''}>Rejected</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label" style="font-size:12px;">Visa Attachment (e.g. Visa PDF / Image)</label>
-                        <input type="file" name="visas[${idx}][visa_attachment]" class="form-control form-control-sm" accept="image/*,.pdf">
-                    </div>
-                </div>
-            </div>`;
-        }
-
+        // ═══════════════════════════════════════
+        // VISA
+        // ═══════════════════════════════════════
         function syncVisas() {
-            const pax = parseInt(document.getElementById('no_of_pax')?.value) || 1;
+            const pax = parseInt(document.getElementById('no_of_pax').value) || 1;
             const list = document.getElementById('visasList');
-            if (!list) return;
-
-            let cards = list.querySelectorAll('.visa-card');
-            
-            for (let i = cards.length; i < pax; i++) {
-                const surname = document.getElementById(`person_surname_${i}`)?.value || '';
-                const givenName = document.getElementById(`person_given_name_${i}`)?.value || '';
-                const personName = (givenName + ' ' + surname).trim() || (document.getElementById(`person_name_${i}`)?.value || '');
+            list.innerHTML = '';
+            for (let i = 0; i < pax; i++) {
+                const personName = document.getElementById(`person_name_${i}`)?.value || '';
                 const personPass = document.getElementById(`person_passport_${i}`)?.value || '';
                 const personDob = document.getElementById(`person_dob_${i}`)?.value || '';
-
-                list.insertAdjacentHTML('beforeend', buildVisaCardHtml(i, {
-                    given_name: personName,
-                    passport_number: personPass,
-                    date_of_birth: personDob
-                }, `Visa ${i + 1}: ${personName || 'Passenger ' + (i + 1)}`));
-            }
-
-            cards = list.querySelectorAll('.visa-card');
-            cards.forEach((card, idx) => {
-                if (idx < pax) {
-                    const surname = document.getElementById(`person_surname_${idx}`)?.value || '';
-                    const givenName = document.getElementById(`person_given_name_${idx}`)?.value || '';
-                    const personName = (givenName + ' ' + surname).trim() || (document.getElementById(`person_name_${idx}`)?.value || '');
-                    const personPass = document.getElementById(`person_passport_${idx}`)?.value || '';
-                    const personDob = document.getElementById(`person_dob_${idx}`)?.value || '';
-
-                    const passInput = card.querySelector(`input[name="visas[${idx}][passport_number]"]`);
-                    const nameInput = card.querySelector(`input[name="visas[${idx}][given_name]"]`);
-                    const dobInput  = card.querySelector(`input[name="visas[${idx}][date_of_birth]"]`);
-                    const titleEl   = card.querySelector('.visa-title');
-
-                    if (passInput && (!passInput.value || passInput.dataset.autoSynced === 'true')) {
-                        if (personPass) {
-                            passInput.value = personPass;
-                            passInput.dataset.autoSynced = 'true';
-                        }
-                    }
-                    if (nameInput && (!nameInput.value || nameInput.dataset.autoSynced === 'true')) {
-                        if (personName) {
-                            nameInput.value = personName;
-                            nameInput.dataset.autoSynced = 'true';
-                        }
-                    }
-                    if (dobInput && (!dobInput.value || dobInput.dataset.autoSynced === 'true')) {
-                        if (personDob) {
-                            dobInput.value = personDob;
-                            dobInput.dataset.autoSynced = 'true';
-                        }
-                    }
-                    if (titleEl) {
-                        const displayName = nameInput?.value || personName || `Passenger ${idx + 1}`;
-                        titleEl.innerHTML = `<i class="mdi mdi-passport me-1"></i> Visa ${idx + 1}: ${displayName}`;
-                    }
-                }
-            });
-        }
-
-        document.getElementById('addVisaBtn')?.addEventListener('click', function(e) {
-            e.preventDefault();
-            const list = document.getElementById('visasList');
-            if (!list) return;
-            const idx = list.querySelectorAll('.visa-card').length;
-            list.insertAdjacentHTML('beforeend', buildVisaCardHtml(idx, {}, `Additional Visa ${idx + 1}`));
-        });
-
-        document.getElementById('visasList')?.addEventListener('click', function(e) {
-            if (e.target.classList.contains('remove-visa-card') || e.target.closest('.remove-visa-card')) {
-                const card = e.target.closest('.visa-card');
-                if (card) card.remove();
-            }
-        });
-
-        function updateSharingTotals(hotelBlock) {
-            if (!hotelBlock) return;
-            const maleInput = hotelBlock.querySelector('.sharing-male-input');
-            const femaleInput = hotelBlock.querySelector('.sharing-female-input');
-            const roomsInput = hotelBlock.querySelector('.hotel-rooms-input') || hotelBlock.querySelector('input[name$="[no_of_rooms]"]');
-            const totalDisplay = hotelBlock.querySelector('.sharing-total-display');
-
-            const male = parseInt(maleInput?.value) || 0;
-            const female = parseInt(femaleInput?.value) || 0;
-            const total = male + female;
-
-            if (totalDisplay) {
-                totalDisplay.value = total;
-            }
-            if (roomsInput) {
-                roomsInput.value = total > 0 ? total : 1;
-            }
-        }
-
-        function refreshAllHotelSharingStates() {
-            document.querySelectorAll('.hotel-block').forEach(function(hotelBlock) {
-                const rtSelect = hotelBlock.querySelector('.room-type-select') || hotelBlock.querySelector('select[name$="[room_type]"]');
-                const sharingRow = hotelBlock.querySelector('.sharing-details-row');
-                if (rtSelect && sharingRow) {
-                    const isSharing = (rtSelect.value || '').toLowerCase() === 'sharing';
-                    sharingRow.style.display = isSharing ? '' : 'none';
-                    if (isSharing) {
-                        updateSharingTotals(hotelBlock);
-                    }
-                }
-            });
-        }
-
-        document.addEventListener('change', function(e) {
-            if (e.target && e.target.name && e.target.name.includes('[room_type]')) {
-                const hotelBlock = e.target.closest('.hotel-block');
-                if (!hotelBlock) return;
-                const sharingRow = hotelBlock.querySelector('.sharing-details-row');
-                const isSharing = (e.target.value || '').toLowerCase() === 'sharing';
-                if (sharingRow) {
-                    sharingRow.style.display = isSharing ? '' : 'none';
-                }
-                if (isSharing) {
-                    updateSharingTotals(hotelBlock);
-                }
-            }
-        });
-
-        document.addEventListener('input', function(e) {
-            if (e.target && (e.target.classList.contains('sharing-male-input') || e.target.classList.contains('sharing-female-input'))) {
-                const hotelBlock = e.target.closest('.hotel-block');
-                updateSharingTotals(hotelBlock);
-            }
-        });
-
-        document.querySelector('a[href="#tab-visa"]')?.addEventListener('click', syncVisas);
-        document.querySelector('a[href="#tab-flight"]')?.addEventListener('click', syncFlightPersons);
-
-        function initBookingForm() {
-            const pkgSelect = document.getElementById('packageSelect');
-            if (pkgSelect && pkgSelect.value) {
-                onPackageSelectChange(pkgSelect);
-            }
-            refreshAllHotelSharingStates();
-            if (typeof syncFlightPersons === 'function') syncFlightPersons();
-            if (typeof syncVisas === 'function') syncVisas();
-            if (typeof calcTotal === 'function') calcTotal();
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initBookingForm);
-        } else {
-            initBookingForm();
-        }
-
-        document.addEventListener('click', function(e) {
-            if (e.target && (e.target.id === 'addHotel' || e.target.closest('#addHotel'))) {
-                e.preventDefault();
-                const list = document.getElementById('hotelsList');
-                if (!list) return;
-                const idx = list.querySelectorAll('.hotel-block').length;
                 list.insertAdjacentHTML('beforeend', `
-                    <div class="hotel-block border rounded p-3 mb-3">
-                        <div class="d-flex justify-content-between mb-2">
-                            <h6 class="text-primary mb-0">Additional Hotel Option</h6>
-                            <button type="button" class="btn btn-outline-danger btn-sm remove-hotel"><i class="mdi mdi-close"></i> Remove</button>
+                <div class="visa-card" id="visa_card_${i}">
+                    <strong class="text-warning" style="font-size:13px;">
+                        <i class="mdi mdi-passport me-1"></i> Visa ${i + 1}: ${personName || 'Passenger ' + (i + 1)}
+                    </strong>
+                    <div class="row g-2 mt-1">
+                        <div class="col-md-3">
+                            <label class="form-label" style="font-size:12px;">Passport Number</label>
+                            <input type="text" name="visas[${i}][passport_number]"
+                                   class="form-control form-control-sm" value="${personPass}" placeholder="Passport #">
                         </div>
-                        <input type="hidden" name="hotels[${idx}][location]" value="other">
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <label class="form-label">Location</label>
-                                <select name="hotels[${idx}][location]" class="form-select">
-                                    <option value="makkah">Makkah</option>
-                                    <option value="madinah">Madinah</option>
-                                    <option value="azizia">Azizia</option>
-                                    <option value="other" selected>Other</option>
-                                </select>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">Hotel Name</label>
-                                <input type="text" name="hotels[${idx}][hotel_name]" class="form-control" placeholder="Hotel name">
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label">Nights</label>
-                                <input type="number" name="hotels[${idx}][no_of_nights]" class="form-control" value="1" min="1">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Room Type</label>
-                                <select name="hotels[${idx}][room_type]" class="form-select room-type-select">
-                                    <option value="single">Single</option>
-                                    <option value="double" selected>Double</option>
-                                    <option value="triple">Triple</option>
-                                    <option value="quad">Quad</option>
-                                    <option value="suite">Suite</option>
-                                    <option value="sharing">Sharing</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label hotel-rooms-label">No. of Rooms</label>
-                                <input type="number" name="hotels[${idx}][no_of_rooms]" class="form-control hotel-rooms-input" value="1" min="1">
-                            </div>
-                            <div class="col-12 sharing-details-row" style="display: none;">
-                                <div class="p-2 border border-info border-opacity-25 rounded bg-light">
-                                    <div class="d-flex align-items-center justify-content-between mb-2">
-                                        <span class="fs-12 fw-bold text-primary">
-                                            <i class="mdi mdi-account-group me-1"></i> Sharing Room Allocation (Male &amp; Female)
-                                        </span>
-                                        <small class="text-muted fs-11">Enter rooms / beds for Male &amp; Female (Auto-sums to Total Rooms)</small>
-                                    </div>
-                                    <div class="row g-2 align-items-center">
-                                        <div class="col-md-4">
-                                            <label class="form-label fs-12 mb-1 text-primary fw-semibold">
-                                                <i class="mdi mdi-gender-male me-1"></i> Male Rooms / Beds
-                                            </label>
-                                            <input type="number" name="hotels[${idx}][male_beds]" class="form-control form-control-sm sharing-male-input border-primary fw-bold" value="0" min="0" placeholder="0">
-                                        </div>
-                                        <div class="col-md-4">
-                                            <label class="form-label fs-12 mb-1 text-danger fw-semibold">
-                                                <i class="mdi mdi-gender-female me-1"></i> Female Rooms / Beds
-                                            </label>
-                                            <input type="number" name="hotels[${idx}][female_beds]" class="form-control form-control-sm sharing-female-input border-danger fw-bold" value="0" min="0" placeholder="0">
-                                        </div>
-                                        <div class="col-md-4">
-                                            <label class="form-label fs-12 mb-1 text-dark fw-semibold">
-                                                <i class="mdi mdi-calculator me-1"></i> Total Sharing Rooms
-                                            </label>
-                                            <input type="number" class="form-control form-control-sm sharing-total-display fw-bold bg-white text-center" value="0" readonly>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Check In</label>
-                                <input type="date" name="hotels[${idx}][check_in]" class="form-control">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Check Out</label>
-                                <input type="date" name="hotels[${idx}][check_out]" class="form-control">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Hotel Voucher / Booking Confirmation</label>
-                                <input type="file" name="hotels[${idx}][hotel_voucher]" class="form-control" accept="image/*,.pdf">
-                            </div>
+                        <div class="col-md-3">
+                            <label class="form-label" style="font-size:12px;">Full Name</label>
+                            <input type="text" name="visas[${i}][given_name]"
+                                   class="form-control form-control-sm" value="${personName}" placeholder="Full Name">
                         </div>
-                    </div>`);
+                        <div class="col-md-3">
+                            <label class="form-label" style="font-size:12px;">Date of Birth</label>
+                            <input type="date" name="visas[${i}][date_of_birth]" class="form-control form-control-sm" value="${personDob}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" style="font-size:12px;">Company</label>
+                            <input type="text" name="visas[${i}][company]" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" style="font-size:12px;">Send To</label>
+                            <select name="visas[${i}][send_to]" class="form-select form-select-sm">
+                                <option value="">-- Select --</option>
+                                <option value="shirka">Shirka</option>
+                                <option value="consulate">Consulate</option>
+                                <option value="both">Both</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" style="font-size:12px;">Status</label>
+                            <select name="visas[${i}][status]" class="form-select form-select-sm">
+                                <option value="pending">Pending</option>
+                                <option value="submitted">Submitted</option>
+                                <option value="approved">Approved</option>
+                                <option value="rejected">Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>`);
             }
+            initSearchableSelects('#visasList');
+        }
 
-            if (e.target && (e.target.id === 'addRoute' || e.target.closest('#addRoute'))) {
-                e.preventDefault();
-                const list = document.getElementById('routesList');
-                if (!list) return;
-                const idx = list.querySelectorAll('.route-block').length;
-                list.insertAdjacentHTML('beforeend', `
-                    <div class="route-block border rounded p-3 mb-2">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted small">Route ${idx + 1}</span>
-                            <button type="button" class="btn btn-outline-danger btn-sm remove-route">× Remove</button>
-                        </div>
-                        <div class="row g-3">
-                            <div class="col-md-5">
-                                <label class="form-label">Route</label>
-                                <input type="text" name="transports[${idx}][route]" class="form-control" placeholder="e.g. Makkah → Madinah">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">Transport Type</label>
-                                <select name="transports[${idx}][transport_type]" class="form-select">
-                                    <option value="private_car">Private Car</option>
-                                    <option value="bus" selected>Bus / Coach</option>
-                                    <option value="train">Train</option>
-                                    <option value="shared_van">Shared Van</option>
-                                    <option value="taxi">Taxi</option>
-                                    <option value="flight">Flight</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Notes</label>
-                                <input type="text" name="transports[${idx}][notes]" class="form-control" placeholder="Notes / Vehicle">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Transport Ticket / Receipt</label>
-                                <input type="file" name="transports[${idx}][transport_ticket]" class="form-control" accept="image/*,.pdf">
-                            </div>
-                        </div>
-                    </div>`);
-            }
+        document.querySelector('a[href="#tab-visa"]').addEventListener('click', syncVisas);
+        document.querySelector('a[href="#tab-flight"]').addEventListener('click', syncFlightPersons);
 
-            if (e.target && (e.target.classList.contains('remove-hotel') || e.target.closest('.remove-hotel'))) {
-                e.preventDefault();
-                const block = e.target.closest('.hotel-block');
-                if (block) block.remove();
-            }
-
-            if (e.target && (e.target.classList.contains('remove-route') || e.target.closest('.remove-route'))) {
-                e.preventDefault();
-                const block = e.target.closest('.route-block');
-                if (block) block.remove();
-            }
+        // ═══════════════════════════════════════
+        // DYNAMIC HOTELS
+        // ═══════════════════════════════════════
+        let hotelIdx = 2;
+        document.getElementById('addHotel').addEventListener('click', function() {
+            document.getElementById('hotelsList').insertAdjacentHTML('beforeend', `
+            <div class="hotel-block border rounded p-3 mb-3 bg-light-subtle">
+                <div class="d-flex justify-content-between mb-2 pb-1 border-bottom">
+                    <h6 class="text-primary mb-0 fw-bold"><i class="mdi mdi-hotel me-1"></i>Additional Hotel</h6>
+                    <button type="button" class="btn btn-outline-danger btn-sm remove-hotel py-0 px-2" style="font-size:12px;">× Remove</button>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold" style="font-size:12px;">Location / Place</label>
+                        <select name="hotels[${hotelIdx}][location]" class="form-select form-select-sm hotel-loc-select">
+                            <option value="makkah">Makkah</option>
+                            <option value="azizia">Azizia</option>
+                            <option value="mina">Hajj Days (Mina / Arafat)</option>
+                            <option value="madinah">Madinah</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" style="font-size:12px;">Hotel / Building Name</label>
+                        <select class="form-select form-select-sm hotel-crud-select mb-1">
+                            ${buildHotelOptions('makkah')}
+                        </select>
+                        <input type="text" name="hotels[${hotelIdx}][hotel_name]" class="form-control form-control-sm hotel-name-input" placeholder="Hotel name">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold" style="font-size:12px;">Nights</label>
+                        <input type="number" name="hotels[${hotelIdx}][no_of_nights]" class="form-control form-control-sm" value="1" min="1">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold" style="font-size:12px;">Allotment Basis</label>
+                        <select name="hotels[${hotelIdx}][allotment_basis]" class="form-select form-select-sm">
+                            <option value="room" selected>Room Basis</option>
+                            <option value="bed">Bed Basis</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold" style="font-size:12px;">Room / Bed Type</label>
+                        <select name="hotels[${hotelIdx}][room_type]" class="form-select form-select-sm">
+                            ${buildRoomTypeOptions('quad')}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold" style="font-size:12px;">Meal Plan</label>
+                        <select name="hotels[${hotelIdx}][meal_plan]" class="form-select form-select-sm">
+                            <option value="Room Only">Room Only (RO)</option>
+                            <option value="Bed & Breakfast">Bed & Breakfast (BB)</option>
+                            <option value="Half Board" selected>Half Board (HB)</option>
+                            <option value="Full Board">Full Board (FB)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold" style="font-size:12px;">Room Number</label>
+                        <input type="text" name="hotels[${hotelIdx}][room_number]" class="form-control form-control-sm hotel-room-number-input" placeholder="e.g. 101, 204">
+                        <div class="room-capacity-feedback mt-1 small"></div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold" style="font-size:12px;">Room Gender</label>
+                        <select name="hotels[${hotelIdx}][gender]" class="form-select form-select-sm">
+                            <option value="Any">Any / Mixed</option>
+                            <option value="Male">Male Room (Men)</option>
+                            <option value="Female">Female Room (Women)</option>
+                            <option value="Family">Family / Couple</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold" style="font-size:12px;">No. of Rooms / Beds</label>
+                        <input type="number" name="hotels[${hotelIdx}][no_of_rooms]" class="form-control form-control-sm" value="1" min="1">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold" style="font-size:12px;">Check In (Gregorian & Hijri)</label>
+                        <input type="text" name="hotels[${hotelIdx}][hijri_check_in]" class="form-control form-control-sm mb-1 text-primary fw-semibold" placeholder="Hijri e.g. 22-ZILQAIDA">
+                        <input type="date" name="hotels[${hotelIdx}][check_in]" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold" style="font-size:12px;">Check Out (Gregorian & Hijri)</label>
+                        <input type="text" name="hotels[${hotelIdx}][hijri_check_out]" class="form-control form-control-sm mb-1 text-primary fw-semibold" placeholder="Hijri e.g. 01-ZILHAJJ">
+                        <input type="date" name="hotels[${hotelIdx}][check_out]" class="form-control form-control-sm">
+                    </div>
+                </div>
+            </div>`);
+            hotelIdx++;
+            initSearchableSelects('#hotelsList');
         });
 
+        document.getElementById('hotelsList').addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-hotel')) e.target.closest('.hotel-block').remove();
+        });
+
+        // ═══════════════════════════════════════
+        // DYNAMIC ROUTES
+        // ═══════════════════════════════════════
+        let routeIdx = 1;
+        document.getElementById('addRoute').addEventListener('click', function() {
+            document.getElementById('routesList').insertAdjacentHTML('beforeend', `
+            <div class="route-block border rounded p-3 mb-2 bg-light-subtle">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-primary fw-semibold small"><i class="mdi mdi-bus me-1"></i>Additional Route</span>
+                    <button type="button" class="btn btn-outline-danger btn-sm remove-route py-0 px-2" style="font-size:12px;">×</button>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold" style="font-size:12px;">Route (Travel Sector)</label>
+                        <select name="transports[${routeIdx}][route]" class="form-select form-select-sm route-select" data-placeholder="-- Select Route or Type Custom --">
+                            ${getRouteOptionsHtml('')}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" style="font-size:12px;">Transport Type (Vehicle)</label>
+                        <select name="transports[${routeIdx}][transport_type]" class="form-select form-select-sm">
+                            ${getVehicleOptionsHtml('')}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold" style="font-size:12px;">Notes</label>
+                        <input type="text" name="transports[${routeIdx}][notes]" class="form-control form-control-sm" placeholder="Notes">
+                    </div>
+                </div>
+            </div>`);
+            routeIdx++;
+            initSearchableSelects('#routesList');
+        });
+
+        document.getElementById('routesList').addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-route')) e.target.closest('.route-block').remove();
+        });
+
+        // ═══════════════════════════════════════
+        // FINANCIAL CALCULATIONS
+        // ═══════════════════════════════════════
         function calcTotal() {
-            const pax = parseInt(document.getElementById('no_of_pax')?.value) || 1;
-            const pkg = parseFloat(document.getElementById('package_cost')?.value) || 0;
-            const extra = parseFloat(document.getElementById('extra_facilities_amount')?.value || 0);
-            const discount = parseFloat(document.getElementById('discount')?.value || 0);
-            
-            const paymentRows = document.querySelectorAll('.payment-amount');
-            let received = 0;
-            if (paymentRows.length > 0) {
-                paymentRows.forEach(el => {
-                    const val = parseFloat(el.value) || 0;
-                    received += val;
-                });
-                if (document.getElementById('total_received')) {
-                    document.getElementById('total_received').value = received.toFixed(2);
-                }
-            } else {
-                received = 0;
-                if (document.getElementById('total_received')) {
-                    document.getElementById('total_received').value = '0.00';
-                }
-            }
+            const pax = parseInt(document.getElementById('no_of_pax').value) || 1;
+            const pkg = parseFloat(document.getElementById('package_cost').value) || 0;
+            const visa = parseFloat(document.getElementById('visa_charges').value) || 0;
+            const flight = parseFloat(document.getElementById('flight_charges').value) || 0;
+            const qurbani = parseFloat(document.getElementById('qurbani_charges')?.value) || 0;
+            const other = parseFloat(document.getElementById('other_charges').value) || 0;
+            const discount = parseFloat(document.getElementById('discount')?.value) || 0;
+            const received = parseFloat(document.getElementById('total_received').value) || 0;
 
             const pkgTotal = pkg * pax;
-            const total = Math.max(0, pkgTotal + extra - discount);
+            const subtotal = pkgTotal + visa + flight + qurbani + other;
+            const total = Math.max(0, subtotal - discount);
             const balance = total - received;
 
-            if (document.getElementById('total_amount')) document.getElementById('total_amount').value = total.toFixed(2);
-            if (document.getElementById('balance')) document.getElementById('balance').value = balance.toFixed(2);
+            document.getElementById('total_amount').value = total.toFixed(2);
+            document.getElementById('balance').value = balance.toFixed(2);
 
             if (document.getElementById('bar_pax')) document.getElementById('bar_pax').textContent = pax;
-            if (document.getElementById('bar_adult')) document.getElementById('bar_adult').textContent = pkgTotal.toFixed(2);
-            if (document.getElementById('bar_extra')) document.getElementById('bar_extra').textContent = extra.toFixed(2);
-            if (document.getElementById('bar_discount')) document.getElementById('bar_discount').textContent = discount.toFixed(2);
-            if (document.getElementById('bar_total')) document.getElementById('bar_total').textContent = total.toFixed(2);
-            if (document.getElementById('bar_balance')) document.getElementById('bar_balance').textContent = balance.toFixed(2);
+            if (document.getElementById('bar_adult')) document.getElementById('bar_adult').textContent = pkgTotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (document.getElementById('bar_visa')) document.getElementById('bar_visa').textContent = visa.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (document.getElementById('bar_flight')) document.getElementById('bar_flight').textContent = flight.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (document.getElementById('bar_qurbani')) document.getElementById('bar_qurbani').textContent = qurbani.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (document.getElementById('bar_discount')) document.getElementById('bar_discount').textContent = discount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (document.getElementById('bar_total')) document.getElementById('bar_total').textContent = total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (document.getElementById('bar_balance')) document.getElementById('bar_balance').textContent = balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
             if (document.getElementById('sum_pax')) document.getElementById('sum_pax').textContent = pax;
-            if (document.getElementById('sum_pkg')) document.getElementById('sum_pkg').textContent = pkgTotal.toFixed(2);
-            if (document.getElementById('sum_extra')) document.getElementById('sum_extra').textContent = extra.toFixed(2);
-            if (document.getElementById('sum_discount')) document.getElementById('sum_discount').textContent = discount.toFixed(2);
-            if (document.getElementById('sum_total')) document.getElementById('sum_total').textContent = total.toFixed(2);
+            if (document.getElementById('sum_pkg')) document.getElementById('sum_pkg').textContent = pkgTotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (document.getElementById('sum_visa')) document.getElementById('sum_visa').textContent = visa.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (document.getElementById('sum_flight')) document.getElementById('sum_flight').textContent = flight.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (document.getElementById('sum_qurbani')) document.getElementById('sum_qurbani').textContent = qurbani.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (document.getElementById('sum_other')) document.getElementById('sum_other').textContent = other.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (document.getElementById('sum_discount')) document.getElementById('sum_discount').textContent = discount > 0 ? ('-' + discount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})) : '0.00';
+            if (document.getElementById('sum_total')) document.getElementById('sum_total').textContent = total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
         }
 
         document.querySelectorAll('.calc').forEach(el => el.addEventListener('input', calcTotal));
         document.getElementById('no_of_pax').addEventListener('input', calcTotal);
 
-        // ---- Dynamic Payment Entries Management ----
-        const addPaymentBtn = document.getElementById('addPaymentBtn');
-        const paymentsList = document.getElementById('paymentsList');
-
-        function updatePaymentRowLabels() {
-            if (!paymentsList) return;
-            const rows = paymentsList.querySelectorAll('.payment-row');
-            const alertEl = document.getElementById('noPaymentsAlert');
-            if (alertEl) {
-                alertEl.style.display = rows.length === 0 ? 'block' : 'none';
-            }
-            rows.forEach((r, idx) => {
-                const titleEl = r.querySelector('.payment-badge-title');
-                if (titleEl) titleEl.innerHTML = `<i class="mdi mdi-receipt me-1 text-primary"></i> Payment #${idx + 1}`;
-                const removeBtn = r.querySelector('.remove-payment');
-                if (removeBtn) {
-                    removeBtn.style.display = 'inline-block';
-                }
-            });
-        }
-
-        if (addPaymentBtn && paymentsList) {
-            addPaymentBtn.addEventListener('click', function() {
-                const rows = paymentsList.querySelectorAll('.payment-row');
-                const newIdx = rows.length;
-                const todayStr = new Date().toISOString().split('T')[0];
-
-                const rowHtml = `
-                    <div class="payment-row border rounded p-3 mb-3 bg-light position-relative shadow-sm">
-                        <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
-                            <span class="fw-bold text-dark payment-badge-title" style="font-size: 13px;">
-                                <i class="mdi mdi-receipt me-1 text-primary"></i> Payment #${newIdx + 1}
-                            </span>
-                            <button type="button" class="btn btn-outline-danger btn-sm remove-payment py-0 px-2" style="font-size:12px;">
-                                <i class="mdi mdi-trash-can-outline me-1"></i> Remove
-                            </button>
-                        </div>
-                        <div class="row g-3">
-                            <div class="col-md-3">
-                                <label class="form-label small fw-semibold">Amount (PKR) <span class="text-danger">*</span></label>
-                                <input type="number" name="payments[${newIdx}][amount]" class="form-control form-control-sm payment-amount calc" placeholder="0.00" step="0.01">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label small fw-semibold">Payment Mode</label>
-                                <select name="payments[${newIdx}][payment_type]" class="form-select form-select-sm">
-                                    <option value="cash">Cash</option>
-                                    <option value="bank_transfer">Online / Bank Transfer</option>
-                                    <option value="cheque">Cheque</option>
-                                    <option value="online">Online</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label small fw-semibold">Payment Date</label>
-                                <input type="date" name="payments[${newIdx}][payment_date]" class="form-control form-control-sm" value="${todayStr}">
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label small fw-semibold">Receipt / Ref #</label>
-                                <input type="text" name="payments[${newIdx}][reference_number]" class="form-control form-control-sm" placeholder="e.g. REC-10293">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Proof of Payment <small class="text-muted">(PDF / Image)</small></label>
-                                <input type="file" name="payments[${newIdx}][proof_of_payment]" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.webp">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Notes / Remarks</label>
-                                <input type="text" name="payments[${newIdx}][notes]" class="form-control form-control-sm" placeholder="e.g. Partial Payment / 2nd Installment">
-                            </div>
-                        </div>
-                    </div>
-                `;
-                paymentsList.insertAdjacentHTML('beforeend', rowHtml);
-                updatePaymentRowLabels();
-                calcTotal();
-            });
-
-            paymentsList.addEventListener('click', function(e) {
-                if (e.target && (e.target.classList.contains('remove-payment') || e.target.closest('.remove-payment'))) {
-                    e.preventDefault();
-                    const row = e.target.closest('.payment-row');
-                    if (row) {
-                        row.remove();
-                        updatePaymentRowLabels();
-                        calcTotal();
-                    }
-                }
-            });
-
-            paymentsList.addEventListener('input', function(e) {
-                if (e.target && e.target.classList.contains('payment-amount')) {
-                    calcTotal();
-                }
-            });
-
-            updatePaymentRowLabels();
-        }
-
         syncFlightPersons();
         syncVisas();
+        calcTotal();
 
-        // ---- Hotel Check In / Check Out / Nights Auto Calculation ----
-        (function() {
-            function handleHotelDateCalc(target) {
-                const row = target.closest('.hotel-block');
-                if (!row) return;
+        // ═══════════════════════════════════════
+        // LIVE HOTEL ROOM CAPACITY CHECK
+        // ═══════════════════════════════════════
+        let capacityCheckTimeout = null;
 
-                const checkInEl  = row.querySelector('input[name*="[check_in]"]');
-                const checkOutEl = row.querySelector('input[name*="[check_out]"]');
-                const nightsEl   = row.querySelector('input[name*="[no_of_nights]"]');
+        function checkHotelRoomCapacity(hotelBlock) {
+            if (!hotelBlock) return;
+            const hotelNameInput = hotelBlock.querySelector('.hotel-name-input');
+            const roomNumberInput = hotelBlock.querySelector('.hotel-room-number-input');
+            const roomTypeSelect = hotelBlock.querySelector('select[name*="[room_type]"]');
+            const checkInInput = hotelBlock.querySelector('input[name*="[check_in]"]');
+            const checkOutInput = hotelBlock.querySelector('input[name*="[check_out]"]');
+            const feedbackDiv = hotelBlock.querySelector('.room-capacity-feedback');
 
-                if (!checkInEl || !checkOutEl || !nightsEl) return;
+            const locationSelect = hotelBlock.querySelector('select[name*="[location]"]');
+            const location = locationSelect ? locationSelect.value : '';
+            const hotelSelect = hotelBlock.querySelector('.hotel-crud-select');
+            let hotelName = hotelNameInput ? hotelNameInput.value.trim() : '';
+            if (!hotelName && hotelSelect && hotelSelect.value) {
+                hotelName = hotelSelect.options[hotelSelect.selectedIndex]?.text?.split('(')[0]?.trim() || hotelSelect.value;
+            }
+            const roomNumber = roomNumberInput.value.trim();
+            const roomType = roomTypeSelect ? roomTypeSelect.value : '';
+            const checkIn = checkInInput ? checkInInput.value : '';
+            const checkOut = checkOutInput ? checkOutInput.value : '';
 
-                const isCheckIn  = target === checkInEl;
-                const isCheckOut = target === checkOutEl;
-                const isNights   = target === nightsEl;
-
-                if (!isCheckIn && !isCheckOut && !isNights) return;
-
-                const inVal  = checkInEl.value;
-                const outVal = checkOutEl.value;
-                const nVal   = parseInt(nightsEl.value);
-
-                if ((isCheckIn || isCheckOut) && inVal && outVal) {
-                    const dIn  = new Date(inVal);
-                    const dOut = new Date(outVal);
-                    const diff = Math.round((dOut.getTime() - dIn.getTime()) / (1000 * 3600 * 24));
-                    if (!isNaN(diff) && diff >= 0) {
-                        nightsEl.value = diff;
-                    }
-                } else if ((isCheckIn || isNights) && inVal && !isNaN(nVal) && nVal >= 0) {
-                    const dIn = new Date(inVal);
-                    dIn.setDate(dIn.getDate() + nVal);
-                    const year = dIn.getFullYear();
-                    const month = String(dIn.getMonth() + 1).padStart(2, '0');
-                    const day = String(dIn.getDate()).padStart(2, '0');
-                    checkOutEl.value = `${year}-${month}-${day}`;
-                } else if (isCheckOut && outVal && !isNaN(nVal) && nVal >= 0 && !inVal) {
-                    const dOut = new Date(outVal);
-                    dOut.setDate(dOut.getDate() - nVal);
-                    const year = dOut.getFullYear();
-                    const month = String(dOut.getMonth() + 1).padStart(2, '0');
-                    const day = String(dOut.getDate()).padStart(2, '0');
-                    checkInEl.value = `${year}-${month}-${day}`;
-                }
+            if (!roomNumber || (!hotelName && !location)) {
+                feedbackDiv.innerHTML = '';
+                roomNumberInput.style.borderColor = '';
+                roomNumberInput.style.borderWidth = '';
+                roomNumberInput.style.backgroundColor = '';
+                roomNumberInput.removeAttribute('data-is-full');
+                return;
             }
 
-            document.addEventListener('input', function(e) {
-                handleHotelDateCalc(e.target);
-                if (e.target.classList.contains('is-invalid')) {
-                    e.target.classList.remove('is-invalid');
-                }
-            });
-            document.addEventListener('change', function(e) {
-                handleHotelDateCalc(e.target);
-                if (e.target.classList.contains('is-invalid')) {
-                    e.target.classList.remove('is-invalid');
-                }
+            feedbackDiv.innerHTML = '<span class="text-muted small"><i class="mdi mdi-loading mdi-spin me-1"></i>Checking room status...</span>';
+
+            const params = new URLSearchParams({
+                hotel_name: hotelName,
+                room_number: roomNumber,
+                location: location,
+                room_type: roomType,
+                check_in: checkIn,
+                check_out: checkOut
             });
 
-            // Form Submit Validation Pop-up
-            const formEl = document.getElementById('bookingForm');
-            if (formEl) {
-                formEl.addEventListener('submit', function(e) {
-                    const missing = [];
-
-                    // 1. Package Tab validation
-                    const pkgEl = document.getElementById('packageSelect');
-                    if (!pkgEl || !pkgEl.value) {
-                        missing.push({ tab: '#tab-package', tabName: 'Package', fieldName: 'Select Package', element: pkgEl });
+            fetch(`{{ route('api.hotel-room.check-capacity') }}?${params.toString()}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.success) {
+                        feedbackDiv.innerHTML = '';
+                        roomNumberInput.style.borderColor = '';
+                        roomNumberInput.style.backgroundColor = '';
+                        roomNumberInput.removeAttribute('data-is-full');
+                        return;
                     }
 
-                    // 2. Persons Tab validation
-                    const personCards = document.querySelectorAll('.person-card');
-                    personCards.forEach((card, idx) => {
-                        const paxNum = idx + 1;
-                        const reqFields = [
-                            { id: `person_surname_${idx}`, name: `Passenger ${paxNum} Surname` },
-                            { id: `person_given_name_${idx}`, name: `Passenger ${paxNum} Given Name` },
-                            { id: `person_passport_${idx}`, name: `Passenger ${paxNum} Passport #` },
-                            { id: `person_passport_expiry_${idx}`, name: `Passenger ${paxNum} Passport Expiry Date` },
-                            { id: `person_dob_${idx}`, name: `Passenger ${paxNum} Date of Birth` },
-                        ];
+                    if (data.is_full || data.is_overbooked) {
+                        roomNumberInput.style.borderColor = '#dc3545';
+                        roomNumberInput.style.borderWidth = '2px';
+                        roomNumberInput.style.backgroundColor = '#fff5f5';
+                        roomNumberInput.setAttribute('data-is-full', 'true');
 
-                        reqFields.forEach(item => {
-                            const el = document.getElementById(item.id);
-                            if (el && !el.value.trim()) {
-                                missing.push({ tab: '#tab-persons', tabName: 'Persons', fieldName: item.name, element: el });
-                            }
-                        });
+                        feedbackDiv.innerHTML = `
+                        <div class="alert alert-danger p-2 mt-2 mb-1 border-danger shadow-sm" style="font-size:12px; line-height:1.4;">
+                            <div class="fw-bold text-danger d-flex align-items-center mb-1">
+                                <i class="mdi mdi-alert-octagon fs-16 me-1"></i> ROOM IS FULL!
+                            </div>
+                            <div class="text-dark mb-2">${data.message}</div>
+                            <div class="pt-1 border-top border-danger-subtle d-flex flex-wrap justify-content-between align-items-center gap-1">
+                                <span class="text-muted small">To assign more pilgrims to this room:</span>
+                                <a href="{{ route('report.rooming-list') }}" target="_blank" class="btn btn-xs btn-danger text-white py-0 px-2 fw-bold" style="font-size:11px;">
+                                    <i class="mdi mdi-bed-empty me-1"></i> Increase Bed Capacity
+                                </a>
+                            </div>
+                        </div>`;
+                    } else if (data.occupied > 0) {
+                        roomNumberInput.style.borderColor = '#ffc107';
+                        roomNumberInput.style.borderWidth = '2px';
+                        roomNumberInput.style.backgroundColor = '#fffdf0';
+                        roomNumberInput.removeAttribute('data-is-full');
 
-                        // Validate Picture of Haji (Photo)
-                        const photoEl = card.querySelector(`input[name="persons[${idx}][photo]"]`);
-                        if (photoEl && (!photoEl.files || photoEl.files.length === 0)) {
-                            missing.push({ tab: '#tab-persons', tabName: 'Persons', fieldName: `Passenger ${paxNum} Picture of Haji`, element: photoEl });
-                        }
-                    });
+                        feedbackDiv.innerHTML = `
+                        <div class="alert alert-warning p-2 mt-2 mb-1 border-warning" style="font-size:12px; line-height:1.4;">
+                            <div class="fw-bold text-dark d-flex align-items-center mb-1">
+                                <i class="mdi mdi-information me-1 text-warning"></i> Room Sharing Status:
+                            </div>
+                            <div class="text-dark">${data.message}</div>
+                        </div>`;
+                    } else {
+                        roomNumberInput.style.borderColor = '#198754';
+                        roomNumberInput.style.borderWidth = '1.5px';
+                        roomNumberInput.style.backgroundColor = '#f0fff4';
+                        roomNumberInput.removeAttribute('data-is-full');
 
-                    if (missing.length > 0) {
-                        e.preventDefault();
-
-                        let errorHtml = '<ul style="text-align:left; font-size:13px; max-height:220px; overflow-y:auto; margin-top:10px; padding-left:20px;">';
-                        missing.forEach(m => {
-                            errorHtml += `<li class="text-danger mb-1"><strong>[${m.tabName} Tab]</strong> ${m.fieldName} is required</li>`;
-                        });
-                        errorHtml += '</ul>';
-
-                        if (typeof Swal !== 'undefined') {
-                            Swal.fire({
-                                icon: 'warning',
-                                title: 'Validation Alert!',
-                                html: `<p style="font-size:14px; margin-bottom:5px;">Please fill in the following required fields before submitting:</p>${errorHtml}`,
-                                confirmButtonText: 'Fix Missing Fields',
-                                confirmButtonColor: '#142132'
-                            }).then(() => {
-                                const first = missing[0];
-                                const tabLink = document.querySelector(`a[href="${first.tab}"]`);
-                                if (tabLink) tabLink.click();
-                                setTimeout(() => {
-                                    if (first.element) {
-                                        first.element.classList.add('is-invalid');
-                                        first.element.focus();
-                                    }
-                                }, 300);
-                            });
-                        } else {
-                            alert('Please fill all required fields:\n' + missing.map(m => `[${m.tabName}] ${m.fieldName}`).join('\n'));
-                            const first = missing[0];
-                            const tabLink = document.querySelector(`a[href="${first.tab}"]`);
-                            if (tabLink) tabLink.click();
-                            if (first.element) {
-                                first.element.classList.add('is-invalid');
-                                first.element.focus();
-                            }
-                        }
+                        feedbackDiv.innerHTML = `
+                        <div class="text-success small mt-1 fw-bold">
+                            <i class="mdi mdi-check-circle me-1"></i> ${data.message}
+                        </div>`;
                     }
+                })
+                .catch(() => {
+                    feedbackDiv.innerHTML = '';
+                    roomNumberInput.removeAttribute('data-is-full');
                 });
-            }
+        }
 
-            document.addEventListener('change', function(e) {
-                if (e.target && e.target.matches('input[type="file"]')) {
-                    const input = e.target;
-                    let previewContainer = input.parentNode.querySelector('.file-live-preview');
-                    if (!previewContainer) {
-                        previewContainer = document.createElement('div');
-                        previewContainer.className = 'file-live-preview mt-1';
-                        input.parentNode.appendChild(previewContainer);
+        // ═══════════════════════════════════════
+        // AUTOMATIC HOTEL NIGHTS & DATES RECALCULATION
+        // ═══════════════════════════════════════
+        function recalculateHotelNights(hotelBlock, source) {
+            if (!hotelBlock) return;
+            const checkInInput = hotelBlock.querySelector('input[name*="[check_in]"]');
+            const checkOutInput = hotelBlock.querySelector('input[name*="[check_out]"]');
+            const nightsInput = hotelBlock.querySelector('input[name*="[no_of_nights]"]');
+            if (!checkInInput || !checkOutInput || !nightsInput) return;
+
+            const inVal = checkInInput.value;
+            const outVal = checkOutInput.value;
+
+            if (source === 'check_in' || source === 'check_out') {
+                if (inVal && outVal) {
+                    const dIn = new Date(inVal + 'T00:00:00');
+                    const dOut = new Date(outVal + 'T00:00:00');
+                    if (!isNaN(dIn.getTime()) && !isNaN(dOut.getTime())) {
+                        const diffTime = dOut.getTime() - dIn.getTime();
+                        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+                        if (diffDays > 0) {
+                            nightsInput.value = diffDays;
+                        } else if (source === 'check_in') {
+                            // If check_in is on or after check_out, advance check_out
+                            const n = Math.max(1, parseInt(nightsInput.value) || 1);
+                            const nextOut = new Date(dIn);
+                            nextOut.setDate(nextOut.getDate() + n);
+                            const yyyy = nextOut.getFullYear();
+                            const mm = String(nextOut.getMonth() + 1).padStart(2, '0');
+                            const dd = String(nextOut.getDate()).padStart(2, '0');
+                            checkOutInput.value = `${yyyy}-${mm}-${dd}`;
+                            nightsInput.value = n;
+                        } else {
+                            nightsInput.value = 1;
+                        }
+                    }
+                } else if (inVal && !outVal) {
+                    const n = Math.max(1, parseInt(nightsInput.value) || 1);
+                    const dIn = new Date(inVal + 'T00:00:00');
+                    if (!isNaN(dIn.getTime())) {
+                        dIn.setDate(dIn.getDate() + n);
+                        const yyyy = dIn.getFullYear();
+                        const mm = String(dIn.getMonth() + 1).padStart(2, '0');
+                        const dd = String(dIn.getDate()).padStart(2, '0');
+                        checkOutInput.value = `${yyyy}-${mm}-${dd}`;
+                    }
+                }
+            } else if (source === 'nights') {
+                const n = parseInt(nightsInput.value);
+                if (n && n > 0 && inVal) {
+                    const dIn = new Date(inVal + 'T00:00:00');
+                    if (!isNaN(dIn.getTime())) {
+                        dIn.setDate(dIn.getDate() + n);
+                        const yyyy = dIn.getFullYear();
+                        const mm = String(dIn.getMonth() + 1).padStart(2, '0');
+                        const dd = String(dIn.getDate()).padStart(2, '0');
+                        checkOutInput.value = `${yyyy}-${mm}-${dd}`;
+                    }
+                }
+            }
+        }
+
+        const hotelsContainer = document.getElementById('hotelsList');
+        if (hotelsContainer) {
+            hotelsContainer.addEventListener('input', function(e) {
+                const block = e.target.closest('.hotel-block');
+                if (!block) return;
+
+                if (e.target.name?.includes('[check_in]')) {
+                    recalculateHotelNights(block, 'check_in');
+                } else if (e.target.name?.includes('[check_out]')) {
+                    recalculateHotelNights(block, 'check_out');
+                } else if (e.target.name?.includes('[no_of_nights]')) {
+                    recalculateHotelNights(block, 'nights');
+                }
+
+                if (e.target.classList.contains('hotel-room-number-input') || 
+                    e.target.classList.contains('hotel-name-input') || 
+                    e.target.name?.includes('[check_in]') || 
+                    e.target.name?.includes('[check_out]')) {
+                    clearTimeout(capacityCheckTimeout);
+                    capacityCheckTimeout = setTimeout(() => checkHotelRoomCapacity(block), 400);
+                }
+            });
+
+            hotelsContainer.addEventListener('change', function(e) {
+                const block = e.target.closest('.hotel-block');
+                if (!block) return;
+
+                if (e.target.name?.includes('[check_in]')) {
+                    recalculateHotelNights(block, 'check_in');
+                } else if (e.target.name?.includes('[check_out]')) {
+                    recalculateHotelNights(block, 'check_out');
+                } else if (e.target.name?.includes('[no_of_nights]')) {
+                    recalculateHotelNights(block, 'nights');
+                }
+
+                if (e.target.classList.contains('hotel-crud-select') || 
+                    e.target.name?.includes('[room_type]') ||
+                    e.target.name?.includes('[check_in]') ||
+                    e.target.name?.includes('[check_out]')) {
+                    clearTimeout(capacityCheckTimeout);
+                    capacityCheckTimeout = setTimeout(() => checkHotelRoomCapacity(block), 200);
+                }
+            });
+        }
+
+        // Initialize and check initial rooms and nights on page load
+        document.querySelectorAll('#hotelsList .hotel-block').forEach(b => {
+            recalculateHotelNights(b, 'check_in');
+            checkHotelRoomCapacity(b);
+        });
+
+        // Form Submit Check for Full Rooms - STRICT HARD BLOCK
+        const mainBookingForm = document.querySelector('form[action*="booking"]');
+        if (mainBookingForm) {
+            mainBookingForm.addEventListener('submit', function(e) {
+                // 1. Validate Client / Company
+                const forClientRadio = document.getElementById('for_client');
+                const forCompanyRadio = document.getElementById('for_company');
+                const clientSelectEl = document.getElementById('clientSelect');
+                const companySelectEl = document.getElementById('companySelect');
+
+                if (forClientRadio && forClientRadio.checked) {
+                    if (!clientSelectEl || !clientSelectEl.value) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        const detailsTabLink = document.querySelector('a[href="#tab-details"]');
+                        if (detailsTabLink && typeof bootstrap !== 'undefined' && bootstrap.Tab) {
+                            bootstrap.Tab.getOrCreateInstance(detailsTabLink).show();
+                        }
+                        alert('⚠️ Please select a Client before saving the booking.');
+                        if ($(clientSelectEl).data('select2')) {
+                            $(clientSelectEl).select2('open');
+                        } else {
+                            clientSelectEl.focus();
+                        }
+                        return false;
+                    }
+                } else if (forCompanyRadio && forCompanyRadio.checked) {
+                    if (!companySelectEl || !companySelectEl.value) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        const detailsTabLink = document.querySelector('a[href="#tab-details"]');
+                        if (detailsTabLink && typeof bootstrap !== 'undefined' && bootstrap.Tab) {
+                            bootstrap.Tab.getOrCreateInstance(detailsTabLink).show();
+                        }
+                        alert('⚠️ Please select a Company before saving the booking.');
+                        if ($(companySelectEl).data('select2')) {
+                            $(companySelectEl).select2('open');
+                        } else {
+                            companySelectEl.focus();
+                        }
+                        return false;
+                    }
+                }
+
+                // 2. Validate Pax
+                const paxInput = document.getElementById('no_of_pax');
+                if (paxInput && (parseInt(paxInput.value) || 0) < 1) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    const detailsTabLink = document.querySelector('a[href="#tab-details"]');
+                    if (detailsTabLink && typeof bootstrap !== 'undefined' && bootstrap.Tab) {
+                        bootstrap.Tab.getOrCreateInstance(detailsTabLink).show();
+                    }
+                    alert('⚠️ No of Pax must be at least 1.');
+                    paxInput.focus();
+                    return false;
+                }
+
+                // 3. Form Submit Check for Full Rooms - STRICT HARD BLOCK
+                const fullRoomInputs = document.querySelectorAll('.hotel-room-number-input[data-is-full="true"]');
+                if (fullRoomInputs.length > 0) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    let roomList = [];
+                    fullRoomInputs.forEach(inp => {
+                        const val = inp.value.trim();
+                        if (val) roomList.push(val);
+                    });
+                    
+                    alert(`⛔ BOOKING BLOCKED: Room ${roomList.join(', ')} is FULL!\n\nYou cannot save this booking because the selected room has reached maximum bed capacity.\n\nPlease choose a different room or increase the bed capacity in the Rooming List report before proceeding.`);
+                    
+                    // Switch to Hotel tab
+                    const hotelTabLink = document.querySelector('a[href="#tab-hotel"], a[data-bs-target="#tab-hotel"]');
+                    if (hotelTabLink) {
+                        if (typeof bootstrap !== 'undefined' && bootstrap.Tab) {
+                            bootstrap.Tab.getOrCreateInstance(hotelTabLink).show();
+                        } else {
+                            hotelTabLink.click();
+                        }
                     }
                     
-                    if (input.files && input.files[0]) {
-                        const file = input.files[0];
-                        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-                        
-                        if (isPdf) {
-                            previewContainer.innerHTML = `<div class="d-flex align-items-center gap-1 text-danger fw-semibold" style="font-size:11px; background:#ffebee; padding:4px 8px; border-radius:4px; border:1px solid #ffcdd2; display:inline-flex;">
-                                <i class="mdi mdi-file-pdf-box fs-5"></i> <span>PDF Selected: ${file.name}</span>
-                            </div>`;
-                        } else {
-                            const url = URL.createObjectURL(file);
-                            previewContainer.innerHTML = `<div class="d-flex align-items-center gap-2" style="font-size:11px; background:#f8f9fa; padding:4px 8px; border-radius:4px; border:1px solid #e9ecef; display:inline-flex;">
-                                <img src="${url}" style="height:45px; max-width:80px; object-fit:cover; border-radius:4px; border:1px solid #ddd;">
-                                <span class="text-dark fw-medium text-truncate" style="max-width:140px;">${file.name}</span>
-                            </div>`;
-                        }
-                    } else {
-                        previewContainer.innerHTML = '';
-                    }
+                    fullRoomInputs[0].focus();
+                    return false;
+                }
+
+                // Visual feedback on valid submit
+                const submitBtn = mainBookingForm.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="mdi mdi-loading mdi-spin me-1"></i> Saving Booking...';
                 }
             });
-
-            window.toggleBookingOwner = function(val) {
-                const compBlock = document.getElementById('companyBlock');
-                const clientBlock = document.getElementById('clientBlock');
-                if (val === 'company') {
-                    if (compBlock) compBlock.style.display = 'block';
-                    if (clientBlock) clientBlock.style.display = 'none';
-                } else {
-                    if (compBlock) compBlock.style.display = 'none';
-                    if (clientBlock) clientBlock.style.display = 'block';
-                }
-            };
-        })();
-
-        // Age & Full Name calculation helpers in global scope
-        function calculateAge(dobString) {
-            if (!dobString) return '';
-            const dob = new Date(dobString);
-            if (isNaN(dob.getTime())) return '';
-            const today = new Date();
-            let age = today.getFullYear() - dob.getFullYear();
-            const m = today.getMonth() - dob.getMonth();
-            if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
-                age--;
-            }
-            return age >= 0 ? age + ' Years' : '';
         }
 
-        function updatePersonAge(idx) {
-            const dobEl = document.getElementById(`person_dob_${idx}`);
-            const ageEl = document.getElementById(`person_age_${idx}`);
-            if (dobEl && ageEl) {
-                ageEl.value = calculateAge(dobEl.value);
-            }
-        }
-
-        function updatePersonFullName(idx) {
-            const givenEl = document.getElementById(`person_given_name_${idx}`);
-            const surnameEl = document.getElementById(`person_surname_${idx}`);
-            const nameEl = document.getElementById(`person_name_${idx}`);
-            if (nameEl) {
-                const full = [givenEl?.value?.trim(), surnameEl?.value?.trim()].filter(Boolean).join(' ');
-                nameEl.value = full;
-            }
-        }
-
-        function updateSelectedCompanyQuota(selectEl) {
-            const badgeDiv = document.getElementById('companyQuotaBadge');
-            const textSpan = document.getElementById('companyQuotaText');
-            if (!badgeDiv || !textSpan || !selectEl) return;
-            const opt = selectEl.options[selectEl.selectedIndex];
-            if (opt && opt.value && opt.hasAttribute('data-allocated')) {
-                const allocated = opt.getAttribute('data-allocated') || 0;
-                const booked = opt.getAttribute('data-booked') || 0;
-                const remaining = opt.getAttribute('data-remaining') || 0;
-                textSpan.innerHTML = `Created Quota: <strong>${allocated}</strong> | Booked: <strong class="text-warning">${booked}</strong> | Remaining: <strong class="text-success">${remaining}</strong>`;
-                badgeDiv.style.display = 'block';
-            } else {
-                badgeDiv.style.display = 'none';
-            }
-        }
-
-        // CNIC Real-time standard formatting (XXXXX-XXXXXXX-X)
-        document.addEventListener('input', function(e) {
-            if (e.target && (e.target.name?.includes('cnic') || e.target.id?.includes('cnic'))) {
-                let val = e.target.value.replace(/\D/g, '');
-                if (val.length > 13) val = val.substring(0, 13);
-                let formatted = '';
-                if (val.length > 5) {
-                    formatted += val.substring(0, 5) + '-';
-                    if (val.length > 12) {
-                        formatted += val.substring(5, 12) + '-' + val.substring(12);
-                    } else {
-                        formatted += val.substring(5);
-                    }
-                } else {
-                    formatted = val;
-                }
-                e.target.value = formatted;
+        // Tab switch handler: ensure Select2 adjusts properly inside the activated tab
+        $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function(e) {
+            const target = $(e.target).attr('href');
+            if (target) {
+                initSearchableSelects(target);
+                $(target).find('.select2.select2-container').css('width', '100%');
             }
         });
 
-        // Double submit protection
-        document.addEventListener('DOMContentLoaded', function() {
-            const bookingForm = document.getElementById('bookingForm');
-            if (bookingForm) {
-                let isSubmitting = false;
-                bookingForm.addEventListener('submit', function(e) {
-                    if (isSubmitting) {
-                        e.preventDefault();
-                        return false;
-                    }
-                    const btn = document.getElementById('btnSaveBooking');
-                    if (btn) {
-                        isSubmitting = true;
-                        btn.disabled = true;
-                        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving Booking...`;
-                    }
-                });
-            }
-
-            const compSelect = document.getElementById('companySelect');
-            if (compSelect) {
-                updateSelectedCompanyQuota(compSelect);
-            }
-
-            document.querySelectorAll('[id^="person_dob_"]').forEach(function(el) {
-                const idParts = el.id.split('_');
-                const idx = idParts[idParts.length - 1];
-                updatePersonAge(idx);
-            });
+        // Initialize searchable Select2 dropdowns on entire form
+        $(document).ready(function() {
+            initSearchableSelects('#bookingForm');
         });
     </script>
 @endsection

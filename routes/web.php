@@ -499,6 +499,7 @@ Route::middleware(['auth:web,company,account,app_user,tsl'])->group(function () 
                 Route::get('edit/{id}', 'edit')->name('package.edit');
                 Route::get('show/{id}', 'show')->name('package.show');
                 Route::get('pdf/{id}', 'pdf')->name('package.pdf');
+                Route::post('upload-design-image/{id}', 'uploadDesignImage')->name('package.uploadDesignImage');
                 Route::put('update/{id}', 'update')->name('package.update');
                 Route::delete('delete/{id}', 'destroy')->name('package.delete');
                 Route::get('trash', 'trash')->name('package.trash');

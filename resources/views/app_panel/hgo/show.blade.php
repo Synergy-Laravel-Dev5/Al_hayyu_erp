@@ -87,7 +87,7 @@
                                         </tr>
                                         <tr>
                                             <th style="background: #f8f9fa;">Registration Source</th>
-                                            <td><span class="badge bg-info">Al-Afuw Mobile App</span></td>
+                                            <td><span class="badge bg-info">Al-Hayyu Mobile App</span></td>
                                         </tr>
                                     </tbody>
                                 </table>

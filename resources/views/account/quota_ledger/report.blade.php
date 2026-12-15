@@ -20,7 +20,7 @@
 
     <!-- Print Only Header -->
     <div class="d-none d-print-block mb-4 text-center">
-        <h2>Al-Afuw Munazzam PVT LTD</h2>
+        <h2>Al-Hayyu Munazzam PVT LTD</h2>
         <h3>Quota Revenue Payment Ledger Statement</h3>
         <p class="mb-0">
             HGO: <strong>{{ $agent ? $agent->name : 'All HGOs' }}</strong> 
@@ -162,7 +162,7 @@
             const startDate = "{{ $startDate ? \Carbon\Carbon::parse($startDate)->format('d/M/Y') : 'Beginning' }}";
             const endDate = "{{ $endDate ? \Carbon\Carbon::parse($endDate)->format('d/M/Y') : 'Today' }}";
 
-            doc.text(`Company: Al-Afuw Munazzam PVT LTD`, 14, 30);
+            doc.text(`Company: Al-Hayyu Munazzam PVT LTD`, 14, 30);
             doc.text(`HGO Name: ${hgoName}`, 14, 35);
             doc.text(`Hajj Season: ${seasonName}`, 14, 40);
             doc.text(`Period: ${startDate} - ${endDate}`, 14, 45);

@@ -84,7 +84,7 @@
         <table class="header-table">
             <tr>
                 <td class="header-logo-cell">
-                    <img src="{{ $forPdf ? public_path('assets/images/logo/logo.png') : asset('assets/images/logo/logo.png') }}"
+                    <img src="{{ $forPdf ? public_path('assets/images/al_hayyu.png') : asset('assets/images/al_hayyu.png') }}"
                         alt="Company Logo" class="brochure-logo">
                 </td>
                 <td class="header-title-cell">

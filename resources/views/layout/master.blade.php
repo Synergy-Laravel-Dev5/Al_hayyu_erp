@@ -86,6 +86,43 @@
             border-color: #003D73 !important;
             color: #ffffff !important;
         }
+
+        /* ══ Clean Global Select2 Styling ══ */
+        .select2-container .select2-selection--single {
+            height: 42px !important;
+            border: 1px solid #ced4da !important;
+            border-radius: 8px !important;
+            background-color: #ffffff !important;
+            display: flex !important;
+            align-items: center !important;
+            padding: 0 12px !important;
+            position: relative !important;
+        }
+
+        .select2-container .select2-selection--single .select2-selection__rendered {
+            line-height: 40px !important;
+            padding-left: 0 !important;
+            padding-right: 36px !important;
+            color: #1e293b !important;
+            width: 100%;
+            display: block !important;
+        }
+
+        .select2-container .select2-selection--single .select2-selection__clear {
+            position: absolute !important;
+            right: 26px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            font-size: 16px !important;
+            color: #64748b !important;
+            margin-right: 0 !important;
+        }
+
+        .select2-container .select2-selection--single .select2-selection__arrow {
+            height: 40px !important;
+            right: 8px !important;
+            top: 1px !important;
+        }
         .topbar-custom .nav-link,
         .topbar-custom h5,
         .topbar-custom .noti-icon,

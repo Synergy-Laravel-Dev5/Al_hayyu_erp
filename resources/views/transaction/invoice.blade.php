@@ -229,7 +229,7 @@
 
             {{-- Header --}}
             <div class="invoice-header text-center">
-                <img src="{{ asset('assets/images/logo/logo.png') }}" height="70" style="object-fit:contain;">
+                <img src="{{ asset('assets/images/al_hayyu.png') }}" height="70" style="object-fit:contain;">
                 <p class="company-address-ar mb-0">شركــة إعـمـار الضیافــة الفندقیــة</p>
             </div>
 
@@ -251,7 +251,7 @@
 
             <div class="thin-line"></div>
 
-            <p class="intro-text">Thank you for showing your interest in AL AFUW HAJJ SERVICES (PVT) LTD </p>
+            <p class="intro-text">Thank you for showing your interest in Al-Hayyu HAJJ SERVICES (PVT) LTD </p>
 
             <p class="mb-1"><strong>Bill. No:</strong> {{ str_pad($transaction->id, 4, '0', STR_PAD_LEFT) }}</p>
             <p class="mb-1"><strong>Guest name:</strong>
@@ -409,7 +409,7 @@
             <table class="bank-table">
                 <tr>
                     <td class="bank-label">Account name:</td>
-                    <td>AL AFUW HAJJ SERVICES</td>
+                    <td>Al-Hayyu HAJJ SERVICES</td>
                 </tr>
                 <tr>
                     <td class="bank-label">Bank name:</td>

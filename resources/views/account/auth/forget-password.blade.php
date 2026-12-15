@@ -21,7 +21,7 @@
                         <a href="index-2.html">
                             <div class="avatar-md profile-user-wid mb-4">
                                 <span class="avatar-title rounded-circle bg-light">
-                                    <img src="{{ asset('assets/images/logo/logo.png') }}" alt="Al-Afuw Munazzam" class="rounded-circle"
+                                    <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Al-Hayyu Munazzam" class="rounded-circle"
                                         height="34">
                                 </span>
                             </div>

@@ -91,7 +91,7 @@
             <div class="logo-box text-center">
                 <a class="logo logo-dark" href="{{ route('app.dashboard') }}">
                     <span class="logo-lg">
-                        <img src="{{ asset('assets/images/logo/logo.png') }}" alt="Al-Afuw Munazzam" class="sidebar-logo-full">
+                        <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Al-Hayyu Munazzam" class="sidebar-logo-full">
                     </span>
                 </a>
             </div>

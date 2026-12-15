@@ -3,10 +3,10 @@
 
 <head>
     <meta charset="utf-8" />
-    <title>Change Password | Al Afuw Munazzam</title>
+    <title>Change Password | Al-Hayyu Munazzam</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo/logo.png') }}">
+    <link rel="shortcut icon" href="{{ asset('assets/images/al_hayyu.png') }}">
 
     <!-- CSS -->
     <link href="{{ asset('assets/css/app.min.css') }}" rel="stylesheet" type="text/css" />
@@ -122,13 +122,13 @@
 
                                         <!-- LOGO -->
                                         <div class="mb-4 text-center">
-                                            <img src="{{ asset('assets/images/logo/logo.png') }}" height="80">
+                                            <img src="{{ asset('assets/images/al_hayyu.png') }}" height="80">
                                         </div>
 
                                         <!-- TITLE -->
                                         <div class="text-center mb-3">
                                             <h3>Change Password</h3>
-                                            <p>Al Afuw Munazzam <br> Manage Hajj Bookings</p>
+                                            <p>Al-Hayyu Munazzam <br> Manage Hajj Bookings</p>
                                         </div>
 
                                         <!-- SUCCESS MESSAGE -->
@@ -232,7 +232,7 @@
                 <div class="col-xl-8">
                     <div class="account-page-bg">
                         <div class="overlay-content">
-                            <h2>Welcome to Al Afuw Munazzam</h2>
+                            <h2>Welcome to Al-Hayyu Munazzam</h2>
                             <p>Manage Hajj Bookings</p>
                         </div>
                     </div>

@@ -1,5 +1,5 @@
 @extends('account.layout.master')
-@section('page_title', 'Quota Ledger Report | Al Afuw Munazzam')
+@section('page_title', 'Quota Ledger Report | Al-Hayyu Munazzam')
 
 @section('main_section')
     <div class="card shadow-sm border-0" style="border-radius: 10px;">

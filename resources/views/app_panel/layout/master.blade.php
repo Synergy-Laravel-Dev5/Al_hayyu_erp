@@ -4,14 +4,14 @@
 <head>
 
     <meta charset="utf-8" />
-    <title>App Panel | Al-Afuw Munazzam</title>
+    <title>App Panel | Al-Hayyu Munazzam</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Al-Afuw Munazzam App Admin Panel" />
-    <meta name="author" content="Al-Afuw Munazzam" />
+    <meta name="description" content="Al-Hayyu Munazzam App Admin Panel" />
+    <meta name="author" content="Al-Hayyu Munazzam" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
     <!-- App favicon -->
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo/logo.png') }}">
+    <link rel="shortcut icon" href="{{ asset('assets/images/al_hayyu.png') }}">
 
     <!-- App css -->
     <link href="{{ asset('assets/css/app.min.css') }}" rel="stylesheet" type="text/css" id="app-style" />

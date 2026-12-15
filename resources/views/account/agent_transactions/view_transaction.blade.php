@@ -30,15 +30,15 @@
                     <!-- Account / Agent Information -->
                     <div class="card-title fs-5 fw-semibold text-dark mb-2">
                         @if ($account_id == 1)
-                            Al Afuw Munazzam : Collection Account (PKR)
+                            Al-Hayyu Munazzam : Collection Account (PKR)
                         @elseif($account_id == 2)
-                            Al Afuw Munazzam : Munazzam (USD)
+                            Al-Hayyu Munazzam : Munazzam (USD)
                         @elseif($account_id == 3)
-                            Al Afuw Munazzam : Remittance (PKR)
+                            Al-Hayyu Munazzam : Remittance (PKR)
                         @elseif($account_id == 4)
-                            Al Afuw Munazzam : E-Wallet (SAR)
+                            Al-Hayyu Munazzam : E-Wallet (SAR)
                         @else
-                            Al Afuw Munazzam : Ledger
+                            Al-Hayyu Munazzam : Ledger
                         @endif
                     </div>
 
@@ -252,7 +252,7 @@
             const startDate = "{{ $startDate ? \Carbon\Carbon::parse($startDate)->format('d/M/Y') : 'All' }}";
             const endDate = "{{ $endDate ? \Carbon\Carbon::parse($endDate)->format('d/M/Y') : 'All' }}";
 
-            doc.text(`Al Afuw Munazzam: ${accountName}`, 14, 28);
+            doc.text(`Al-Hayyu Munazzam: ${accountName}`, 14, 28);
             doc.text(`HGO Name: ${agentName}`, 14, 34);
             doc.text(`Account No: ${accountNo}`, 14, 40);
             doc.text(`Period: ${startDate} - ${endDate}`, 14, 46);

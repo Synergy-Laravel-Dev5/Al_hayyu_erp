@@ -7,15 +7,18 @@ use App\Models\Client;
 use App\Models\Company;
 use App\Models\Package;
 use App\Models\Transaction;
-use App\Mail\BookingCreatedAdminMail;
-use App\Mail\BookingApprovedCompanyMail;
-use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class BookingController extends Controller
 {
+    use AuthorizesRequests;
+
     public function index(Request $request)
     {
         // Auto backfill booking_number only if any records are missing it (quick check)
@@ -651,1077 +654,699 @@ class BookingController extends Controller
 
     public function create()
     {
-        $clients   = Client::where('status', 'active')->get();
-        $companies = isCompanyUser() ? collect([getAuthCompany()])->filter() : Company::all();
-        $packageQuery = Package::with(['accommodations.hotel', 'transports', 'transportFlights', 'transportTrains', 'companies'])->latest();
+        $this->authorize('booking_create');
+
         if (isCompanyUser()) {
-            $companyId = getAuthCompanyId();
-            $packageQuery->where(function($q) use ($companyId) {
-                $q->where('company_id', $companyId)
-                  ->orWhereHas('companies', function($cq) use ($companyId) {
-                      $cq->where('companies.id', $companyId);
-                  })
-                  ->orWhere(function($sub) {
-                      $sub->whereNull('company_id')
-                          ->whereDoesntHave('companies');
-                  });
-            });
+            $request->merge(['company_id' => getAuthCompanyId()]);
         }
-        $packages  = $packageQuery->get();
+        $clients   = Client::where('status', 'active')->get();
+        $companies = Company::all();
         $years     = [date('Y'), date('Y') + 1, date('Y') + 2];
+        $airlines  = \App\Models\Airline::all();
+        $hotels    = \App\Models\Hotel::all();
+        $roomTypes = \App\Models\RoomType::where('status', 'active')->orderBy('capacity')->get();
+        $packages  = Package::with(['accommodations', 'transportFlights', 'transports', 'transportTrains'])->latest()->get();
+        $nextHbNumber = \App\Models\BookingPerson::generateNextHbNumber();
+        $nextHajjId   = \App\Models\BookingPerson::generateNextHajjId();
+        $vehicles  = \App\Models\Vehicle::where('status', 'active')->orderBy('vehicle_type')->orderBy('brand_name')->get();
+        if ($vehicles->isEmpty()) {
+            $vehicles = \App\Models\Vehicle::all();
+        }
+        $routes = \App\Models\Route::where('status', 'active')->orderBy('start_place')->get();
+        if ($routes->isEmpty()) {
+            $routes = \App\Models\Route::all();
+        }
+        $travelRoutes = \App\Models\TravelRoute::where('status', 'active')->orderBy('name')->get();
+        if ($travelRoutes->isEmpty()) {
+            $travelRoutes = \App\Models\TravelRoute::all();
+        }
 
-        return view('booking.create', compact('clients', 'companies', 'packages', 'years'));
-    }
-
-    public static function normalizePaymentType($mode)
-    {
-        if (!$mode) return 'cash';
-        $m = strtolower(trim($mode));
-        if (str_contains($m, 'bank') || str_contains($m, 'transfer')) return 'bank_transfer';
-        if (str_contains($m, 'cheque') || str_contains($m, 'check')) return 'cheque';
-        if (str_contains($m, 'online')) return 'online';
-        return 'cash';
+        return view('booking.create', compact('clients', 'companies', 'years', 'airlines', 'hotels', 'roomTypes', 'packages', 'nextHbNumber', 'nextHajjId', 'vehicles', 'routes', 'travelRoutes'));
     }
 
     public function store(Request $request)
     {
-        \Log::info('Store Request: ', $request->all());
-        $request->validate([
-            'booking_for'                    => 'nullable|in:client,company',
-            'client_id'                      => 'nullable|exists:clients,id',
-            'company_id'                     => 'nullable|exists:companies,id',
-            'package_id'                     => 'required|exists:packages,id',
-            'package_type'                   => 'nullable|in:hajj',
-            'discount'                       => 'nullable|numeric|min:0',
-            'discount_reason'                => 'nullable|string|max:255',
-            'persons.*.surname'              => 'required',
-            'persons.*.given_name'           => 'required',
-            'persons.*.passport_number'      => 'required',
-            'persons.*.dob'                  => 'required',
-            'persons.*.passport_expiry_date' => 'required',
-            'persons.*.photo'                => 'nullable',
-        ], [
-            'persons.*.photo.uploaded'       => 'The passenger photo failed to upload. Please ensure the file size is under 20MB and is a valid image.',
-            'persons.*.photo.max'            => 'The passenger photo may not be greater than 20MB.',
-        ]);
+        $this->authorize('booking_create');
 
         if (isCompanyUser()) {
-            $bookingFor = 'company';
-            $clientId   = null;
-            $companyId  = getAuthCompanyId();
-        } else {
-            $bookingFor = $request->booking_for ?? 'client';
-            if ($bookingFor === 'company' && $request->filled('company_id')) {
-                $companyId = $request->company_id;
-                $clientId  = null;
-            } else {
-                $bookingFor = 'client';
-                $companyId  = null;
-                $clientId   = $request->filled('client_id') ? $request->client_id : null;
-            }
+            $request->merge(['company_id' => getAuthCompanyId()]);
         }
 
-        $bookingYear = $request->package_year ?? 2027;
+        // Sanitize package_type to lowercase before validation
+        if ($request->has('package_type')) {
+            $request->merge(['package_type' => strtolower(trim((string)$request->package_type)) ?: 'hajj']);
+        }
 
-        // Check for duplicate passenger entries (Passport / CNIC)
+        $request->validate([
+            'booking_for'     => 'required|in:client,company',
+            'client_id'       => 'required_if:booking_for,client|nullable|exists:clients,id',
+            'company_id'      => 'required_if:booking_for,company|nullable|exists:companies,id',
+            'package_id'      => 'nullable|exists:packages,id',
+            'package_type'    => 'nullable|in:umrah,hajj,other',
+            'camp'            => 'nullable|string|max:150',
+            'qurbani_option'  => 'nullable|string|max:100',
+            'qurbani_qty'     => 'nullable|integer|min:0',
+            'qurbani_charges' => 'nullable|numeric|min:0',
+        ]);
+
+        // Calculate actual booking pax count
+        $paxCount = 0;
         if ($request->has('persons') && is_array($request->persons)) {
-            $duplicateError = $this->checkDuplicatePassengers($request->persons, $bookingYear);
-            if ($duplicateError) {
-                return redirect()->back()->withInput()->withErrors(['error' => $duplicateError]);
+            foreach ($request->persons as $p) {
+                $name = !empty($p['full_name']) ? trim($p['full_name']) : trim(($p['given_name'] ?? '') . ' ' . ($p['surname'] ?? ''));
+                if (!empty($name) || !empty($p['passport_number'])) {
+                    $paxCount++;
+                }
             }
         }
+        if ($paxCount === 0) {
+            $paxCount = max(1, (int) ($request->no_of_pax ?: 1));
+        }
 
-        if ($companyId) {
-            $company = \App\Models\Company::find($companyId);
-            if ($company) {
-                $totalAllocated = (int) ($company->allocated_quota ?: $company->quota);
-                $bookedPax = (int) \App\Models\Booking::where('company_id', $companyId)
-                    ->whereNotIn('status', ['rejected', 'cancelled'])
-                    ->sum('no_of_pax');
-                
-                $availableQuota = max(0, $totalAllocated - $bookedPax);
-                $requestedPax = (int) ($request->no_of_pax ?? (is_array($request->persons) ? count($request->persons) : 1));
-                
-                if ($requestedPax > $availableQuota) {
-                    return redirect()->back()->withInput()->withErrors([
-                        'error' => "Quota limit exceeded! Company '{$company->company_name}' has an allocated quota of {$totalAllocated} pax ({$bookedPax} already booked). Only {$availableQuota} seat(s) remaining. You requested {$requestedPax} seat(s)."
-                    ]);
+        // Validate Room Capacities - Block if room is full
+        if ($request->has('hotels') && is_array($request->hotels)) {
+            foreach ($request->hotels as $hotel) {
+                $hotelName = trim($hotel['hotel_name'] ?? '');
+                $roomNumber = trim($hotel['room_number'] ?? '');
+                $roomType = $hotel['room_type'] ?? null;
+                $checkIn = !empty($hotel['check_in']) ? $hotel['check_in'] : null;
+                $checkOut = !empty($hotel['check_out']) ? $hotel['check_out'] : null;
+                $location = $hotel['location'] ?? null;
+
+                if (!empty($hotelName) && !empty($roomNumber)) {
+                    $occ = \App\Models\HotelRoomCapacity::getRoomOccupancy($hotelName, $roomNumber, $roomType, $checkIn, $checkOut, null, $location);
+
+                    if (($occ['occupied_beds'] + $paxCount) > $occ['capacity']) {
+                        $available = max(0, $occ['capacity'] - $occ['occupied_beds']);
+                        $errorMsg = "Cannot create booking: Room {$roomNumber} at {$hotelName} is FULL! (Capacity: {$occ['capacity']} beds, Already Booked: {$occ['occupied_beds']} beds, Available: {$available} beds, Booking Pax: {$paxCount}). Please select a different room or increase bed capacity in the Rooming List report.";
+                        return back()->withInput()->with('error', $errorMsg);
+                    }
                 }
             }
         }
 
-        $discount = floatval($request->discount ?? 0);
-        $total = max(0, (($request->package_cost ?? 0) * ($request->no_of_pax ?? 1))
-            + ($request->extra_facilities_amount ?? 0) - $discount);
+        $clientId  = $request->booking_for === 'client'  ? $request->client_id  : null;
+        $companyId = $request->booking_for === 'company' ? $request->company_id : null;
 
-        $nextId = (Booking::withTrashed()->max('id') ?? 0) + 1;
-        $generatedBookingNumber = 'BK-' . $bookingYear . '-' . str_pad($nextId, 5, '0', STR_PAD_LEFT);
+        $packageCost    = (float) ($request->package_cost ?? 0);
+        $noOfPax        = max(1, (int) ($request->no_of_pax ?: 1));
+        $visaCharges    = (float) ($request->visa_charges ?? 0);
+        $flightCharges  = (float) ($request->flight_charges ?? 0);
+        $otherCharges   = (float) ($request->other_charges ?? 0);
+        $qurbaniCharges = (float) ($request->qurbani_charges ?? 0);
+        $discount       = (float) ($request->discount ?? 0);
+        $totalReceived  = (float) ($request->total_received ?? 0);
 
-        $payments = $request->input('payments', []);
-        $totalReceived = 0;
-        $firstPaymentMode = null;
-        $firstReceiptNo = null;
-
-        if (!empty($payments) && is_array($payments)) {
-            foreach ($payments as $p) {
-                $totalReceived += floatval($p['amount'] ?? 0);
-            }
-            $firstPayment = reset($payments);
-            $firstPaymentMode = $firstPayment['payment_type'] ?? null;
-            $firstReceiptNo = $firstPayment['reference_number'] ?? null;
-        } else {
-            $totalReceived = floatval($request->total_received ?? 0);
-            $firstPaymentMode = $request->payment_mode ?? null;
-            $firstReceiptNo = $request->receipt_no ?? null;
-        }
+        $total = ($packageCost * $noOfPax)
+            + $visaCharges
+            + $flightCharges
+            + $otherCharges
+            + $qurbaniCharges
+            - $discount;
+        $balance = $total - $totalReceived;
 
         $bookingData = array_merge(
-            $request->except(['payments', 'persons', 'hotels', 'transports', 'visas', 'flight_persons', '_token', 'cnic_front', 'cnic_back', 'passport_photo', 'photo', 'medical_certificate', 'flight_attachment', 'payment_proof']),
+            $request->except(['persons', 'hotels', 'transports', 'visas', 'flight_persons', '_token']),
             [
-                'booking_number'          => $generatedBookingNumber,
-                'booking_for'             => $bookingFor,
-                'client_id'               => $clientId,
-                'company_id'              => $companyId,
-                'package_type'            => 'hajj',
-                'status'                  => 'pending',
-                'payment_mode'            => $firstPaymentMode,
-                'receipt_no'              => $firstReceiptNo,
-                'package_cost'            => $request->package_cost ?? 0,
-                'extra_facilities_amount' => $request->extra_facilities_amount ?? 0,
-                'extra_facilities_details'=> $request->extra_facilities_details ?? null,
-                'discount'                => $discount,
-                'discount_reason'         => $request->discount_reason ?? null,
-                'flight_charges'          => 0,
-                'total_received'          => $totalReceived,
-                'total_amount'            => $total,
-                'balance'                 => $total - $totalReceived,
+                'package_id'      => $request->package_id ?: null,
+                'client_id'       => $clientId,
+                'company_id'      => $companyId,
+                'package_type'    => $request->package_type ?? 'hajj',
+                'camp'            => $request->camp ?: null,
+                'room_breakdown'  => $request->room_breakdown ?: null,
+                'qurbani_option'  => $request->qurbani_option ?? 'not_included',
+                'qurbani_qty'     => (int) ($request->qurbani_qty ?? 0),
+                'qurbani_charges' => $qurbaniCharges,
+                'package_cost'    => $packageCost,
+                'no_of_pax'       => $noOfPax,
+                'visa_charges'    => $visaCharges,
+                'flight_charges'  => $flightCharges,
+                'other_charges'   => $otherCharges,
+                'discount'        => $discount,
+                'total_received'  => $totalReceived,
+                'total_amount'    => $total,
+                'balance'         => $balance,
+                'remarks'         => $request->remarks ?: null,
+                'departure_date'  => !empty($request->departure_date) ? $request->departure_date : null,
+                'arrival_date'    => !empty($request->arrival_date) ? $request->arrival_date : null,
+                'departure_time'  => !empty($request->departure_time) ? $request->departure_time : null,
+                'arrival_time'    => !empty($request->arrival_time) ? $request->arrival_time : null,
+                'visa_dob'        => !empty($request->visa_dob) ? $request->visa_dob : null,
             ]
         );
 
-        if ($request->hasFile('flight_attachment')) {
-            $bookingData['flight_attachment'] = uploadFileToPublic($request->file('flight_attachment'), 'bookings/flight_attachment');
-        }
+        $plainAppPassword = '123456@';
+        $bookingData['app_password'] = \Illuminate\Support\Facades\Hash::make($plainAppPassword);
+        $bookingData['app_password_plain'] = $plainAppPassword;
 
-        if ($request->hasFile('payment_proof')) {
-            $bookingData['payment_proof'] = uploadFileToPublic($request->file('payment_proof'), 'bookings/payment_proofs');
-        }
+        DB::beginTransaction();
+        try {
+            $booking = Booking::create($bookingData);
 
-        $bookingData = $this->sanitizeInput($bookingData);
-        $booking = Booking::create($bookingData);
+            if ($request->has('persons') && is_array($request->persons)) {
+                $uploadDir = public_path('uploads/booking_persons');
+                if (!file_exists($uploadDir)) {
+                    @mkdir($uploadDir, 0777, true);
+                }
 
-        // Process dynamic payment entries into Transaction table & sync to Ledger
-        if (!empty($payments) && is_array($payments)) {
-            foreach ($payments as $idx => $payment) {
-                $payAmount = floatval($payment['amount'] ?? 0);
-                if ($payAmount > 0) {
-                    $proofFilename = null;
-                    if ($request->hasFile("payments.$idx.proof_of_payment")) {
-                        $file = $request->file("payments.$idx.proof_of_payment");
-                        $proofFilename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                        $destinationDir = public_path('assets/images/transaction_proofs');
-                        if (!file_exists($destinationDir)) {
-                            mkdir($destinationDir, 0777, true);
+                // Determine unified HB number for all persons in this booking
+                $bookingHbNumber = null;
+                foreach ($request->persons as $p) {
+                    if (!empty($p['hb_number'])) {
+                        $bookingHbNumber = \App\Models\BookingPerson::formatHbNumber($p['hb_number']);
+                        break;
+                    }
+                }
+                if (empty($bookingHbNumber)) {
+                    $bookingHbNumber = \App\Models\BookingPerson::generateNextHbNumber();
+                }
+
+                foreach ($request->persons as $index => $person) {
+                    $name = !empty($person['full_name']) ? trim($person['full_name']) : trim(($person['given_name'] ?? '') . ' ' . ($person['surname'] ?? ''));
+                    if (!empty($name) || !empty($person['passport_number'])) {
+                        $personData = $person;
+                        $personData['full_name'] = $name ?: 'Passenger';
+                        $personData['given_name'] = !empty($person['given_name']) ? trim($person['given_name']) : null;
+                        $personData['surname'] = !empty($person['surname']) ? trim($person['surname']) : null;
+                        $personData['hb_number'] = $bookingHbNumber;
+                        if (!empty($person['hajj_id'])) {
+                            $personData['hajj_id'] = \App\Models\BookingPerson::formatHajjId($person['hajj_id']);
+                        } else {
+                            $personData['hajj_id'] = \App\Models\BookingPerson::generateNextHajjId();
                         }
-                        $file->move($destinationDir, $proofFilename);
-                    }
+                        $issueDate = !empty($person['date_of_issue']) ? $person['date_of_issue'] : (!empty($person['passport_issue_date']) ? $person['passport_issue_date'] : null);
+                        $personData['date_of_issue'] = $issueDate;
+                        $personData['passport_issue_date'] = $issueDate;
+                        $personData['dob'] = !empty($person['dob']) ? $person['dob'] : null;
+                        $personData['passport_expiry_date'] = !empty($person['passport_expiry_date']) ? $person['passport_expiry_date'] : null;
 
-                    $txnStatus = isCompanyUser() ? 'pending' : 'confirmed';
-                    $pType = self::normalizePaymentType($payment['payment_type'] ?? 'cash');
+                        $personData['ticket_status'] = !empty($person['ticket_status']) ? $person['ticket_status'] : 'on_ticket';
 
-                    $txn = Transaction::create([
-                        'client_id'        => $clientId,
-                        'company_id'       => $companyId,
-                        'booking_id'       => $booking->id,
-                        'payment_type'     => $pType,
-                        'amount'           => $payAmount,
-                        'payment_date'     => !empty($payment['payment_date']) ? $payment['payment_date'] : now()->toDateString(),
-                        'reference_number' => $payment['reference_number'] ?? $payment['receipt_no'] ?? null,
-                        'proof_of_payment' => $proofFilename,
-                        'notes'            => $payment['notes'] ?? ('Booking #' . $booking->booking_number . ' Payment'),
-                        'status'           => $txnStatus,
-                    ]);
+                        if ($request->hasFile("persons.{$index}.photo")) {
+                            try {
+                                $file = $request->file("persons.{$index}.photo");
+                                $filename = time() . '_' . $index . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                                $file->move($uploadDir, $filename);
+                                $personData['photo'] = 'uploads/booking_persons/' . $filename;
+                            } catch (\Throwable $fe) {
+                                Log::warning('Person photo upload skipped: ' . $fe->getMessage());
+                            }
+                        }
 
-                    if ($txn->status === 'confirmed') {
-                        \App\Services\LedgerSyncService::syncTransactionToLedger($txn);
+                        if ($request->hasFile("persons.{$index}.passport_image")) {
+                            try {
+                                $pFile = $request->file("persons.{$index}.passport_image");
+                                $pFilename = 'pass_' . time() . '_' . $index . '_' . uniqid() . '.' . $pFile->getClientOriginalExtension();
+                                $pFile->move($uploadDir, $pFilename);
+                                $personData['passport_image'] = 'uploads/booking_persons/' . $pFilename;
+                            } catch (\Throwable $pe) {
+                                Log::warning('Person passport upload skipped: ' . $pe->getMessage());
+                            }
+                        }
+
+                        $personData['father_name'] = !empty($person['father_name']) ? trim($person['father_name']) : null;
+                        unset($personData['existing_photo'], $personData['existing_passport_image']);
+                        $booking->persons()->create($personData);
                     }
                 }
             }
-        }
 
-        if ($request->has('persons')) {
-            foreach ($request->persons as $idx => $person) {
-                $surname   = isset($person['surname']) ? trim($person['surname']) : null;
-                $givenName = isset($person['given_name']) ? trim($person['given_name']) : null;
-                $customFullName = isset($person['full_name']) ? trim($person['full_name']) : null;
-
-                $derivedName = trim(($givenName ?? '') . ' ' . ($surname ?? ''));
-                if (!empty($derivedName)) {
-                    $paxName = $derivedName;
-                } elseif (!empty($customFullName)) {
-                    $paxName = $customFullName;
-                } else {
-                    if ($idx === 0 && $booking->client) {
-                        $paxName = $booking->client->name;
-                    } else {
-                        $paxName = 'Passenger ' . ($idx + 1);
+            if ($request->has('hotels') && is_array($request->hotels)) {
+                foreach ($request->hotels as $hotel) {
+                    if (!empty($hotel['hotel_name'])) {
+                        $hotelData = $hotel;
+                        $hotelData['no_of_rooms'] = (!empty($hotel['no_of_rooms']) && is_numeric($hotel['no_of_rooms'])) ? (int)$hotel['no_of_rooms'] : 1;
+                        $hotelData['no_of_nights'] = (!empty($hotel['no_of_nights']) && is_numeric($hotel['no_of_nights'])) ? (int)$hotel['no_of_nights'] : 1;
+                        $hotelData['check_in'] = !empty($hotel['check_in']) ? $hotel['check_in'] : null;
+                        $hotelData['check_out'] = !empty($hotel['check_out']) ? $hotel['check_out'] : null;
+                        $hotelData['room_type'] = !empty($hotel['room_type']) ? $hotel['room_type'] : 'quad';
+                        $hotelData['room_number'] = !empty($hotel['room_number']) ? trim($hotel['room_number']) : null;
+                        $hotelData['gender'] = !empty($hotel['gender']) ? trim($hotel['gender']) : 'Any';
+                        $hotelData['location'] = !empty($hotel['location']) ? $hotel['location'] : 'makkah';
+                        $hotelData['allotment_basis'] = !empty($hotel['allotment_basis']) ? $hotel['allotment_basis'] : 'room';
+                        $hotelData['meal_plan'] = !empty($hotel['meal_plan']) ? $hotel['meal_plan'] : 'Half Board';
+                        $hotelData['hijri_check_in'] = !empty($hotel['hijri_check_in']) ? trim($hotel['hijri_check_in']) : null;
+                        $hotelData['hijri_check_out'] = !empty($hotel['hijri_check_out']) ? trim($hotel['hijri_check_out']) : null;
+                        if ($hotelData['allotment_basis'] === 'bed') {
+                            $hotelData['no_of_beds'] = (!empty($hotel['no_of_beds']) && is_numeric($hotel['no_of_beds'])) ? (int)$hotel['no_of_beds'] : (int)$hotelData['no_of_rooms'];
+                        } else {
+                            $hotelData['no_of_beds'] = (!empty($hotel['no_of_beds']) && is_numeric($hotel['no_of_beds'])) ? (int)$hotel['no_of_beds'] : 0;
+                        }
+                        unset($hotelData['hotel_voucher']);
+                        $booking->hotels()->create($hotelData);
                     }
-                }
-
-                $personData = [
-                    'full_name'            => $paxName,
-                    'surname'              => $surname,
-                    'given_name'           => $givenName,
-                    'father_name'          => $person['father_name'] ?? null,
-                    'dob'                  => $person['dob'] ?? null,
-                    'gender'               => $person['gender'] ?? null,
-                    'marital_status'       => $person['marital_status'] ?? null,
-                    'fiqa'                 => $person['fiqa'] ?? null,
-                    'city'                 => $person['city'] ?? null,
-                    'province'             => $person['province'] ?? null,
-                    'district'             => $person['district'] ?? null,
-                    'tehsil'               => $person['tehsil'] ?? null,
-                    'residential_address'  => $person['residential_address'] ?? null,
-                    'postal_address'       => $person['postal_address'] ?? null,
-                    'blood_group'          => $person['blood_group'] ?? null,
-                    'passport_number'      => $person['passport_number'] ?? null,
-                    'passport_issue_date'  => $person['passport_issue_date'] ?? null,
-                    'passport_expiry_date' => $person['passport_expiry_date'] ?? null,
-                    'passport_type'        => $person['passport_type'] ?? 'P',
-                    'cnic'                 => $person['cnic'] ?? null,
-                    'hajj_app_no'          => $person['hajj_app_no'] ?? null,
-                    'phone'                => $person['phone'] ?? null,
-                    'whatsapp_number'      => $person['whatsapp_number'] ?? null,
-                    'email'                => !empty($person['email']) ? strtolower(trim($person['email'])) : null,
-                    'nominee_name'         => $person['nominee_name'] ?? null,
-                    'nominee_relation'     => $person['nominee_relation'] ?? null,
-                    'nominee_cnic'         => $person['nominee_cnic'] ?? null,
-                    'nominee_mobile'       => $person['nominee_mobile'] ?? null,
-                    'bank_name'            => $person['bank_name'] ?? null,
-                    'account_number'       => $person['account_number'] ?? null,
-                    'iban'                 => $person['iban'] ?? null,
-                ];
-
-                $docFields = ['cnic_front', 'cnic_back', 'passport_photo', 'photo', 'medical_certificate'];
-
-                foreach ($docFields as $field) {
-                    if ($request->hasFile("persons.$idx.$field")) {
-                        $path = uploadFileToPublic($request->file("persons.$idx.$field"), 'bookings/persons/' . $field);
-                        $personData[$field] = $path;
-                    }
-                }
-
-                $personData = $this->sanitizeInput($personData);
-                $booking->persons()->create($personData);
-
-                if ($idx === 0) {
-                    $booking->update([
-                        'given_name'      => $givenName ?: ($booking->client?->name ?? $paxName),
-                        'sur_name'        => $surname,
-                        'passport_number' => $personData['passport_number'] ?? $booking->passport_number,
-                        'cnic'            => $personData['cnic'] ?? $booking->cnic,
-                        'phone'           => $personData['phone'] ?? $booking->phone,
-                    ]);
-                }
-
-                // Auto-sync or create App User account for Main Passenger (default password '123456')
-                if ($idx === 0 && !empty($personData['email'])) {
-                    $this->syncPersonAppAccount($personData, $booking);
                 }
             }
-        }
 
-        if ($request->has('hotels')) {
-            foreach ($request->hotels as $idx => $hotel) {
-                if (!empty($hotel['hotel_name'])) {
-                    $hotelData = $hotel;
-                    if ($request->hasFile("hotels.$idx.hotel_voucher")) {
-                        $hotelData['hotel_voucher'] = uploadFileToPublic($request->file("hotels.$idx.hotel_voucher"), 'bookings/hotels');
+            if ($request->has('transports') && is_array($request->transports)) {
+                foreach ($request->transports as $transport) {
+                    if (!empty($transport['route'])) {
+                        $tData = $transport;
+                        $tData['transport_type'] = !empty($transport['transport_type']) ? $transport['transport_type'] : 'bus';
+                        $tData['notes'] = $transport['notes'] ?? null;
+                        $booking->transports()->create($tData);
                     }
-                    $hotelData = $this->sanitizeInput($hotelData);
-                    $booking->hotels()->create($hotelData);
                 }
             }
-        }
 
-        if ($request->has('transports')) {
-            foreach ($request->transports as $idx => $transport) {
-                $routeName = trim($transport['route'] ?? '');
-                $hasDetails = !empty($transport['notes']) || $request->hasFile("transports.$idx.transport_ticket");
-
-                if (!empty($routeName) || $hasDetails) {
-                    $transportData = $transport;
-                    $transportData['route'] = !empty($routeName) ? $routeName : ('Route ' . ($idx + 1));
-                    if ($request->hasFile("transports.$idx.transport_ticket")) {
-                        $transportData['transport_ticket'] = uploadFileToPublic($request->file("transports.$idx.transport_ticket"), 'bookings/transports');
+            if ($request->has('visas') && is_array($request->visas)) {
+                foreach ($request->visas as $visa) {
+                    if (!empty($visa['passport_number']) || !empty($visa['given_name'])) {
+                        $vData = $visa;
+                        $vData['status'] = !empty($visa['status']) ? $visa['status'] : 'pending';
+                        $vData['date_of_birth'] = !empty($visa['date_of_birth']) ? $visa['date_of_birth'] : null;
+                        $booking->visas()->create($vData);
                     }
-                    $transportData = $this->sanitizeInput($transportData);
-                    $booking->transports()->create($transportData);
                 }
             }
-        }
 
-        if ($request->has('visas')) {
-            foreach ($request->visas as $idx => $visa) {
-                if (!empty($visa['passport_number']) || !empty($visa['given_name']) || !empty($visa['company']) || !empty($visa['send_to']) || !empty($visa['status']) || $request->hasFile("visas.$idx.visa_attachment")) {
-                    $visaData = $visa;
-                    if ($request->hasFile("visas.$idx.visa_attachment")) {
-                        $visaData['visa_attachment'] = uploadFileToPublic($request->file("visas.$idx.visa_attachment"), 'bookings/visas');
-                    }
-                    $visaData = $this->sanitizeInput($visaData);
-                    $booking->visas()->create($visaData);
-                }
-            }
-        }
-
-        logUserActivity(
-            'Booking Created',
-            'Type: ' . $booking->booking_for . ' | Package: ' . $booking->package_type . ' | Total: ' . $booking->total_amount,
-            $booking->id,
-            'Booking'
-        );
-
-        // Notify Admin regarding new booking creation
-        if (isCompanyUser() || $booking->company_id) {
-            $companyName = $booking->company->company_name ?? ($booking->company->name ?? 'Company');
-            sendAppNotification(
-                'New Booking Pending Approval',
-                "{$companyName} created Booking #{$booking->booking_number} ({$booking->no_of_pax} Pax). Awaiting your approval.",
-                route('booking.show', $booking->id),
-                'warning',
-                'mdi-book-clock-outline',
-                true // for_admin
+            logUserActivity(
+                'Booking Created',
+                'Type: ' . $request->booking_for . ' | Package: ' . $booking->package_type . ' | Total: ' . $booking->total_amount,
+                $booking->id,
+                'Booking'
             );
 
-            try {
-                $adminEmails = \App\Models\User::whereNull('company_id')->where('status', 'active')->pluck('email')->filter()->toArray();
-                if (empty($adminEmails)) {
-                    $firstUser = \App\Models\User::first();
-                    if ($firstUser && $firstUser->email) {
-                        $adminEmails = [$firstUser->email];
-                    }
-                }
-                if (!empty($adminEmails)) {
-                    Mail::to($adminEmails)->send(new BookingCreatedAdminMail($booking));
-                }
-            } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('Failed sending admin booking created mail: ' . $e->getMessage());
-            }
-        }
+            DB::commit();
 
-        return redirect()->route('booking.index')->with('success', 'Booking created successfully!');
-    }
-
-    private function authorizeBookingAccess(Booking $booking)
-    {
-        if (isCompanyUser() && $booking->company_id != getAuthCompanyId()) {
-            abort(403, 'Unauthorized access to this booking.');
+            return redirect()->route('booking.index')->with('success', 'Booking created successfully!');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Booking store error: ' . $e->getMessage(), [
+                'exception' => $e,
+                'trace'     => $e->getTraceAsString(),
+            ]);
+            return back()->withInput()->with('error', 'Booking save failed: ' . $e->getMessage());
         }
     }
 
     public function show($id)
     {
-        $booking = Booking::with(['package.accommodations.hotel', 'package.maktabAddress', 'client', 'company', 'persons', 'hotels', 'transports', 'visas'])->findOrFail($id);
-        $this->authorizeBookingAccess($booking);
+        $this->authorize('booking_view');
+        $booking = Booking::with(['client', 'company', 'package', 'persons', 'hotels', 'transports', 'visas'])->findOrFail($id);
         return view('booking.show', compact('booking'));
     }
 
     public function edit($id)
     {
+        $this->authorize('booking_edit');
         $booking   = Booking::with(['package', 'persons', 'hotels', 'transports', 'visas'])->findOrFail($id);
-        $this->authorizeBookingAccess($booking);
-
-        if (!$booking->canBeEdited()) {
-            return redirect()->route('booking.show', $booking->id)->with('error', 'This booking cannot be edited because it has already received final approval from Admin.');
-        }
         $clients   = Client::where('status', 'active')->get();
-        $companies = isCompanyUser() ? collect([getAuthCompany()])->filter() : Company::all();
-        $packageQuery = Package::with(['accommodations.hotel', 'transports', 'transportFlights', 'transportTrains', 'companies'])->latest();
-        if (isCompanyUser()) {
-            $companyId = getAuthCompanyId();
-            $packageQuery->where(function($q) use ($companyId) {
-                $q->where('company_id', $companyId)
-                  ->orWhereHas('companies', function($cq) use ($companyId) {
-                      $cq->where('companies.id', $companyId);
-                  })
-                  ->orWhere(function($sub) {
-                      $sub->whereNull('company_id')
-                          ->whereDoesntHave('companies');
-                  });
-            });
-        }
-        $packages  = $packageQuery->get();
-        if ($booking->package && !$packages->contains('id', $booking->package_id)) {
-            $packages->push($booking->package);
-        }
+        $companies = Company::all();
         $years     = [date('Y'), date('Y') + 1, date('Y') + 2];
+        $airlines  = \App\Models\Airline::all();
+        $hotels    = \App\Models\Hotel::all();
+        $roomTypes = \App\Models\RoomType::where('status', 'active')->orderBy('capacity')->get();
+        $packages  = Package::with(['accommodations', 'transportFlights', 'transports', 'transportTrains'])->latest()->get();
 
-        $bookingTransactions = Transaction::where('booking_id', $booking->id)->get();
-        $transactionsPaid = $bookingTransactions->where('status', 'confirmed')->sum('amount');
+        $transactionsPaid = Transaction::where('client_id', $booking->client_id)
+            ->where('status', 'confirmed')
+            ->sum('amount');
 
-        return view('booking.edit', compact('booking', 'clients', 'companies', 'packages', 'years', 'transactionsPaid', 'bookingTransactions'));
+        $bookingHbNumber = $booking->persons->pluck('hb_number')->filter()->first();
+        if (empty($bookingHbNumber)) {
+            $bookingHbNumber = \App\Models\BookingPerson::generateNextHbNumber($booking->id);
+        }
+        $vehicles  = \App\Models\Vehicle::where('status', 'active')->orderBy('vehicle_type')->orderBy('brand_name')->get();
+        if ($vehicles->isEmpty()) {
+            $vehicles = \App\Models\Vehicle::all();
+        }
+        $routes = \App\Models\Route::where('status', 'active')->orderBy('start_place')->get();
+        if ($routes->isEmpty()) {
+            $routes = \App\Models\Route::all();
+        }
+        $travelRoutes = \App\Models\TravelRoute::where('status', 'active')->orderBy('name')->get();
+        if ($travelRoutes->isEmpty()) {
+            $travelRoutes = \App\Models\TravelRoute::all();
+        }
+
+        return view('booking.edit', compact('booking', 'clients', 'companies', 'years', 'transactionsPaid', 'airlines', 'hotels', 'roomTypes', 'packages', 'bookingHbNumber', 'vehicles', 'routes', 'travelRoutes'));
     }
 
     public function update(Request $request, $id)
     {
-        \Log::info('Update Request ID ' . $id . ': ', $request->all());
-        $booking = Booking::with(['persons', 'company'])->findOrFail($id);
-        $this->authorizeBookingAccess($booking);
+        $this->authorize('booking_edit');
+        $booking = Booking::findOrFail($id);
 
-        if (!$booking->canBeEdited()) {
-            return redirect()->route('booking.show', $booking->id)->with('error', 'This booking cannot be edited because it has already received final approval from Admin.');
+        // Sanitize package_type to lowercase before validation
+        if ($request->has('package_type')) {
+            $request->merge(['package_type' => strtolower(trim((string)$request->package_type)) ?: 'hajj']);
         }
 
         $request->validate([
-            'booking_for'  => 'nullable|in:client,company',
-            'client_id'    => 'nullable|exists:clients,id',
-            'company_id'   => 'nullable|exists:companies,id',
-            'package_id'   => 'required|exists:packages,id',
-            'package_type' => 'nullable|in:hajj',
-            'discount'     => 'nullable|numeric|min:0',
-            'discount_reason' => 'nullable|string|max:255',
-            'persons.*.surname'              => 'required',
-            'persons.*.given_name'            => 'required',
-            'persons.*.passport_number'       => 'required',
-            'persons.*.dob'                   => 'required',
-            'persons.*.passport_expiry_date' => 'required',
+            'booking_for'     => 'required|in:client,company',
+            'client_id'       => 'required_if:booking_for,client|nullable|exists:clients,id',
+            'company_id'      => 'required_if:booking_for,company|nullable|exists:companies,id',
+            'package_id'      => 'nullable|exists:packages,id',
+            'package_type'    => 'nullable|in:umrah,hajj,other',
+            'camp'            => 'nullable|string|max:150',
+            'qurbani_option'  => 'nullable|string|max:100',
+            'qurbani_qty'     => 'nullable|integer|min:0',
+            'qurbani_charges' => 'nullable|numeric|min:0',
         ]);
 
-        $bookingYear = $request->package_year ?? $booking->package_year ?? 2027;
+        // Calculate actual booking pax count
+        $paxCount = 0;
+        $explicitDeletedIds = [];
+        if ($request->has('deleted_person_ids') && is_array($request->deleted_person_ids)) {
+            $explicitDeletedIds = array_map('intval', $request->deleted_person_ids);
+        }
 
-        // Check for duplicate passenger entries (Passport / CNIC), excluding this booking
         if ($request->has('persons') && is_array($request->persons)) {
-            $duplicateError = $this->checkDuplicatePassengers($request->persons, $bookingYear, $booking->id);
-            if ($duplicateError) {
-                return redirect()->back()->withInput()->withErrors(['error' => $duplicateError]);
+            foreach ($request->persons as $p) {
+                if (!empty($p['id']) && in_array((int)$p['id'], $explicitDeletedIds)) {
+                    continue;
+                }
+                $name = !empty($p['full_name']) ? trim($p['full_name']) : trim(($p['given_name'] ?? '') . ' ' . ($p['surname'] ?? ''));
+                if (!empty($name) || !empty($p['passport_number'])) {
+                    $paxCount++;
+                }
             }
         }
+        if ($paxCount === 0) {
+            $paxCount = max(1, (int) ($request->no_of_pax ?: 1));
+        }
 
-        $previousStatus = $booking->status;
-        $existingPersons = $booking->persons->values();
+        // Validate Room Capacities - Block if room is full
+        if ($request->has('hotels') && is_array($request->hotels)) {
+            foreach ($request->hotels as $h) {
+                $hotelName = trim($h['hotel_name'] ?? '');
+                $roomNumber = trim($h['room_number'] ?? '');
+                $roomType = $h['room_type'] ?? null;
+                $checkIn = !empty($h['check_in']) ? $h['check_in'] : null;
+                $checkOut = !empty($h['check_out']) ? $h['check_out'] : null;
+                $location = $h['location'] ?? null;
 
-        if (isCompanyUser()) {
-            $bookingFor = 'company';
-            $clientId  = null;
-            $companyId = getAuthCompanyId();
-            // If the booking was previously rejected, editing it automatically moves it to 'pending'
-            if ($previousStatus === 'rejected') {
-                $newStatus = 'pending';
-            } else {
-                $newStatus = $previousStatus; // Company user keeps existing status
-            }
-        } else {
-            $bookingFor = $request->booking_for ?? 'company';
-            $clientId  = $bookingFor === 'client'  ? $request->client_id  : null;
-            $companyId = $bookingFor === 'company' ? $request->company_id : null;
-            $requestedStatus = $request->status ?? $previousStatus;
+                if (!empty($hotelName) && !empty($roomNumber)) {
+                    $occ = \App\Models\HotelRoomCapacity::getRoomOccupancy($hotelName, $roomNumber, $roomType, $checkIn, $checkOut, $booking->id, $location);
 
-            $user = auth()->user();
-
-            // If the booking was previously rejected, auto-revert to 'pending' unless explicitly approved/cancelled
-            if ($previousStatus === 'rejected') {
-                if (in_array($requestedStatus, ['approved', 'confirmed'])) {
-                    if ($user && $user->isAdmin()) {
-                        $newStatus = 'approved';
-                    } elseif ($user && $user->can_approve_booking) {
-                        $newStatus = 'first_approved';
-                        $booking->first_approved_by = $user->id;
-                        $booking->first_approved_at = now();
-                    } else {
-                        $newStatus = 'pending';
+                    if (($occ['occupied_beds'] + $paxCount) > $occ['capacity']) {
+                        $available = max(0, $occ['capacity'] - $occ['occupied_beds']);
+                        $errorMsg = "Cannot update booking: Room {$roomNumber} at {$hotelName} is FULL! (Capacity: {$occ['capacity']} beds, Already Booked: {$occ['occupied_beds']} beds, Available: {$available} beds, Booking Pax: {$paxCount}). Please select a different room or increase bed capacity in the Rooming List report.";
+                        return back()->withInput()->with('error', $errorMsg);
                     }
-                } elseif ($requestedStatus === 'cancelled') {
-                    $newStatus = 'cancelled';
-                } else {
-                    // Left as rejected or set to pending or untouched -> auto goes to 'pending'
-                    $newStatus = 'pending';
-                }
-            } else {
-                if (in_array($requestedStatus, ['approved', 'confirmed', 'first_approved'])) {
-                    if ($user && !$user->isAdmin() && $user->can_approve_booking) {
-                        $newStatus = 'first_approved';
-                        $booking->first_approved_by = $user->id;
-                        $booking->first_approved_at = now();
-                    } elseif ($user && $user->isAdmin()) {
-                        $newStatus = 'approved';
-                    } else {
-                        $newStatus = $previousStatus;
-                    }
-                } else {
-                    $newStatus = $requestedStatus;
                 }
             }
         }
 
-        if ($companyId) {
-            $company = \App\Models\Company::find($companyId);
-            if ($company) {
-                $totalAllocated = (int) ($company->allocated_quota ?: $company->quota);
-                $bookedPaxOther = (int) \App\Models\Booking::where('company_id', $companyId)
-                    ->where('id', '!=', $booking->id)
-                    ->whereNotIn('status', ['rejected', 'cancelled'])
-                    ->sum('no_of_pax');
-                
-                $availableQuota = max(0, $totalAllocated - $bookedPaxOther);
-                $requestedPax = (int) ($request->no_of_pax ?? (is_array($request->persons) ? count($request->persons) : 1));
-                
-                if ($requestedPax > $availableQuota) {
-                    return redirect()->back()->withInput()->withErrors([
-                        'error' => "Quota limit exceeded! Company '{$company->company_name}' has an allocated quota of {$totalAllocated} pax ({$bookedPaxOther} booked in other bookings). Only {$availableQuota} seat(s) available. You requested {$requestedPax} seat(s)."
-                    ]);
+        $clientId  = $request->booking_for === 'client'  ? $request->client_id  : null;
+        $companyId = $request->booking_for === 'company' ? $request->company_id : null;
+
+        $packageCost    = (float) ($request->package_cost ?? 0);
+        $noOfPax        = $paxCount > 0 ? $paxCount : max(1, (int) ($request->no_of_pax ?: 1));
+        $visaCharges    = (float) ($request->visa_charges ?? 0);
+        $flightCharges  = (float) ($request->flight_charges ?? 0);
+        $otherCharges   = (float) ($request->other_charges ?? 0);
+        $qurbaniCharges = (float) ($request->qurbani_charges ?? 0);
+        $discount       = (float) ($request->discount ?? 0);
+        $totalReceived  = (float) ($request->total_received ?? 0);
+
+        // Sanitize room_breakdown so sharing sum does not exceed $noOfPax
+        $roomBreakdown = $request->room_breakdown ?: null;
+        if (is_array($roomBreakdown)) {
+            $rbKeys = ['c_double_pax', 'c_triple_pax', 'c_quad_pax', 'a_double_pax', 'a_triple_pax', 'a_quad_pax'];
+            $rbTotal = 0;
+            foreach ($rbKeys as $k) {
+                $rbTotal += (int) ($roomBreakdown[$k] ?? 0);
+            }
+            if ($rbTotal > $noOfPax) {
+                $excess = $rbTotal - $noOfPax;
+                foreach ($rbKeys as $k) {
+                    if ($excess <= 0) break;
+                    $val = (int) ($roomBreakdown[$k] ?? 0);
+                    if ($val > 0) {
+                        $sub = min($val, $excess);
+                        $roomBreakdown[$k] = (string) ($val - $sub);
+                        $excess -= $sub;
+                    }
                 }
             }
         }
 
-        $discount = floatval($request->discount ?? 0);
-        $total = max(0, (($request->package_cost ?? 0) * ($request->no_of_pax ?? 1))
-            + ($request->extra_facilities_amount ?? 0) - $discount);
+        $total = ($packageCost * $noOfPax)
+            + $visaCharges
+            + $flightCharges
+            + $otherCharges
+            + $qurbaniCharges
+            - $discount;
+        $balance = $total - $totalReceived;
 
-        $payments = $request->input('payments', []);
-        $submittedTxnIds = [];
-        $totalReceived = 0;
-
-        if (!empty($payments) && is_array($payments)) {
-            foreach ($payments as $idx => $payment) {
-                $payAmount = floatval($payment['amount'] ?? 0);
-                if ($payAmount <= 0 && empty($payment['id'])) {
-                    continue; // Skip empty row
-                }
-
-                $proofFilename = null;
-                if ($request->hasFile("payments.$idx.proof_of_payment")) {
-                    $file = $request->file("payments.$idx.proof_of_payment");
-                    $proofFilename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                    $destinationDir = public_path('assets/images/transaction_proofs');
-                    if (!file_exists($destinationDir)) {
-                        mkdir($destinationDir, 0777, true);
-                    }
-                    $file->move($destinationDir, $proofFilename);
-                } else {
-                    $proofFilename = $payment['old_proof_of_payment'] ?? null;
-                }
-
-                $pType = self::normalizePaymentType($payment['payment_type'] ?? 'cash');
-                $pDate = !empty($payment['payment_date']) ? $payment['payment_date'] : now()->toDateString();
-                $pRef  = $payment['reference_number'] ?? null;
-                $pNotes = $payment['notes'] ?? null;
-
-                if (!empty($payment['id'])) {
-                    $txn = Transaction::where('booking_id', $booking->id)->find($payment['id']);
-                    if ($txn) {
-                        $updateData = [
-                            'client_id'        => $clientId,
-                            'company_id'       => $companyId,
-                            'payment_type'     => $pType,
-                            'amount'           => $payAmount,
-                            'payment_date'     => $pDate,
-                            'reference_number' => $pRef,
-                            'notes'            => $pNotes,
-                        ];
-                        if ($proofFilename) {
-                            $updateData['proof_of_payment'] = $proofFilename;
-                        }
-                        $txn->update($updateData);
-
-                        if ($txn->status === 'confirmed') {
-                            \App\Services\LedgerSyncService::syncTransactionToLedger($txn);
-                        }
-                        $submittedTxnIds[] = $txn->id;
-                        $totalReceived += $payAmount;
-                    }
-                } else if ($payAmount > 0) {
-                    $txnStatus = isCompanyUser() ? 'pending' : 'confirmed';
-                    $newTxn = Transaction::create([
-                        'client_id'        => $clientId,
-                        'company_id'       => $companyId,
-                        'booking_id'       => $booking->id,
-                        'payment_type'     => $pType,
-                        'amount'           => $payAmount,
-                        'payment_date'     => $pDate,
-                        'reference_number' => $pRef,
-                        'proof_of_payment' => $proofFilename,
-                        'notes'            => $pNotes ?: ('Booking #' . $booking->booking_number . ' Payment'),
-                        'status'           => $txnStatus,
-                    ]);
-
-                    if ($newTxn->status === 'confirmed') {
-                        \App\Services\LedgerSyncService::syncTransactionToLedger($newTxn);
-                    }
-                    $submittedTxnIds[] = $newTxn->id;
-                    $totalReceived += $payAmount;
-                }
-            }
-
-            // Remove any transactions that were removed by user from the payment rows
-            $deletedTxns = Transaction::where('booking_id', $booking->id)
-                ->whereNotIn('id', $submittedTxnIds)
-                ->get();
-            foreach ($deletedTxns as $delTxn) {
-                if ($delTxn->agent_transaction_id) {
-                    \App\Models\AgentTransaction::find($delTxn->agent_transaction_id)?->delete();
-                }
-                $delTxn->delete();
-            }
-        } else {
-            $totalReceived = floatval($request->total_received ?? 0);
-        }
 
         $bookingData = array_merge(
-            $request->except(['payments', 'persons', 'hotels', 'transports', 'visas', 'flight_persons', '_token', '_method', 'cnic_front', 'cnic_back', 'passport_photo', 'photo', 'medical_certificate', 'flight_attachment', 'payment_proof', 'old_payment_proof']),
+            $request->except([
+                'persons',
+                'hotels',
+                'transports',
+                'visas',
+                'flight_persons',
+                '_token',
+                '_method',
+                'app_password',
+                'app_password_plain',
+                'deleted_person_ids'
+            ]),
             [
-                'booking_for'             => $bookingFor,
-                'client_id'               => $clientId,
-                'company_id'              => $companyId,
-                'status'                  => $newStatus,
-                'payment_mode'            => $request->payment_mode ?? null,
-                'receipt_no'              => $request->receipt_no ?? null,
-                'package_type'            => 'hajj',
-                'package_cost'            => $request->package_cost ?? 0,
-                'extra_facilities_amount' => $request->extra_facilities_amount ?? 0,
-                'extra_facilities_details'=> $request->extra_facilities_details ?? null,
-                'discount'                => $discount,
-                'discount_reason'         => $request->discount_reason ?? null,
-                'flight_charges'          => 0,
-                'total_received'          => $totalReceived,
-                'total_amount'            => $total,
-                'balance'                 => $total - $totalReceived,
+                'package_id'      => $request->package_id ?: null,
+                'client_id'       => $clientId,
+                'company_id'      => $companyId,
+                'package_type'    => $request->package_type ?? ($booking->package_type ?? 'hajj'),
+                'camp'            => $request->camp ?: null,
+                'room_breakdown'  => !empty($roomBreakdown) ? $roomBreakdown : null,
+                'qurbani_option'  => $request->qurbani_option ?? 'not_included',
+                'qurbani_qty'     => (int) ($request->qurbani_qty ?? 0),
+                'qurbani_charges' => $qurbaniCharges,
+                'package_cost'    => $packageCost,
+                'no_of_pax'       => $noOfPax,
+                'visa_charges'    => $visaCharges,
+                'flight_charges'  => $flightCharges,
+                'other_charges'   => $otherCharges,
+                'discount'        => $discount,
+                'total_received'  => $totalReceived,
+                'total_amount'    => $total,
+                'balance'         => $balance,
+                'remarks'         => $request->remarks ?: null,
+                'departure_date'  => !empty($request->departure_date) ? $request->departure_date : null,
+                'arrival_date'    => !empty($request->arrival_date) ? $request->arrival_date : null,
+                'departure_time'  => !empty($request->departure_time) ? $request->departure_time : null,
+                'arrival_time'    => !empty($request->arrival_time) ? $request->arrival_time : null,
+                'visa_dob'        => !empty($request->visa_dob) ? $request->visa_dob : null,
             ]
         );
 
-        if ($request->hasFile('flight_attachment')) {
-            $bookingData['flight_attachment'] = uploadFileToPublic($request->file('flight_attachment'), 'bookings/flight_attachment');
-        } else {
-            $bookingData['flight_attachment'] = $request->input('old_flight_attachment');
+        // Check if existing database record is missing an app password
+        $currentPassword = $booking->getRawOriginal('app_password');
+        if (empty($currentPassword) || trim((string)$currentPassword) === '') {
+            $plainAppPassword = '123456@';
+            $bookingData['app_password']       = Hash::make($plainAppPassword);
+            $bookingData['app_password_plain'] = $plainAppPassword;
         }
 
-        if ($request->hasFile('payment_proof')) {
-            $bookingData['payment_proof'] = uploadFileToPublic($request->file('payment_proof'), 'bookings/payment_proofs');
-        } else {
-            $bookingData['payment_proof'] = $request->input('old_payment_proof');
-        }
+        DB::beginTransaction();
+        try {
+            $booking->update($bookingData);
 
-        $bookingData = $this->sanitizeInput($bookingData);
-        $booking->update($bookingData);
-
-        $booking->persons()->delete();
-        if ($request->has('persons')) {
-            foreach ($request->persons as $idx => $person) {
-                $surname   = isset($person['surname']) ? trim($person['surname']) : null;
-                $givenName = isset($person['given_name']) ? trim($person['given_name']) : null;
-                $customFullName = isset($person['full_name']) ? trim($person['full_name']) : null;
-
-                $derivedName = trim(($givenName ?? '') . ' ' . ($surname ?? ''));
-                if (!empty($derivedName)) {
-                    $paxName = $derivedName;
-                } elseif (!empty($customFullName)) {
-                    $paxName = $customFullName;
-                } else {
-                    if ($idx === 0 && $booking->client) {
-                        $paxName = $booking->client->name;
-                    } else {
-                        $paxName = 'Passenger ' . ($idx + 1);
+            // Collect IDs of submitted persons that still exist
+            $submittedPersonIds = [];
+            if ($request->has('persons') && is_array($request->persons)) {
+                foreach ($request->persons as $p) {
+                    if (!empty($p['id'])) {
+                        $pId = (int)$p['id'];
+                        if (!in_array($pId, $explicitDeletedIds)) {
+                            $submittedPersonIds[] = $pId;
+                        }
                     }
                 }
+            }
 
-                $oldPerson = $existingPersons->get($idx);
-                $hajjAppNo = ($previousStatus === 'approved' && !empty($oldPerson->hajj_app_no))
-                    ? $oldPerson->hajj_app_no
-                    : ($person['hajj_app_no'] ?? null);
+            // Delete persons that were removed (either explicitly or omitted from remaining persons)
+            $personsToDelete = $booking->persons()
+                ->where(function($q) use ($submittedPersonIds, $explicitDeletedIds) {
+                    if (!empty($submittedPersonIds)) {
+                        $q->whereNotIn('id', $submittedPersonIds);
+                    }
+                    if (!empty($explicitDeletedIds)) {
+                        $q->orWhereIn('id', $explicitDeletedIds);
+                    }
+                })->get();
 
-                $personData = [
-                    'full_name'            => $paxName,
-                    'surname'              => $surname,
-                    'given_name'           => $givenName,
-                    'father_name'          => $person['father_name'] ?? null,
-                    'dob'                  => $person['dob'] ?? null,
-                    'gender'               => $person['gender'] ?? null,
-                    'marital_status'       => $person['marital_status'] ?? null,
-                    'fiqa'                 => $person['fiqa'] ?? null,
-                    'city'                 => $person['city'] ?? null,
-                    'province'             => $person['province'] ?? null,
-                    'district'             => $person['district'] ?? null,
-                    'tehsil'               => $person['tehsil'] ?? null,
-                    'residential_address'  => $person['residential_address'] ?? null,
-                    'postal_address'       => $person['postal_address'] ?? null,
-                    'blood_group'          => $person['blood_group'] ?? null,
-                    'passport_number'      => $person['passport_number'] ?? null,
-                    'passport_issue_date'  => $person['passport_issue_date'] ?? null,
-                    'passport_expiry_date' => $person['passport_expiry_date'] ?? null,
-                    'passport_type'        => $person['passport_type'] ?? ($person['old_passport_type'] ?? 'P'),
-                    'cnic'                 => $person['cnic'] ?? null,
-                    'hajj_app_no'          => $hajjAppNo,
-                    'phone'                => $person['phone'] ?? null,
-                    'whatsapp_number'      => $person['whatsapp_number'] ?? null,
-                    'email'                => !empty($person['email']) ? strtolower(trim($person['email'])) : null,
-                    'nominee_name'         => $person['nominee_name'] ?? null,
-                    'nominee_relation'     => $person['nominee_relation'] ?? null,
-                    'nominee_cnic'         => $person['nominee_cnic'] ?? null,
-                    'nominee_mobile'       => $person['nominee_mobile'] ?? null,
-                    'bank_name'            => $person['bank_name'] ?? null,
-                    'account_number'       => $person['account_number'] ?? null,
-                    'iban'                 => $person['iban'] ?? null,
-                ];
+            foreach ($personsToDelete as $delPerson) {
+                \App\Models\BookingPersonRoomAllocation::where('booking_person_id', $delPerson->id)->delete();
+                \App\Models\PersonDocument::where('person_id', $delPerson->id)->delete();
+                \App\Models\HajiGroupPerson::where('booking_person_id', $delPerson->id)->delete();
+                \App\Models\QurbaniBatchHajji::where('booking_person_id', $delPerson->id)->delete();
+                $delPerson->delete();
+            }
 
-                $docFields = ['cnic_front', 'cnic_back', 'passport_photo', 'photo', 'medical_certificate'];
-                foreach ($docFields as $field) {
-                    if ($request->hasFile("persons.$idx.$field")) {
-                        $personData[$field] = uploadFileToPublic($request->file("persons.$idx.$field"), 'bookings/persons/' . $field);
-                    } else {
-                        $personData[$field] = $person['old_' . $field] ?? null;
+            if ($request->has('persons') && is_array($request->persons)) {
+                $uploadDir = public_path('uploads/booking_persons');
+                if (!file_exists($uploadDir)) {
+                    @mkdir($uploadDir, 0777, true);
+                }
+
+                // Determine unified HB number for all persons in this booking
+                $bookingHbNumber = null;
+                foreach ($request->persons as $p) {
+                    if (!empty($p['hb_number'])) {
+                        $bookingHbNumber = \App\Models\BookingPerson::formatHbNumber($p['hb_number']);
+                        break;
                     }
                 }
-
-                $personData = $this->sanitizeInput($personData);
-                $booking->persons()->create($personData);
-
-                if ($idx === 0) {
-                    $booking->update([
-                        'given_name'      => $givenName ?: ($booking->client?->name ?? $paxName),
-                        'sur_name'        => $surname,
-                        'passport_number' => $personData['passport_number'] ?? $booking->passport_number,
-                        'cnic'            => $personData['cnic'] ?? $booking->cnic,
-                        'phone'           => $personData['phone'] ?? $booking->phone,
-                    ]);
+                if (empty($bookingHbNumber)) {
+                    $bookingHbNumber = $booking->persons()->whereNotNull('hb_number')->where('hb_number', '!=', '')->value('hb_number');
                 }
-
-                // Auto-sync or create App User account for Main Passenger (default password '123456')
-                if ($idx === 0 && !empty($personData['email'])) {
-                    $this->syncPersonAppAccount($personData, $booking);
+                if (empty($bookingHbNumber)) {
+                    $bookingHbNumber = \App\Models\BookingPerson::generateNextHbNumber($booking->id);
                 }
-            }
-        }
+                $bookingHbNumber = \App\Models\BookingPerson::formatHbNumber($bookingHbNumber);
 
-        $booking->hotels()->delete();
-        if ($request->has('hotels')) {
-            foreach ($request->hotels as $idx => $hotel) {
-                if (!empty($hotel['hotel_name'])) {
-                    $hotelData = $hotel;
-                    if ($request->hasFile("hotels.$idx.hotel_voucher")) {
-                        $hotelData['hotel_voucher'] = uploadFileToPublic($request->file("hotels.$idx.hotel_voucher"), 'bookings/hotels');
-                    } else {
-                        $hotelData['hotel_voucher'] = $hotel['old_hotel_voucher'] ?? null;
+                foreach ($request->persons as $index => $p) {
+                    $personId = !empty($p['id']) ? (int) $p['id'] : null;
+                    if ($personId && in_array($personId, $explicitDeletedIds)) {
+                        continue;
                     }
 
-                    unset($hotelData['old_hotel_voucher']);
-                    $hotelData = $this->sanitizeInput($hotelData);
-                    $booking->hotels()->create($hotelData);
-                }
-            }
-        }
+                    $name = !empty($p['full_name']) ? trim($p['full_name']) : trim(($p['given_name'] ?? '') . ' ' . ($p['surname'] ?? ''));
+                    if (!empty($name) || !empty($p['passport_number'])) {
+                        $pData = $p;
+                        unset($pData['id']);
+                        $pData['full_name'] = $name ?: 'Passenger';
+                        $pData['given_name'] = !empty($p['given_name']) ? trim($p['given_name']) : null;
+                        $pData['surname'] = !empty($p['surname']) ? trim($p['surname']) : null;
+                        $pData['hb_number'] = $bookingHbNumber;
+                        if (!empty($p['hajj_id'])) {
+                            $pData['hajj_id'] = \App\Models\BookingPerson::formatHajjId($p['hajj_id']);
+                        } else {
+                            $pData['hajj_id'] = \App\Models\BookingPerson::generateNextHajjId();
+                        }
+                        $issueDate = !empty($p['date_of_issue']) ? $p['date_of_issue'] : (!empty($p['passport_issue_date']) ? $p['passport_issue_date'] : null);
+                        $pData['date_of_issue'] = $issueDate;
+                        $pData['passport_issue_date'] = $issueDate;
+                        $pData['dob'] = !empty($p['dob']) ? $p['dob'] : null;
+                        $pData['passport_expiry_date'] = !empty($p['passport_expiry_date']) ? $p['passport_expiry_date'] : null;
 
-        $booking->transports()->delete();
+                        $pData['ticket_status'] = !empty($p['ticket_status']) ? $p['ticket_status'] : 'on_ticket';
 
-        if ($request->has('transports')) {
-            foreach ($request->transports as $idx => $transport) {
-                $routeName = trim($transport['route'] ?? '');
-                $hasDetails = !empty($transport['notes']) || $request->hasFile("transports.$idx.transport_ticket") || !empty($transport['old_transport_ticket']);
+                        if ($request->hasFile("persons.{$index}.photo")) {
+                            try {
+                                $file = $request->file("persons.{$index}.photo");
+                                $filename = time() . '_' . $index . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                                $file->move($uploadDir, $filename);
+                                $pData['photo'] = 'uploads/booking_persons/' . $filename;
+                            } catch (\Throwable $fe) {
+                                Log::warning('Person photo upload skipped on update: ' . $fe->getMessage());
+                            }
+                        } elseif (!empty($p['existing_photo'])) {
+                            $pData['photo'] = $p['existing_photo'];
+                        }
 
-                if (!empty($routeName) || $hasDetails) {
-                    $transportData = $transport;
-                    $transportData['route'] = !empty($routeName) ? $routeName : ('Route ' . ($idx + 1));
-                    if ($request->hasFile("transports.$idx.transport_ticket")) {
-                        $transportData['transport_ticket'] = uploadFileToPublic($request->file("transports.$idx.transport_ticket"), 'bookings/transports');
-                    } else {
-                        $transportData['transport_ticket'] = $transport['old_transport_ticket'] ?? null;
+                        if ($request->hasFile("persons.{$index}.passport_image")) {
+                            try {
+                                $pFile = $request->file("persons.{$index}.passport_image");
+                                $pFilename = 'pass_' . time() . '_' . $index . '_' . uniqid() . '.' . $pFile->getClientOriginalExtension();
+                                $pFile->move($uploadDir, $pFilename);
+                                $pData['passport_image'] = 'uploads/booking_persons/' . $pFilename;
+                            } catch (\Throwable $pe) {
+                                Log::warning('Person passport upload skipped on update: ' . $pe->getMessage());
+                            }
+                        } elseif (!empty($p['existing_passport_image'])) {
+                            $pData['passport_image'] = $p['existing_passport_image'];
+                        }
+
+                        unset($pData['existing_photo'], $pData['existing_passport_image']);
+
+                        if ($personId) {
+                            $existingPerson = $booking->persons()->where('id', $personId)->first();
+                            if ($existingPerson) {
+                                if (empty($pData['photo']) && !empty($existingPerson->photo)) {
+                                    $pData['photo'] = $existingPerson->photo;
+                                }
+                                if (empty($pData['passport_image']) && !empty($existingPerson->passport_image)) {
+                                    $pData['passport_image'] = $existingPerson->passport_image;
+                                }
+                                if (empty($p['hajj_id']) && !empty($existingPerson->hajj_id)) {
+                                    $pData['hajj_id'] = $existingPerson->hajj_id;
+                                }
+                                $existingPerson->update($pData);
+                                continue;
+                            }
+                        }
+
+                        $booking->persons()->create($pData);
                     }
-                    unset($transportData['old_transport_ticket']);
-                    $transportData = $this->sanitizeInput($transportData);
-                    $booking->transports()->create($transportData);
                 }
             }
-        }
 
-        $booking->visas()->delete();
-        if ($request->has('visas')) {
-            foreach ($request->visas as $idx => $visa) {
-                if (!empty($visa['passport_number']) || !empty($visa['given_name']) || !empty($visa['company']) || !empty($visa['send_to']) || !empty($visa['status']) || $request->hasFile("visas.$idx.visa_attachment")) {
-                    $visaData = $visa;
-                    if ($request->hasFile("visas.$idx.visa_attachment")) {
-                        $visaData['visa_attachment'] = uploadFileToPublic($request->file("visas.$idx.visa_attachment"), 'bookings/visas');
-                    } else {
-                        $visaData['visa_attachment'] = $visa['old_visa_attachment'] ?? null;
+            $booking->hotels()->delete();
+            if ($request->has('hotels') && is_array($request->hotels)) {
+                foreach ($request->hotels as $h) {
+                    if (!empty($h['hotel_name'])) {
+                        $hData = $h;
+                        $hData['no_of_rooms'] = (!empty($h['no_of_rooms']) && is_numeric($h['no_of_rooms'])) ? (int)$h['no_of_rooms'] : 1;
+                        $hData['no_of_nights'] = (!empty($h['no_of_nights']) && is_numeric($h['no_of_nights'])) ? (int)$h['no_of_nights'] : 1;
+                        $hData['check_in'] = !empty($h['check_in']) ? $h['check_in'] : null;
+                        $hData['check_out'] = !empty($h['check_out']) ? $h['check_out'] : null;
+                        $hData['room_type'] = !empty($h['room_type']) ? $h['room_type'] : 'quad';
+                        $hData['room_number'] = !empty($h['room_number']) ? trim($h['room_number']) : null;
+                        $hData['gender'] = !empty($h['gender']) ? trim($h['gender']) : 'Any';
+                        $hData['location'] = !empty($h['location']) ? $h['location'] : 'makkah';
+                        $hData['allotment_basis'] = !empty($h['allotment_basis']) ? $h['allotment_basis'] : 'room';
+                        $hData['meal_plan'] = !empty($h['meal_plan']) ? $h['meal_plan'] : 'Half Board';
+                        $hData['hijri_check_in'] = !empty($h['hijri_check_in']) ? trim($h['hijri_check_in']) : null;
+                        $hData['hijri_check_out'] = !empty($h['hijri_check_out']) ? trim($h['hijri_check_out']) : null;
+                        if ($hData['allotment_basis'] === 'bed') {
+                            $hData['no_of_beds'] = (!empty($h['no_of_beds']) && is_numeric($h['no_of_beds'])) ? (int)$h['no_of_beds'] : (int)$hData['no_of_rooms'];
+                        } else {
+                            $hData['no_of_beds'] = (!empty($h['no_of_beds']) && is_numeric($h['no_of_beds'])) ? (int)$h['no_of_beds'] : 0;
+                        }
+                        unset($hData['hotel_voucher']);
+                        $booking->hotels()->create($hData);
                     }
-                    unset($visaData['old_visa_attachment']);
-                    $visaData = $this->sanitizeInput($visaData);
-                    $booking->visas()->create($visaData);
                 }
             }
-        }
 
-        logUserActivity(
-            'Booking Updated',
-            "Booking #{$booking->booking_number} | Status: {$booking->status} | Pax: {$booking->no_of_pax} | Total: PKR " . number_format($booking->total_amount, 0),
-            $booking->id,
-            'Booking',
-            $booking->company_id
-        );
-
-        if ($previousStatus !== $bookingData['status']) {
-            logUserActivity(
-                'Booking Status Changed',
-                "Booking #{$booking->booking_number} status changed from '{$previousStatus}' to '{$bookingData['status']}'",
-                $booking->id,
-                'Booking',
-                $booking->company_id
-            );
-        }
-
-        // If status changed to approved, deduct Company quota & notify the company
-        if ($previousStatus !== 'approved' && in_array($bookingData['status'], ['approved', 'confirmed']) && $booking->company_id) {
-            if ($booking->company) {
-                $pax = $booking->no_of_pax ?? 1;
-                $currentQuota = $booking->company->quota ?? 0;
-                $newQuota = max(0, $currentQuota - $pax);
-                $booking->company->update(['quota' => $newQuota]);
-
-                logUserActivity(
-                    'Company Quota Deducted',
-                    "Company '{$booking->company->company_name}' quota deducted by {$pax} on Booking #{$booking->booking_number} Approval (Remaining Quota: {$newQuota})",
-                    $booking->company_id,
-                    'Company'
-                );
-            }
-
-            sendAppNotification(
-                'Booking Approved!',
-                "Your Booking #{$booking->booking_number} has been approved by Administrator. (" . ($booking->no_of_pax ?? 1) . " Quota utilized)",
-                route('booking.show', $booking->id),
-                'success',
-                'mdi-check-decagram-outline',
-                false,
-                $booking->company_id
-            );
-
-            try {
-                $companyEmail = $booking->company->login->email ?? ($booking->company->emails->first()->email ?? null);
-                if ($companyEmail) {
-                    Mail::to($companyEmail)->send(new BookingApprovedCompanyMail($booking));
-                }
-            } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('Failed sending company booking approved mail: ' . $e->getMessage());
-            }
-        }
-
-        // If status is approved, ensure is_final_approved = 1 and sync transactions to ledger
-        if (in_array($bookingData['status'], ['approved', 'confirmed'])) {
-            $booking->update(['is_final_approved' => 1]);
-            $bookingTxns = Transaction::where('booking_id', $booking->id)->get();
-            foreach ($bookingTxns as $bTxn) {
-                if ($bTxn->status !== 'rejected') {
-                    $bTxn->update(['status' => 'confirmed']);
-                }
-                \App\Services\LedgerSyncService::syncTransactionToLedger($bTxn);
-            }
-        } elseif (in_array($bookingData['status'], ['rejected', 'cancelled', 'pending'])) {
-            $booking->is_final_approved = 0;
-            $booking->is_first_approved = 0;
-            $booking->first_approved_by = null;
-            $booking->first_approved_at = null;
-            $booking->save();
-            $bookingTxns = Transaction::where('booking_id', $booking->id)->get();
-            foreach ($bookingTxns as $bTxn) {
-                \App\Services\LedgerSyncService::deleteSyncedLedgerEntry($bTxn);
-            }
-
-            if ($previousStatus === 'rejected' && $bookingData['status'] === 'pending') {
-                logUserActivity(
-                    'Booking Re-submitted (Pending)',
-                    "Booking #{$booking->booking_number} was edited and automatically set to 'pending' from 'rejected'",
-                    $booking->id,
-                    'Booking',
-                    $booking->company_id
-                );
-
-                if (isCompanyUser() && $booking->company) {
-                    sendAppNotification(
-                        'Rejected Booking Updated',
-                        "Company '{$booking->company->company_name}' edited rejected Booking #{$booking->booking_number}. It is now Pending for your review.",
-                        route('booking.show', $booking->id),
-                        'warning',
-                        'mdi-alert-circle-outline',
-                        true
-                    );
-                }
-            }
-        }
-
-        return redirect()->route('booking.index')->with('success', 'Booking updated!');
-    }
-
-    public function editDetails($id)
-    {
-        $booking   = Booking::with(['package', 'persons', 'hotels', 'transports', 'visas'])->findOrFail($id);
-        $this->authorizeBookingAccess($booking);
-
-        $clients   = Client::where('status', 'active')->get();
-        $companies = isCompanyUser() ? collect([getAuthCompany()])->filter() : Company::all();
-        $packageQuery = Package::with(['accommodations.hotel', 'transports', 'transportFlights', 'transportTrains', 'companies'])->latest();
-        if (isCompanyUser()) {
-            $companyId = getAuthCompanyId();
-            $packageQuery->where(function($q) use ($companyId) {
-                $q->where('company_id', $companyId)
-                  ->orWhereHas('companies', function($cq) use ($companyId) {
-                      $cq->where('companies.id', $companyId);
-                  })
-                  ->orWhere(function($sub) {
-                      $sub->whereNull('company_id')
-                          ->whereDoesntHave('companies');
-                  });
-            });
-        }
-        $packages  = $packageQuery->get();
-        if ($booking->package && !$packages->contains('id', $booking->package_id)) {
-            $packages->push($booking->package);
-        }
-        $years     = [date('Y'), date('Y') + 1, date('Y') + 2];
-
-        return view('booking.edit-details', compact('booking', 'clients', 'companies', 'packages', 'years'));
-    }
-
-    public function updateDetails(Request $request, $id)
-    {
-        \Log::info('Update Details Request ID ' . $id . ': ', $request->all());
-        $booking = Booking::with(['persons', 'company', 'client'])->findOrFail($id);
-        $this->authorizeBookingAccess($booking);
-
-        $wasRejected = ($booking->status === 'rejected');
-
-        // Only Flight details are updated on Booking Master
-        $bookingUpdateData = [
-            'departure_flight'  => $request->departure_flight ?? $booking->departure_flight,
-            'departure_airline' => $request->departure_airline ?? $booking->departure_airline,
-            'departure_date'    => $request->departure_date ?? $booking->departure_date,
-            'departure_time'    => $request->departure_time ?? $booking->departure_time,
-            'departure_pnr'     => $request->departure_pnr ?? $booking->departure_pnr,
-            'arrival_flight'    => $request->arrival_flight ?? $booking->arrival_flight,
-            'arrival_airline'   => $request->arrival_airline ?? $booking->arrival_airline,
-            'arrival_date'      => $request->arrival_date ?? $booking->arrival_date,
-            'arrival_time'      => $request->arrival_time ?? $booking->arrival_time,
-            'arrival_pnr'       => $request->arrival_pnr ?? $booking->arrival_pnr,
-        ];
-
-        // Auto move to 'pending' if booking was rejected
-        if ($wasRejected) {
-            $bookingUpdateData['status'] = 'pending';
-            $bookingUpdateData['is_first_approved'] = 0;
-            $bookingUpdateData['is_final_approved'] = 0;
-            $bookingUpdateData['first_approved_by'] = null;
-            $bookingUpdateData['first_approved_at'] = null;
-        }
-
-        if ($request->hasFile('flight_attachment')) {
-            $bookingUpdateData['flight_attachment'] = uploadFileToPublic($request->file('flight_attachment'), 'bookings/flight_attachment');
-        } elseif ($request->filled('old_flight_attachment')) {
-            $bookingUpdateData['flight_attachment'] = $request->input('old_flight_attachment');
-        }
-
-        $bookingUpdateData = $this->sanitizeInput($bookingUpdateData);
-        $booking->update($bookingUpdateData);
-
-        if ($wasRejected) {
-            logUserActivity(
-                'Booking Re-submitted (Pending)',
-                "Booking #{$booking->booking_number} details updated and automatically set to 'pending' from 'rejected'",
-                $booking->id,
-                'Booking',
-                $booking->company_id
-            );
-
-            if (isCompanyUser() && $booking->company) {
-                sendAppNotification(
-                    'Rejected Booking Updated',
-                    "Company '{$booking->company->company_name}' updated details for rejected Booking #{$booking->booking_number}. Status is now Pending for re-review.",
-                    route('booking.show', $booking->id),
-                    'warning',
-                    'mdi-alert-circle-outline',
-                    true
-                );
-            }
-        }
-
-        // Update Hotels
-        $booking->hotels()->delete();
-        if ($request->has('hotels')) {
-            foreach ($request->hotels as $idx => $hotel) {
-                if (!empty($hotel['hotel_name'])) {
-                    $hotelData = $hotel;
-                    if ($request->hasFile("hotels.$idx.hotel_voucher")) {
-                        $hotelData['hotel_voucher'] = uploadFileToPublic($request->file("hotels.$idx.hotel_voucher"), 'bookings/hotels');
-                    } else {
-                        $hotelData['hotel_voucher'] = $hotel['old_hotel_voucher'] ?? null;
+            $booking->transports()->delete();
+            if ($request->has('transports') && is_array($request->transports)) {
+                foreach ($request->transports as $t) {
+                    if (!empty($t['route'])) {
+                        $tData = $t;
+                        $tData['transport_type'] = !empty($t['transport_type']) ? $t['transport_type'] : 'bus';
+                        $tData['notes'] = $t['notes'] ?? null;
+                        $booking->transports()->create($tData);
                     }
-
-                    unset($hotelData['old_hotel_voucher']);
-                    $hotelData = $this->sanitizeInput($hotelData);
-                    $booking->hotels()->create($hotelData);
                 }
             }
-        }
 
-        // Update Transports
-        $booking->transports()->delete();
-        if ($request->has('transports')) {
-            foreach ($request->transports as $idx => $transport) {
-                $routeName = trim($transport['route'] ?? '');
-                $hasDetails = !empty($transport['notes']) || $request->hasFile("transports.$idx.transport_ticket") || !empty($transport['old_transport_ticket']);
-
-                if (!empty($routeName) || $hasDetails) {
-                    $transportData = $transport;
-                    $transportData['route'] = !empty($routeName) ? $routeName : ('Route ' . ($idx + 1));
-                    if ($request->hasFile("transports.$idx.transport_ticket")) {
-                        $transportData['transport_ticket'] = uploadFileToPublic($request->file("transports.$idx.transport_ticket"), 'bookings/transports');
-                    } else {
-                        $transportData['transport_ticket'] = $transport['old_transport_ticket'] ?? null;
+            $booking->visas()->delete();
+            if ($request->has('visas') && is_array($request->visas)) {
+                foreach ($request->visas as $v) {
+                    if (!empty($v['passport_number']) || !empty($v['given_name'])) {
+                        $vData = $v;
+                        $vData['status'] = !empty($v['status']) ? $v['status'] : 'pending';
+                        $vData['date_of_birth'] = !empty($v['date_of_birth']) ? $v['date_of_birth'] : null;
+                        $booking->visas()->create($vData);
                     }
-                    unset($transportData['old_transport_ticket']);
-                    $transportData = $this->sanitizeInput($transportData);
-                    $booking->transports()->create($transportData);
                 }
             }
+
+            logUserActivity('Booking Updated', 'Package: ' . $booking->package_type . ' | Total: ' . $booking->total_amount, $booking->id, 'Booking');
+
+            DB::commit();
+
+            return redirect()->route('booking.index')->with('success', 'Booking updated successfully!');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Booking update error: ' . $e->getMessage(), [
+                'exception' => $e,
+                'trace'     => $e->getTraceAsString(),
+            ]);
+            return back()->withInput()->with('error', 'Booking update failed: ' . $e->getMessage());
         }
-
-        // Update Visas
-        $booking->visas()->delete();
-        if ($request->has('visas')) {
-            foreach ($request->visas as $idx => $visa) {
-                if (!empty($visa['passport_number']) || !empty($visa['given_name']) || !empty($visa['company']) || !empty($visa['send_to']) || !empty($visa['status']) || $request->hasFile("visas.$idx.visa_attachment")) {
-                    $visaData = $visa;
-                    if ($request->hasFile("visas.$idx.visa_attachment")) {
-                        $visaData['visa_attachment'] = uploadFileToPublic($request->file("visas.$idx.visa_attachment"), 'bookings/visas');
-                    } else {
-                        $visaData['visa_attachment'] = $visa['old_visa_attachment'] ?? null;
-                    }
-                    unset($visaData['old_visa_attachment']);
-                    $visaData = $this->sanitizeInput($visaData);
-                    $booking->visas()->create($visaData);
-                }
-            }
-        }
-
-        logUserActivity(
-            'Booking Services Updated',
-            "Booking #{$booking->booking_number} | Flight, Hotel, Transport & Visa Details Updated",
-            $booking->id,
-            'Booking',
-            $booking->company_id
-        );
-
-        return redirect()->route('booking.show', $booking->id)->with('success', 'Booking flight, hotel, transport & visa details updated successfully!');
     }
 
     public function destroy($id)
     {
+        $this->authorize('booking_trash');
         $booking = Booking::with(['client', 'company'])->findOrFail($id);
-        $this->authorizeBookingAccess($booking);
-
-        if ($booking->isFinalApproved() && !auth()->user()?->canApproveOrManage()) {
-            return redirect()->back()->with('error', 'Final approved bookings cannot be deleted.');
-        }
-
-        // If approved booking is deleted, restore company quota
-        if (in_array($booking->status, ['approved', 'confirmed']) && $booking->company_id && $booking->company) {
-            $pax = $booking->no_of_pax ?? 1;
-            $booking->company->increment('quota', $pax);
-        }
 
         logUserActivity(
             'Booking Deleted',
@@ -1735,177 +1360,24 @@ class BookingController extends Controller
         return redirect()->route('booking.index')->with('success', 'Moved to trash.');
     }
 
-    public function quickStatusUpdate(Request $request, $id)
-    {
-        $booking = Booking::with(['company', 'client'])->findOrFail($id);
-        $this->authorizeBookingAccess($booking);
-
-        if (isCompanyUser()) {
-            return redirect()->back()->with('error', 'Company users cannot change booking status.');
-        }
-
-        $user = auth()->user();
-        
-        $previousStatus = $booking->status;
-        $requestedStatus = $request->status;
-
-        if (!$requestedStatus) {
-            return redirect()->back()->with('error', 'Please select a valid status.');
-        }
-
-        if (in_array($requestedStatus, ['approved', 'confirmed', 'first_approved'])) {
-            if (!$user->isAdmin()) {
-                if (in_array($previousStatus, ['approved', 'confirmed', 'first_approved'])) {
-                    return redirect()->back()->with('error', 'You have already approved this booking or it is locked for non-admin users.');
-                }
-                if ($user->can_approve_booking) {
-                    $booking->is_first_approved = 1;
-                    $booking->first_approved_by = $user->id;
-                    $booking->first_approved_at = now();
-                    $booking->status = 'first_approved';
-                    $booking->save();
-
-                    sendAppNotification(
-                        'Booking Approved by User',
-                        "Booking #{$booking->booking_number} has been approved by {$user->name}. Please review and give final Admin approval.",
-                        route('booking.show', $booking->id),
-                        'info',
-                        'mdi-account-check-outline',
-                        true
-                    );
-
-                    logUserActivity(
-                        'Booking Approved by User',
-                        "Booking #{$booking->booking_number} approved by user '{$user->name}' (Awaiting Admin approval)",
-                        $booking->id,
-                        'Booking',
-                        $booking->company_id
-                    );
-
-                    return redirect()->back()->with('success', 'Booking approved! Admin has been notified to give final approval.');
-                } else {
-                    return redirect()->back()->with('error', 'You do not have permission to approve bookings.');
-                }
-            } else {
-                // Admin User Final Approval
-                if (!$booking->is_first_approved) {
-                    $booking->is_first_approved = 1;
-                    $booking->first_approved_by = $user->id;
-                    $booking->first_approved_at = now();
-                }
-
-                $booking->is_final_approved = 1;
-                $booking->status = 'approved';
-                $booking->save();
-
-                // Confirm and sync all non-rejected transactions for this booking to Account Panel ledger
-                $bookingTxns = Transaction::where('booking_id', $booking->id)->get();
-                foreach ($bookingTxns as $bTxn) {
-                    if ($bTxn->status !== 'rejected') {
-                        $bTxn->update(['status' => 'confirmed']);
-                    }
-                    \App\Services\LedgerSyncService::syncTransactionToLedger($bTxn);
-                }
-
-                // Deduct Quota if not previously final approved
-                if (!in_array($previousStatus, ['approved', 'confirmed']) && $booking->company_id && $booking->company) {
-                    $pax = $booking->no_of_pax ?? 1;
-                    $currentQuota = $booking->company->quota ?? 0;
-                    $newQuota = max(0, $currentQuota - $pax);
-                    $booking->company->update(['quota' => $newQuota]);
-
-                    logUserActivity(
-                        'Company Quota Deducted',
-                        "Company '{$booking->company->company_name}' quota deducted by {$pax} on Booking #{$booking->booking_number} Final Approval (Remaining Quota: {$newQuota})",
-                        $booking->company_id,
-                        'Company'
-                    );
-
-                    sendAppNotification(
-                        'Booking Approved!',
-                        "Your Booking #{$booking->booking_number} has received final approval from Administrator.",
-                        route('booking.show', $booking->id),
-                        'success',
-                        'mdi-check-decagram-outline',
-                        false,
-                        $booking->company_id
-                    );
-                }
-
-                return redirect()->back()->with('success', 'Booking approved by Admin! Company quota deducted.');
-            }
-        }
-
-        // Handle Rejection / Cancellation / Pending reset
-        if (in_array($requestedStatus, ['rejected', 'cancelled', 'pending', 'submitted'])) {
-            // Restore quota if previously final approved
-            if ($booking->is_final_approved && in_array($requestedStatus, ['rejected', 'cancelled']) && $booking->company_id && $booking->company) {
-                $pax = $booking->no_of_pax ?? 1;
-                $currentQuota = $booking->company->quota ?? 0;
-                $newQuota = $currentQuota + $pax;
-                $booking->company->update(['quota' => $newQuota]);
-            }
-
-            if (in_array($requestedStatus, ['rejected', 'cancelled', 'pending'])) {
-                $booking->is_first_approved = 0;
-                $booking->is_final_approved = 0;
-                $booking->first_approved_by = null;
-                $booking->first_approved_at = null;
-            }
-
-            $booking->status = $requestedStatus;
-            $booking->save();
-
-            // Desync transactions from Account Panel ledger
-            $bookingTxns = Transaction::where('booking_id', $booking->id)->get();
-            foreach ($bookingTxns as $bTxn) {
-                \App\Services\LedgerSyncService::deleteSyncedLedgerEntry($bTxn);
-            }
-
-            logUserActivity(
-                'Booking Status Changed',
-                "Booking #{$booking->booking_number} status changed from '{$previousStatus}' to '{$requestedStatus}'",
-                $booking->id,
-                'Booking',
-                $booking->company_id
-            );
-
-            return redirect()->back()->with('success', 'Booking status updated to ' . ucfirst($requestedStatus));
-        }
-
-        return redirect()->back()->with('error', 'Invalid status selected.');
-    }
-
     public function trash()
     {
-        $query = Booking::onlyTrashed()->with(['client', 'company']);
-        if (isCompanyUser()) {
-            $query->where('company_id', getAuthCompanyId());
-        }
-        $bookings = $query->latest()->get();
+        $this->authorize('booking_trash_view');
+        $bookings = Booking::onlyTrashed()->with(['client', 'company'])->latest()->get();
         return view('booking.trash', compact('bookings'));
     }
 
     public function restore($id)
     {
+        $this->authorize('booking_restore');
         $booking = Booking::onlyTrashed()->with(['client', 'company'])->findOrFail($id);
-        $this->authorizeBookingAccess($booking);
         $booking->restore();
-
-        // If approved booking is restored, re-deduct company quota
-        if (in_array($booking->status, ['approved', 'confirmed']) && $booking->company_id && $booking->company) {
-            $pax = $booking->no_of_pax ?? 1;
-            $currentQuota = $booking->company->quota ?? 0;
-            $newQuota = max(0, $currentQuota - $pax);
-            $booking->company->update(['quota' => $newQuota]);
-        }
 
         logUserActivity(
             'Booking Restored',
             'Client: ' . ($booking->client->name ?? $booking->company->name ?? 'N/A') . ' | Package: ' . $booking->package_type,
             $booking->id,
-            'Booking',
-            $booking->company_id
+            'Booking'
         );
 
         return redirect()->route('booking.index')->with('success', 'Booking restored.');
@@ -1913,7 +1385,6 @@ class BookingController extends Controller
 
     public function agreement(Booking $booking)
     {
-        $this->authorizeBookingAccess($booking);
         $booking->load(['client', 'company', 'persons', 'hotels', 'transports', 'visas']);
         return view('booking.agreement', compact('booking'));
     }
@@ -1921,355 +1392,101 @@ class BookingController extends Controller
     public function saveAgreementSignature(Request $request)
     {
         $booking = Booking::findOrFail($request->booking_id);
-        $this->authorizeBookingAccess($booking);
 
         $signature = str_replace('data:image/png;base64,', '', $request->signature);
         $signature = str_replace(' ', '+', $signature);
 
-        $relDir = 'assets/uploads/signatures';
-        $sigDir = public_path($relDir);
-        if (!file_exists($sigDir)) {
-            @mkdir($sigDir, 0777, true);
-        }
+        $fileName = 'signatures/' . uniqid() . '.png';
 
-        $fileName = $relDir . '/' . uniqid() . '.png';
-        file_put_contents(public_path($fileName), base64_decode($signature));
+        Storage::disk('public')->put($fileName, base64_decode($signature));
 
         $booking->update(['agreement_signature' => $fileName]);
-
-        logUserActivity(
-            'Agreement Signature Submitted',
-            "Booking #{$booking->booking_number} digital agreement signature saved",
-            $booking->id,
-            'Booking',
-            $booking->company_id
-        );
 
         return response()->json(['success' => true, 'path' => $fileName]);
     }
 
     public function voucher(Booking $booking)
     {
-        $this->authorizeBookingAccess($booking);
-        $booking->load(['client', 'company', 'persons', 'hotels']);
-        return view('booking.voucher', compact('booking'));
-    }
-
-    public function pdf($id)
-    {
-        $booking = Booking::with([
-            'package.maktabAddress',
+        $this->authorize('booking_show');
+        $booking->load([
             'client',
-            'company.emails',
-            'company.contactNumbers',
             'company.addresses',
-            'company.banks',
+            'company.contactNumbers',
+            'company.emails',
+            'company.licenses',
+            'package.accommodations',
+            'package.transports',
+            'package.transportFlights',
             'persons',
             'hotels',
             'transports',
-            'visas',
-            'transactions'
-        ])->findOrFail($id);
-        $this->authorizeBookingAccess($booking);
-
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('booking.pdf', compact('booking'));
-        $pdf->setPaper('a4', 'portrait');
-
-        $fileName = 'Booking-Confirmation-' . ($booking->booking_number ?? ('BK-' . $booking->id)) . '.pdf';
-
-        if (request()->has('stream')) {
-            return $pdf->stream($fileName);
-        }
-
-        return $pdf->download($fileName);
+            'visas'
+        ]);
+        return view('booking.voucher', compact('booking'));
     }
 
-    public function downloadDocument($bookingId, $personId, $field)
+    /**
+     * Delete a single person from booking (e.g. from booking details)
+     */
+    public function deletePerson($bookingId, $personId)
     {
-        $booking = Booking::with(['persons', 'client'])->findOrFail($bookingId);
-        $this->authorizeBookingAccess($booking);
+        $booking = Booking::findOrFail($bookingId);
+        $person = \App\Models\BookingPerson::where('booking_id', $booking->id)->where('id', $personId)->firstOrFail();
 
-        $filePath = null;
-        $hajiName = 'Haji';
+        if ($booking->persons()->count() <= 1) {
+            return back()->with('error', 'Cannot remove passenger: A booking must have at least one passenger.');
+        }
 
-        if ($personId == 0) {
-            $filePath = $booking->$field;
-            $hajiName = $booking->client ? $booking->client->name : ($booking->given_name ?? 'Client');
-        } else {
-            $person = $booking->persons->where('id', $personId)->first();
-            if ($person) {
-                $filePath = $person->$field;
-                $hajiName = $person->full_name ?? ($person->given_name ?? 'Passenger');
+        $personName = $person->full_name;
+
+        // Clean up child allocations and linked records for this person
+        \App\Models\BookingPersonRoomAllocation::where('booking_person_id', $person->id)->delete();
+        \App\Models\PersonDocument::where('person_id', $person->id)->delete();
+        \App\Models\HajiGroupPerson::where('booking_person_id', $person->id)->delete();
+        \App\Models\QurbaniBatchHajji::where('booking_person_id', $person->id)->delete();
+
+        $person->delete();
+
+        // Update pax count
+        $newPax = max(1, $booking->persons()->count());
+        $booking->no_of_pax = $newPax;
+
+        // Sanitize room_breakdown so room sharing sum does not exceed newPax
+        if (!empty($booking->room_breakdown) && is_array($booking->room_breakdown)) {
+            $rb = $booking->room_breakdown;
+            $rbKeys = ['c_double_pax', 'c_triple_pax', 'c_quad_pax', 'a_double_pax', 'a_triple_pax', 'a_quad_pax'];
+            $rbTotal = 0;
+            foreach ($rbKeys as $k) {
+                $rbTotal += (int) ($rb[$k] ?? 0);
             }
-        }
-
-        if (!$filePath) {
-            return redirect()->back()->with('error', 'No document found for download.');
-        }
-
-        $fullPath = resolveFilePath($filePath);
-        if (!$fullPath || !file_exists($fullPath)) {
-            return redirect()->back()->with('error', 'Document file does not exist on server.');
-        }
-
-        $extension = pathinfo($fullPath, PATHINFO_EXTENSION);
-        $cleanHajiName = \Illuminate\Support\Str::slug($hajiName, '_');
-        $cleanBookingNumber = \Illuminate\Support\Str::slug($booking->booking_number ?? ('BK-' . $booking->id), '_');
-        $cleanField = \Illuminate\Support\Str::slug($field, '_');
-
-        $downloadFileName = "{$cleanBookingNumber}_{$cleanHajiName}_{$cleanField}.{$extension}";
-
-        return response()->download($fullPath, $downloadFileName);
-    }
-
-    public function downloadZip($bookingId)
-    {
-        $booking = Booking::with(['persons', 'client', 'hotels', 'transports', 'visas'])->findOrFail($bookingId);
-        $this->authorizeBookingAccess($booking);
-        $bookingNumber = $booking->booking_number ?? ('BK-' . $booking->id);
-
-        $zipFileName = \Illuminate\Support\Str::slug($bookingNumber, '_') . '_documents.zip';
-        $zipPath = storage_path('app/public/' . $zipFileName);
-
-        $zip = new \ZipArchive();
-        if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            return redirect()->back()->with('error', 'Could not create zip archive.');
-        }
-
-        $fields = [
-            'cnic_front'          => 'CNIC_Front',
-            'cnic_back'           => 'CNIC_Back',
-            'passport_photo'      => 'Passport_First_Page',
-            'photo'               => 'Haji_Picture',
-            'medical_certificate' => 'Medical_Certificate',
-            'flight_attachment'   => 'Flight_Ticket',
-        ];
-
-        $filesAdded = 0;
-
-        // Main booking files
-        $clientName = $booking->client ? $booking->client->name : 'Client';
-        foreach ($fields as $field => $label) {
-            if (!empty($booking->$field)) {
-                $fullPath = resolveFilePath($booking->$field);
-                if ($fullPath && file_exists($fullPath)) {
-                    $ext = pathinfo($fullPath, PATHINFO_EXTENSION);
-                    $inZipName = \Illuminate\Support\Str::slug($bookingNumber, '_') . '_' . \Illuminate\Support\Str::slug($clientName, '_') . '_' . $label . '.' . $ext;
-                    $zip->addFile($fullPath, $inZipName);
-                    $filesAdded++;
-                }
-            }
-        }
-
-        // Passenger documents
-        foreach ($booking->persons as $index => $person) {
-            $pName = $person->full_name ?? ($person->given_name ?? ('Passenger_' . ($index + 1)));
-            foreach (['cnic_front', 'cnic_back', 'passport_photo', 'photo', 'medical_certificate'] as $field) {
-                if (!empty($person->$field)) {
-                    $fullPath = resolveFilePath($person->$field);
-                    if ($fullPath && file_exists($fullPath)) {
-                        $ext = pathinfo($fullPath, PATHINFO_EXTENSION);
-                        $label = $fields[$field] ?? $field;
-                        $inZipName = \Illuminate\Support\Str::slug($bookingNumber, '_') . '_' . \Illuminate\Support\Str::slug($pName, '_') . '_' . $label . '.' . $ext;
-                        $zip->addFile($fullPath, $inZipName);
-                        $filesAdded++;
+            if ($rbTotal > $newPax) {
+                $excess = $rbTotal - $newPax;
+                foreach ($rbKeys as $k) {
+                    if ($excess <= 0) break;
+                    $val = (int) ($rb[$k] ?? 0);
+                    if ($val > 0) {
+                        $sub = min($val, $excess);
+                        $rb[$k] = (string) ($val - $sub);
+                        $excess -= $sub;
                     }
                 }
+                $booking->room_breakdown = $rb;
             }
         }
 
-        // Hotel Vouchers
-        foreach ($booking->hotels as $index => $hotel) {
-            if (!empty($hotel->hotel_voucher)) {
-                $fullPath = resolveFilePath($hotel->hotel_voucher);
-                if ($fullPath && file_exists($fullPath)) {
-                    $ext = pathinfo($fullPath, PATHINFO_EXTENSION);
-                    $hName = $hotel->hotel_name ?? ('Hotel_' . ($index + 1));
-                    $inZipName = \Illuminate\Support\Str::slug($bookingNumber, '_') . '_Hotel_Voucher_' . \Illuminate\Support\Str::slug($hName, '_') . '.' . $ext;
-                    $zip->addFile($fullPath, $inZipName);
-                    $filesAdded++;
-                }
-            }
+        // Recalculate total if package cost is set
+        if (!empty($booking->package_cost) && $booking->package_cost > 0) {
+            $total = ($booking->package_cost * $newPax)
+                + ($booking->visa_charges ?? 0)
+                + ($booking->flight_charges ?? 0)
+                + ($booking->other_charges ?? 0)
+                + ($booking->qurbani_charges ?? 0)
+                - ($booking->discount ?? 0);
+            $booking->total_amount = $total;
+            $booking->balance = $total - ($booking->total_received ?? 0);
         }
+        $booking->save();
 
-        // Transport Tickets
-        foreach ($booking->transports as $index => $transport) {
-            if (!empty($transport->transport_ticket)) {
-                $fullPath = resolveFilePath($transport->transport_ticket);
-                if ($fullPath && file_exists($fullPath)) {
-                    $ext = pathinfo($fullPath, PATHINFO_EXTENSION);
-                    $rName = $transport->route ?? ('Transport_' . ($index + 1));
-                    $inZipName = \Illuminate\Support\Str::slug($bookingNumber, '_') . '_Transport_Ticket_' . \Illuminate\Support\Str::slug($rName, '_') . '.' . $ext;
-                    $zip->addFile($fullPath, $inZipName);
-                    $filesAdded++;
-                }
-            }
-        }
-
-        // Visa Attachments
-        foreach ($booking->visas as $index => $visa) {
-            if (!empty($visa->visa_attachment)) {
-                $fullPath = resolveFilePath($visa->visa_attachment);
-                if ($fullPath && file_exists($fullPath)) {
-                    $ext = pathinfo($fullPath, PATHINFO_EXTENSION);
-                    $vName = $visa->given_name ?? ($visa->passport_number ?? ('Visa_' . ($index + 1)));
-                    $inZipName = \Illuminate\Support\Str::slug($bookingNumber, '_') . '_Visa_' . \Illuminate\Support\Str::slug($vName, '_') . '.' . $ext;
-                    $zip->addFile($fullPath, $inZipName);
-                    $filesAdded++;
-                }
-            }
-        }
-
-        $zip->close();
-
-        if ($filesAdded === 0) {
-            if (file_exists($zipPath)) {
-                unlink($zipPath);
-            }
-            return redirect()->back()->with('error', 'No document files found to download for this booking.');
-        }
-
-        return response()->download($zipPath)->deleteFileAfterSend(true);
-    }
-
-    private function sanitizeInput($data)
-    {
-        if (is_array($data)) {
-            foreach ($data as $key => $value) {
-                $data[$key] = $this->sanitizeInput($value);
-            }
-            return $data;
-        }
-        return ($data === '' || $data === 'null') ? null : $data;
-    }
-
-    /**
-     * Auto-sync or create App User account for Booking Person with default password '123456'.
-     */
-    protected function syncPersonAppAccount(array $personData, Booking $booking)
-    {
-        if (empty($personData['email'])) {
-            return;
-        }
-
-        try {
-            $email = strtolower(trim($personData['email']));
-            $user = \App\Models\AppPanel\User::firstOrNew(['email' => $email]);
-
-            $fullName = $personData['full_name'] ?? null;
-            if (empty($fullName)) {
-                $given = $personData['given_name'] ?? '';
-                $sur   = $personData['surname'] ?? '';
-                $fullName = trim($sur . ' ' . $given);
-            }
-            
-            $user->name = !empty($fullName) ? $fullName : ($user->name ?? 'Pilgrim');
-            if (!$user->exists || empty($user->password)) {
-                $user->password = '123456';
-            }
-            if (!empty($personData['phone'])) {
-                $user->phone = $personData['phone'];
-            }
-            if (!empty($personData['cnic'])) {
-                $user->cnic = $personData['cnic'];
-            }
-            if (!empty($personData['passport_number'])) {
-                $user->passport = $personData['passport_number'];
-            }
-            if (!empty($booking->company_id)) {
-                $user->hgo_id = $booking->company_id;
-            }
-            $user->user_type = 'client';
-            $user->role = 'user';
-            $user->status = 'active';
-            $user->email_verified_at = $user->email_verified_at ?: now();
-            $user->save();
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning("Failed to auto-sync app account for {$personData['email']}: " . $e->getMessage());
-        }
-    }
-
-    /**
-     * Validate against duplicate passengers within the form and across existing active bookings for the season/year.
-     *
-     * @param array $persons
-     * @param int|string|null $bookingYear
-     * @param int|null $excludeBookingId
-     * @return string|null Error message if duplicate found, null otherwise
-     */
-    protected function checkDuplicatePassengers(array $persons, $bookingYear = null, $excludeBookingId = null): ?string
-    {
-        $seenPassports = [];
-        $seenCnics = [];
-
-        foreach ($persons as $idx => $person) {
-            $passport = strtoupper(trim((string)($person['passport_number'] ?? '')));
-            $rawCnic = preg_replace('/[^0-9]/', '', (string)($person['cnic'] ?? ''));
-            $given = trim((string)($person['given_name'] ?? ''));
-            $sur = trim((string)($person['surname'] ?? ''));
-            $paxName = trim($given . ' ' . $sur) ?: ('Passenger ' . ($idx + 1));
-
-            // 1. Check duplicate within the same submitted request
-            if (!empty($passport)) {
-                if (isset($seenPassports[$passport])) {
-                    return "Duplicate entry detected! Passport '{$passport}' ({$paxName}) is entered multiple times in this booking.";
-                }
-                $seenPassports[$passport] = $paxName;
-            }
-
-            if (!empty($rawCnic) && strlen($rawCnic) >= 5) {
-                if (isset($seenCnics[$rawCnic])) {
-                    return "Duplicate entry detected! CNIC '{$person['cnic']}' ({$paxName}) is entered multiple times in this booking.";
-                }
-                $seenCnics[$rawCnic] = $paxName;
-            }
-
-            // 2. Check duplicate across existing active bookings in database
-            if (!empty($passport)) {
-                $existingPerson = \App\Models\BookingPerson::whereRaw('UPPER(TRIM(passport_number)) = ?', [$passport])
-                    ->whereHas('booking', function ($q) use ($bookingYear, $excludeBookingId) {
-                        $q->whereNotIn('status', ['rejected', 'cancelled']);
-                        if (!empty($bookingYear)) {
-                            $q->where('package_year', $bookingYear);
-                        }
-                        if ($excludeBookingId) {
-                            $q->where('id', '!=', $excludeBookingId);
-                        }
-                    })
-                    ->with('booking')
-                    ->first();
-
-                if ($existingPerson && $existingPerson->booking) {
-                    $bNum = $existingPerson->booking->booking_number ?? ('#' . $existingPerson->booking->id);
-                    $bStatus = ucfirst(str_replace('_', ' ', $existingPerson->booking->status));
-                    $pName = $existingPerson->full_name ?: trim(($existingPerson->given_name ?? '') . ' ' . ($existingPerson->surname ?? ''));
-                    return "Duplicate entry detected! Passenger '{$pName}' with Passport '{$passport}' is already booked under Booking #{$bNum} (Status: {$bStatus}).";
-                }
-            }
-
-            if (!empty($rawCnic) && strlen($rawCnic) >= 5) {
-                $existingPersonByCnic = \App\Models\BookingPerson::whereRaw("REPLACE(REPLACE(cnic, '-', ''), ' ', '') = ?", [$rawCnic])
-                    ->whereHas('booking', function ($q) use ($bookingYear, $excludeBookingId) {
-                        $q->whereNotIn('status', ['rejected', 'cancelled']);
-                        if (!empty($bookingYear)) {
-                            $q->where('package_year', $bookingYear);
-                        }
-                        if ($excludeBookingId) {
-                            $q->where('id', '!=', $excludeBookingId);
-                        }
-                    })
-                    ->with('booking')
-                    ->first();
-
-                if ($existingPersonByCnic && $existingPersonByCnic->booking) {
-                    $bNum = $existingPersonByCnic->booking->booking_number ?? ('#' . $existingPersonByCnic->booking->id);
-                    $bStatus = ucfirst(str_replace('_', ' ', $existingPersonByCnic->booking->status));
-                    $pName = $existingPersonByCnic->full_name ?: trim(($existingPersonByCnic->given_name ?? '') . ' ' . ($existingPersonByCnic->surname ?? ''));
-                    return "Duplicate entry detected! Passenger '{$pName}' with CNIC '{$person['cnic']}' is already booked under Booking #{$bNum} (Status: {$bStatus}).";
-                }
-            }
-        }
-
-        return null;
+        return back()->with('success', "Passenger {$personName} removed from booking successfully.");
     }
 }

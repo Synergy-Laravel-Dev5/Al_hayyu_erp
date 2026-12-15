@@ -217,7 +217,7 @@
 
             // ── Sheet 1: Arrival Groups Summary ──
             const summaryRows = [
-                ["AL-AFUW MUNAZZAM - ARRIVAL GROUPS REPORT"],
+                ["Al-Hayyu Munazzam - ARRIVAL GROUPS REPORT"],
                 ["Generated On:", new Date().toLocaleString()],
                 [],
                 ["#", "Group Name", "Company", "Airline", "Flight No", "Flight Date", "Flight Time", "PNR", "Sector Route", "Passengers"]
@@ -260,7 +260,7 @@
 
             // ── Sheet 2: All Passengers Detail ──
             const paxRows = [
-                ["AL-AFUW MUNAZZAM - ARRIVAL PASSENGERS MANIFEST"],
+                ["Al-Hayyu Munazzam - ARRIVAL PASSENGERS MANIFEST"],
                 ["Generated On:", new Date().toLocaleString()],
                 [],
                 ["#", "Group Name", "Passenger Name", "City", "CNIC / ID", "Passport Number", "Phone Number", "Booking Reference", "Company"]
@@ -331,7 +331,7 @@
             doc.setTextColor(255, 255, 255);
             doc.setFontSize(16);
             doc.setFont(undefined, 'bold');
-            doc.text("AL-AFUW MUNAZZAM - ARRIVAL GROUPS REPORT", 14, 11);
+            doc.text("Al-Hayyu Munazzam - ARRIVAL GROUPS REPORT", 14, 11);
             doc.setFontSize(9);
             doc.setFont(undefined, 'normal');
             doc.text("VIP Airport Arrival Manifests Summary", 14, 18);

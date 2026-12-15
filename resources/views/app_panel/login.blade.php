@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Log In | Al-Afuw Munazzam App Panel</title>
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo/logo.png') }}">
+    <title>Log In | Al-Hayyu Munazzam App Panel</title>
+    <link rel="shortcut icon" href="{{ asset('assets/images/al_hayyu.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -236,12 +236,12 @@
     <div class="login-card">
         <div class="logo-wrap">
             <a href="{{ url('/') }}">
-                <img src="{{ asset('assets/images/logo/logo.png') }}" alt="Al-Afuw Munazzam">
+                <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Al-Hayyu Munazzam">
             </a>
         </div>
         <div class="title-wrap">
             <h2>App Admin Panel</h2>
-            <p>Al-Afuw Munazzam</p>
+            <p>Al-Hayyu Munazzam</p>
         </div>
 
         @if (session('success'))
@@ -305,7 +305,7 @@
         </form>
 
         <div class="footer-text">
-            &copy; {{ date('Y') }} Al-Afuw Munazzam.<br>All Rights Reserved.
+            &copy; {{ date('Y') }} Al-Hayyu Munazzam.<br>All Rights Reserved.
         </div>
     </div>
 

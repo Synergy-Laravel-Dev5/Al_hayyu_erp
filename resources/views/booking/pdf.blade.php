@@ -100,7 +100,7 @@
 <body>
 
 @php
-    $alAfuwLogoPath = public_path('assets/images/logo/logo.png');
+    $alAfuwLogoPath = public_path('assets/images/al_hayyu.png');
     if (!file_exists($alAfuwLogoPath)) {
         $alAfuwLogoPath = public_path('assets/images/logo.png');
     }
@@ -151,7 +151,7 @@
         </table>
     </div>
 
-    <!-- 1. Header Box (Al-Afuw Official Branding) -->
+    <!-- 1. Header Box (Al-Hayyu Official Branding) -->
     <table class="bordered-table" style="border: 0.75pt solid #000000; margin-bottom: 0;">
         <tr>
             <td style="width: 20%; text-align: center; vertical-align: middle; padding: 4px; border: none;">
@@ -160,7 +160,7 @@
                 @endif
             </td>
             <td style="width: 80%; text-align: center; vertical-align: middle; padding: 3px; border: none;">
-                <div style="font-size: 11pt; font-weight: bold; color: #001030; line-height: 1.15;">AL-AFUW MUNAZZAM PRIVATE LIMITED</div>
+                <div style="font-size: 11pt; font-weight: bold; color: #001030; line-height: 1.15;">Al-Hayyu Munazzam PRIVATE LIMITED</div>
                 <div style="font-size: 7.8pt; color: #111111; margin-top: 1px;">Approved Hajj & Umrah Tour Operator — Hajj {{ $booking->package_year ?? '2027' }}</div>
                 <div style="font-size: 9pt; font-weight: bold; color: #000000; margin-top: 2px;">Pilgrim Booking Application & Details Form</div>
             </td>
@@ -195,7 +195,7 @@
                 </td>
                 <td style="width: 25%; padding: 2.5px 5px; border-right: 0.5pt solid #cccccc; border-bottom: 0.5pt solid #cccccc;">
                     <span class="lbl">Organiser / Company Name</span>
-                    <span class="val-bold" style="color: #001030;">{{ $booking->company->company_name ?? ($booking->client->name ?? 'Al-Afuw Munazzam') }}</span>
+                    <span class="val-bold" style="color: #001030;">{{ $booking->company->company_name ?? ($booking->client->name ?? 'Al-Hayyu Munazzam') }}</span>
                 </td>
                 <td style="width: 25%; padding: 2.5px 5px; border-right: 0.5pt solid #cccccc; border-bottom: 0.5pt solid #cccccc;">
                     <span class="lbl">Group ID / Booking #</span>
@@ -477,7 +477,7 @@
                 </td>
                 <td style="width: 50%; padding: 2.5px 5px; border-bottom: 0.5pt solid #cccccc;">
                     <span class="lbl">Munazzam / Organization Details</span>
-                    <span class="val-bold">{{ strtoupper($booking->company->company_name ?? ($booking->company->name ?? 'AL-AFUW MUNAZZAM PRIVATE LIMITED')) }}</span>
+                    <span class="val-bold">{{ strtoupper($booking->company->company_name ?? ($booking->company->name ?? 'Al-Hayyu Munazzam PRIVATE LIMITED')) }}</span>
                     <span style="font-size: 5.5pt; color: #444444; display: block; margin-top: 1px;">{{ strtoupper($booking->company->email ?? ($booking->company->emails->first()->email ?? 'STT.HAJJ@GMAIL.COM')) }}</span>
                 </td>
             </tr>

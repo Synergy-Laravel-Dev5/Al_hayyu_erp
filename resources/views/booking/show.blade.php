@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Booking — {{ $booking->client->name ?? 'N/A' }} | Al-Afuw Munazzam</title>
+    <title>Booking — {{ $booking->client->name ?? 'N/A' }} | Al-Hayyu Munazzam</title>
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@300;400;500;600&display=swap"
         rel="stylesheet">
@@ -1121,11 +1121,11 @@
 
                 <div class="hero-logo-wrap">
                     <div class="logo-img-box">
-                        <img src="{{ asset('assets/images/logo/logo.png') }}" alt="Al-Afuw Munazzam"
+                        <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Al-Hayyu Munazzam"
                             onerror="this.src='{{ asset('assets/images/logo-light.png') }}'">
                     </div>
                     <div class="logo-text-wrap">
-                        <div class="logo-name">Al-Afuw Munazzam</div>
+                        <div class="logo-name">Al-Hayyu Munazzam</div>
                         <div class="logo-sub">Booking Detail</div>
                     </div>
                 </div>

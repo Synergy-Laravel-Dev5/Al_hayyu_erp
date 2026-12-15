@@ -3,11 +3,11 @@
 
 <head>
     <meta charset="utf-8" />
-    <title>Login | Al-Afuw Munazzam</title>
+    <title>Login | Al-Hayyu Munazzam</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta content="Login | Munazzam Accounts" name="description" />
-    <meta content="Al-Afuw Munazzam" name="author" />
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo/logo.png') }}">
+    <meta content="Al-Hayyu Munazzam" name="author" />
+    <link rel="shortcut icon" href="{{ asset('assets/images/al_hayyu.png') }}">
     <link href="{{ asset('assets/css/bootstrap.min.css') }}" id="bootstrap-style" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/app.min.css') }}" id="app-style" rel="stylesheet" type="text/css" />

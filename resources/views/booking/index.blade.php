@@ -664,7 +664,7 @@
 
             // ── Sheet 3: Financial Summary ──
             const summaryData = [
-                ["AL-AFUW MUNAZZAM - BOOKINGS REPORT SUMMARY"],
+                ["Al-Hayyu Munazzam - BOOKINGS REPORT SUMMARY"],
                 [],
                 ["Export Date", new Date().toLocaleString()],
                 ["Total Bookings Exported", exportList.length],
@@ -704,7 +704,7 @@
                 const wb = XLSX.utils.book_new();
 
                 const details = [
-                    ["AL-AFUW MUNAZZAM - BOOKING DETAIL"],
+                    ["Al-Hayyu Munazzam - BOOKING DETAIL"],
                     [],
                     ["Booking Number", b.booking_number],
                     ["Booking Date", b.date],
@@ -802,7 +802,7 @@
                 // Header Title
                 doc.setFontSize(15);
                 doc.setTextColor(15, 23, 42);
-                doc.text("AL-AFUW MUNAZZAM - BOOKINGS REPORT", 38, 34);
+                doc.text("Al-Hayyu Munazzam - BOOKINGS REPORT", 38, 34);
 
                 doc.setFontSize(8.5);
                 doc.setTextColor(100, 116, 139);

@@ -19,9 +19,17 @@
                     </button>
                 </li>
                 <li class="d-none d-lg-block">
-                    <h5 class="mb-0">
-                        {{ $displayName }}
-                    </h5>
+                    <div class="d-flex align-items-center">
+                        <h5 class="mb-0">
+                            {{ $displayName }}
+                        </h5>
+                        @if ($isCompany)
+                            <span class="badge ms-2 px-2 py-1"
+                                style="background: rgba(94, 158, 71, 0.25); border: 1px solid rgba(118, 184, 82, 0.55); color: #E2F5D8; font-size: 11px; font-weight: 600; border-radius: 999px;">
+                                Cluster: Al-Hayyu Munazzam
+                            </span>
+                        @endif
+                    </div>
                 </li>
             </ul>
 
@@ -163,10 +171,16 @@
 <div class="app-sidebar-menu">
     <div class="h-100" data-simplebar>
         <div id="sidebar-menu">
+            @php
+                $sidebarLogo = ($isCompany && isset($comp) && $comp && $comp->company_logo)
+                    ? asset('storage/' . $comp->company_logo)
+                    : asset('assets/images/al_hayyu.png');
+                $sidebarLogoAlt = ($isCompany && isset($displayName)) ? $displayName : 'Al-Hayyu Munazzam';
+            @endphp
             <div class="logo-box text-center">
                 <a class="logo logo-dark" href="{{ route('dashboard') }}">
                     <span class="logo-lg">
-                        <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Al-Hayyu Munazzam"
+                        <img src="{{ $sidebarLogo }}" alt="{{ $sidebarLogoAlt }}"
                             class="sidebar-logo-full">
                     </span>
                 </a>
@@ -366,7 +380,7 @@
                             <span>Booking</span>
                         </a>
                     </li>
-                    <li class="{{ request()->routeIs('hotel-accommodation.*') ? 'menuitem-active' : '' }}">
+                    {{-- <li class="{{ request()->routeIs('hotel-accommodation.*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('hotel-accommodation.index') }}"
                             class="{{ request()->routeIs('hotel-accommodation.*') ? 'active' : '' }}">
                             <i data-feather="map-pin"></i>
@@ -379,7 +393,7 @@
                             <i data-feather="grid"></i>
                             <span>Room Allocation Hub</span>
                         </a>
-                    </li>
+                    </li> --}}
                     <li class="{{ request()->routeIs('report.care-of-person*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('report.care-of-person') }}"
                             class="{{ request()->routeIs('report.care-of-person*') ? 'active' : '' }}">

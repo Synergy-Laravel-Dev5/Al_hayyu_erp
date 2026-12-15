@@ -147,24 +147,25 @@
         }
 
         .logo-ring {
-            width: 86px;
-            height: 86px;
-            margin: 0 auto 14px;
-            border-radius: 20px;
-            background: rgba(255, 255, 255, 0.96);
-            padding: 10px;
+            width: 210px;
+            height: 112px;
+            margin: 0 auto 16px;
+            border-radius: 22px;
+            background: #FFFFFF;
+            padding: 10px 18px;
             display: flex;
             align-items: center;
             justify-content: center;
             border: 2px solid var(--gold-primary);
-            box-shadow: 0 8px 26px rgba(212, 175, 55, 0.35);
+            box-shadow: 0 12px 34px rgba(212, 175, 55, 0.42),
+                        0 0 0 4px rgba(212, 175, 55, 0.14);
             position: relative;
             z-index: 2;
         }
 
         .logo-ring img {
-            max-width: 100%;
-            max-height: 100%;
+            width: 100%;
+            height: 100%;
             object-fit: contain;
         }
 

@@ -37,46 +37,179 @@
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
     <style>
-        /* ══ Header / Topbar Styling with Al-Hayyu Brand Colors ══ */
-        .topbar-custom {
-            background: linear-gradient(90deg, #003D73 0%, #005293 100%) !important;
-            border-bottom: 2px solid #5E9E47 !important;
+        /* ══ Al-Hayyu Brand Theme: Royal Blue (#005293) + Brand Green (#5E9E47) ══ */
+        :root {
+            --ah-blue-dark: #00264D;
+            --ah-blue: #005293;
+            --ah-green: #5E9E47;
+            --ah-green-light: #76B85C;
         }
 
-        /* ══ Sidebar Active & Hover with Al-Hayyu Logo Colors ══ */
+        /* ══ Header / Topbar Styling ══ */
+        .topbar-custom {
+            background: linear-gradient(90deg, var(--ah-blue-dark) 0%, var(--ah-blue) 65%, #0062B0 100%) !important;
+            border-bottom: 2px solid var(--ah-green) !important;
+            box-shadow: 0 4px 18px rgba(0, 38, 77, 0.18) !important;
+        }
+
+        .topbar-custom .nav-link,
+        .topbar-custom .button-toggle-menu {
+            color: #E2E8F0 !important;
+        }
+
+        .topbar-custom .nav-link:hover,
+        .topbar-custom .button-toggle-menu:hover {
+            color: #FFFFFF !important;
+        }
+
+        /* ══ Sidebar Container & Logo Box (Soft Blue-Mint Brand Gradient) ══ */
+        .app-sidebar-menu {
+            background: linear-gradient(180deg, #F2F7FD 0%, #EEF7F2 55%, #E6F3EC 100%) !important;
+            border-right: 1px solid rgba(0, 82, 147, 0.14) !important;
+            box-shadow: 4px 0 22px rgba(0, 82, 147, 0.06) !important;
+        }
+
+        .app-sidebar-menu .logo-box {
+            background: #FFFFFF !important;
+            border-bottom: 2px solid var(--ah-green) !important;
+            box-shadow: 0 2px 10px rgba(0, 82, 147, 0.06) !important;
+        }
+
+        .app-sidebar-menu .menu-title {
+            color: var(--ah-blue) !important;
+            font-weight: 700 !important;
+            font-size: 11px !important;
+            letter-spacing: 0.08em !important;
+            text-transform: uppercase !important;
+            margin-top: 10px !important;
+        }
+
+        /* ══ Sidebar Links (Single Line, No Wrap, Brand Hover) ══ */
+        #sidebar-menu > ul > li > a {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            color: #0F172A !important;
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
+            margin: 3px 8px !important;
+            padding: 9px 12px !important;
+            border-radius: 10px !important;
+            transition: all 0.2s ease !important;
+        }
+
+        #sidebar-menu > ul > li > a span {
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+
+        #sidebar-menu > ul > li > a svg,
+        #sidebar-menu > ul > li > a i {
+            flex-shrink: 0 !important;
+            color: var(--ah-blue) !important;
+            stroke: var(--ah-blue) !important;
+            transition: all 0.2s ease !important;
+        }
+
         #sidebar-menu > ul > li > a:hover,
-        #sidebar-menu > ul > li > a:focus,
-        #sidebar-menu > ul > li > a.active,
-        #sidebar-menu > ul > li.mm-active > a {
-            background: linear-gradient(135deg, #005293 0%, #5E9E47 100%) !important;
-            color: #ffffff !important;
-            border-radius: 8px;
+        #sidebar-menu > ul > li > a:focus {
+            background: linear-gradient(135deg, rgba(0, 82, 147, 0.1) 0%, rgba(94, 158, 71, 0.14) 100%) !important;
+            color: var(--ah-blue) !important;
+            transform: translateX(4px);
         }
 
         #sidebar-menu > ul > li > a:hover svg,
-        #sidebar-menu > ul > li > a:hover i,
+        #sidebar-menu > ul > li > a:hover i {
+            color: var(--ah-green) !important;
+            stroke: var(--ah-green) !important;
+        }
+
+        #sidebar-menu > ul > li > a.active,
+        #sidebar-menu > ul > li.mm-active > a {
+            background: linear-gradient(135deg, var(--ah-blue) 0%, var(--ah-green) 100%) !important;
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
+            box-shadow: 0 6px 16px rgba(0, 82, 147, 0.25) !important;
+        }
+
         #sidebar-menu > ul > li > a.active svg,
         #sidebar-menu > ul > li > a.active i,
         #sidebar-menu > ul > li.mm-active > a svg,
         #sidebar-menu > ul > li.mm-active > a i {
-            color: #ffffff !important;
-            stroke: #ffffff !important;
+            color: #FFFFFF !important;
+            stroke: #FFFFFF !important;
+        }
+
+        /* ══ Sidebar Sub-menu Links ══ */
+        #sidebar-menu ul li ul.nav-second-level li a {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            color: #334155 !important;
+            font-size: 13px !important;
+            margin: 2px 10px 2px 18px !important;
+            padding: 7px 12px !important;
+            border-radius: 8px !important;
+            transition: all 0.2s ease !important;
+        }
+
+        #sidebar-menu ul li ul.nav-second-level li a svg,
+        #sidebar-menu ul li ul.nav-second-level li a i {
+            width: 15px !important;
+            height: 15px !important;
+            font-size: 15px !important;
+            flex-shrink: 0 !important;
+            color: var(--ah-blue) !important;
+            stroke: var(--ah-blue) !important;
+            transition: all 0.2s ease !important;
         }
 
         #sidebar-menu ul li ul.nav-second-level li a:hover,
         #sidebar-menu ul li ul.nav-second-level li a.active,
         #sidebar-menu ul li ul.nav-second-level li.mm-active > a {
-            color: #005293 !important;
-            background: rgba(94, 158, 71, 0.12) !important;
-            border-radius: 6px;
-            font-weight: 600;
+            color: var(--ah-blue) !important;
+            background: rgba(94, 158, 71, 0.16) !important;
+            border-left: 3px solid var(--ah-green) !important;
+            font-weight: 600 !important;
+            transform: translateX(3px);
         }
 
-        /* ══ Global Primary Buttons with Al-Hayyu Logo Colors ══ */
+        #sidebar-menu ul li ul.nav-second-level li a:hover svg,
+        #sidebar-menu ul li ul.nav-second-level li a:hover i,
+        #sidebar-menu ul li ul.nav-second-level li a.active svg,
+        #sidebar-menu ul li ul.nav-second-level li a.active i,
+        #sidebar-menu ul li ul.nav-second-level li.mm-active > a svg,
+        #sidebar-menu ul li ul.nav-second-level li.mm-active > a i {
+            color: var(--ah-green) !important;
+            stroke: var(--ah-green) !important;
+        }
+
+        /* ══ Global Primary Buttons & Cards ══ */
         .btn-primary {
-            background: linear-gradient(135deg, #005293 0%, #5E9E47 100%) !important;
-            border-color: #005293 !important;
-            color: #ffffff !important;
+            background: linear-gradient(135deg, var(--ah-blue) 0%, var(--ah-green) 100%) !important;
+            border: none !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 4px 12px rgba(0, 82, 147, 0.24) !important;
+            transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(94, 158, 71, 0.32) !important;
+            filter: brightness(1.06);
+        }
+
+        .card {
+            border-radius: 14px !important;
+            border: 1px solid rgba(0, 82, 147, 0.08) !important;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
         }
 
         .btn-primary:hover,

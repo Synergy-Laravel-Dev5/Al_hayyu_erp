@@ -90,8 +90,92 @@
             z-index: 2;
             opacity: 0.09;
             background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-width='1'%3E%3Cpath d='M36 0L45 27L72 36L45 45L36 72L27 45L0 36L27 27Z'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E");
+            animation: latticeDrift 45s linear infinite;
             pointer-events: none;
         }
+
+        @keyframes latticeDrift {
+            0% {
+                background-position: 0 0;
+            }
+            100% {
+                background-position: 144px 144px;
+            }
+        }
+
+        /* Ambient Breathing Golden Aura */
+        .ambient-aura {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 680px;
+            height: 680px;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(19, 107, 77, 0.12) 45%, transparent 70%);
+            z-index: 2;
+            pointer-events: none;
+            animation: auraPulse 7s ease-in-out infinite alternate;
+        }
+
+        @keyframes auraPulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.92);
+                opacity: 0.65;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.12);
+                opacity: 1;
+            }
+        }
+
+        /* Floating Golden Noor Particles */
+        .golden-particles {
+            position: fixed;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .golden-particles span {
+            position: absolute;
+            bottom: -20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #FFF4C8 0%, #D4AF37 60%, transparent 100%);
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.8);
+            opacity: 0;
+            animation: floatNoor linear infinite;
+        }
+
+        @keyframes floatNoor {
+            0% {
+                transform: translateY(0) translateX(0) scale(0.6);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.75;
+            }
+            85% {
+                opacity: 0.55;
+            }
+            100% {
+                transform: translateY(-105vh) translateX(25px) scale(1.15);
+                opacity: 0;
+            }
+        }
+
+        .golden-particles span:nth-child(1)  { left: 8%;  width: 5px; height: 5px; animation-duration: 14s; animation-delay: 0s; }
+        .golden-particles span:nth-child(2)  { left: 18%; width: 7px; height: 7px; animation-duration: 19s; animation-delay: 2s; }
+        .golden-particles span:nth-child(3)  { left: 27%; width: 4px; height: 4px; animation-duration: 12s; animation-delay: 4s; }
+        .golden-particles span:nth-child(4)  { left: 38%; width: 6px; height: 6px; animation-duration: 17s; animation-delay: 1s; }
+        .golden-particles span:nth-child(5)  { left: 49%; width: 8px; height: 8px; animation-duration: 21s; animation-delay: 3s; }
+        .golden-particles span:nth-child(6)  { left: 60%; width: 5px; height: 5px; animation-duration: 15s; animation-delay: 5s; }
+        .golden-particles span:nth-child(7)  { left: 71%; width: 7px; height: 7px; animation-duration: 18s; animation-delay: 2.5s; }
+        .golden-particles span:nth-child(8)  { left: 82%; width: 4px; height: 4px; animation-duration: 13s; animation-delay: 6s; }
+        .golden-particles span:nth-child(9)  { left: 91%; width: 6px; height: 6px; animation-duration: 16s; animation-delay: 1.5s; }
+        .golden-particles span:nth-child(10) { left: 14%; width: 6px; height: 6px; animation-duration: 20s; animation-delay: 7s; }
+        .golden-particles span:nth-child(11) { left: 55%; width: 4px; height: 4px; animation-duration: 14s; animation-delay: 8s; }
+        .golden-particles span:nth-child(12) { left: 76%; width: 6px; height: 6px; animation-duration: 22s; animation-delay: 4.5s; }
 
         /* ============================================
            CENTERED FLOATING GLASS + ARCH CARD
@@ -340,6 +424,12 @@
         <div class="kaaba-backdrop"></div>
         <div class="backdrop-overlay"></div>
         <div class="islamic-lattice"></div>
+        <div class="ambient-aura"></div>
+        <div class="golden-particles" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+        </div>
 
         <div class="login-container">
             <div class="top-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>

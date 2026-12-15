@@ -78,6 +78,29 @@
             padding-top: 10px !important;
         }
 
+        /* ══ Sleek Custom Sidebar Scrollbar ══ */
+        .app-sidebar-menu ::-webkit-scrollbar {
+            width: 5px !important;
+        }
+
+        .app-sidebar-menu ::-webkit-scrollbar-track {
+            background: transparent !important;
+        }
+
+        .app-sidebar-menu ::-webkit-scrollbar-thumb {
+            background: rgba(94, 158, 71, 0.35) !important;
+            border-radius: 10px !important;
+        }
+
+        .app-sidebar-menu ::-webkit-scrollbar-thumb:hover {
+            background: rgba(94, 158, 71, 0.75) !important;
+        }
+
+        .app-sidebar-menu * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(94, 158, 71, 0.35) transparent;
+        }
+
         .app-sidebar-menu {
             border-right: 2px solid var(--ah-green) !important;
             box-shadow: 4px 0 24px rgba(0, 20, 45, 0.22) !important;

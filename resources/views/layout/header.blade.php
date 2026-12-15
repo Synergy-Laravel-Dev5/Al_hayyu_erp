@@ -180,7 +180,7 @@
             <div class="logo-box text-center">
                 <a class="logo logo-dark" href="{{ route('dashboard') }}">
                     <span class="logo-lg">
-                        <img src="{{ $sidebarLogo }}" alt="{{ $sidebarLogoAlt }}"
+                        <img src="{{ asset('assets/images/al_hayyu_white_text.png') }}" alt="Al-Hayyu Munazzam"
                             class="sidebar-logo-full">
                     </span>
                 </a>

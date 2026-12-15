@@ -3,15 +3,15 @@
 
 <head>
     <meta charset="utf-8" />
-    <title>Al-Hayyu Munazzam - Login</title>
+    <title>Al-Hayyu Munazzam - Hajj &amp; Umrah ERP Login</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <link rel="shortcut icon" href="{{ asset('assets/images/al_hayyu.png') }}">
 
-    <!-- Google Font -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- CSS -->
     <link href="{{ asset('assets/css/app.min.css') }}" rel="stylesheet" type="text/css" />
@@ -19,9 +19,14 @@
 
     <style>
         :root {
-            --brand-green: #5E9E47;
-            --brand-blue: #005293;
-            --brand-blue-dark: #003566;
+            --emerald-deep: #041D15;
+            --emerald-rich: #0A3D2E;
+            --emerald-accent: #136B4D;
+            --gold-primary: #D4AF37;
+            --gold-light: #F5E3A8;
+            --gold-dark: #9C7618;
+            --ink-dark: #0F172A;
+            --ink-muted: #64748B;
         }
 
         * {
@@ -35,372 +40,418 @@
             width: 100%;
             min-height: 100vh;
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #FFFFFF;
-            color: #0F172A;
+            background: var(--emerald-deep);
+            color: var(--ink-dark);
             overflow-x: hidden;
         }
 
-        .split-login {
-            display: flex;
+        /* ============================================
+           FULL-SCREEN IMMERSIVE KAABA BACKGROUND
+        ============================================ */
+        .hajj-stage {
+            position: relative;
             min-height: 100vh;
             width: 100%;
-            background: #FFFFFF;
-        }
-
-        /* LEFT: ANIMATED KAABA / HAJJ VISUAL */
-        .split-left {
-            flex: 1.15;
-            position: relative;
-            margin: 14px 0 14px 14px;
-            border-radius: 22px;
-            overflow: hidden;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            padding: 32px 36px;
-            background: #061326;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 18px;
+            overflow: hidden;
         }
 
-        .kaaba-bg-motion {
-            position: absolute;
+        .kaaba-backdrop {
+            position: fixed;
             inset: 0;
             background: url("{{ asset('assets/images/logo/bg.jpg') }}") center center / cover no-repeat;
-            animation: kaabaWalk 26s ease-in-out infinite alternate;
-            transform-origin: center center;
+            animation: slowZoom 30s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        @keyframes slowZoom {
+            0% {
+                transform: scale(1);
+            }
+            100% {
+                transform: scale(1.1);
+            }
+        }
+
+        .backdrop-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(4, 29, 21, 0.58) 0%, rgba(3, 18, 13, 0.88) 75%, rgba(2, 12, 9, 0.96) 100%);
             z-index: 1;
         }
 
-        @keyframes kaabaWalk {
-            0% {
-                transform: scale(1) translate(0, 0);
-            }
-            100% {
-                transform: scale(1.14) translate(0, -1.5%);
-            }
+        .islamic-lattice {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            opacity: 0.09;
+            background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-width='1'%3E%3Cpath d='M36 0L45 27L72 36L45 45L36 72L27 45L0 36L27 27Z'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
         }
 
-        .split-left::after {
+        /* ============================================
+           CENTERED FLOATING GLASS + ARCH CARD
+        ============================================ */
+        .login-container {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .top-bismillah {
+            font-family: 'Amiri', serif;
+            font-size: 1.35rem;
+            color: var(--gold-light);
+            text-align: center;
+            margin-bottom: 16px;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+            letter-spacing: 0.03em;
+        }
+
+        .auth-card {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 28px;
+            border: 1.5px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55),
+                        0 0 40px rgba(212, 175, 55, 0.12);
+            overflow: hidden;
+        }
+
+        /* Islamic Arch / Mihrab Header */
+        .arch-header {
+            background: linear-gradient(160deg, var(--emerald-deep) 0%, var(--emerald-rich) 65%, var(--emerald-accent) 100%);
+            padding: 30px 28px 26px;
+            text-align: center;
+            position: relative;
+            border-bottom: 2px solid var(--gold-primary);
+        }
+
+        .arch-header::after {
             content: "";
             position: absolute;
             inset: 0;
-            background: linear-gradient(
-                180deg,
-                rgba(0, 42, 84, 0.42) 0%,
-                rgba(0, 0, 0, 0.15) 45%,
-                rgba(0, 35, 65, 0.72) 100%
-            );
-            z-index: 2;
+            opacity: 0.1;
+            background-image: url("data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M24 0L30 18L48 24L30 30L24 48L18 30L0 24L18 18Z' fill='none' stroke='%23F5E3A8' stroke-width='1'/%3E%3C/svg%3E");
+            pointer-events: none;
         }
 
-        .left-top,
-        .left-bottom {
-            position: relative;
-            z-index: 3;
-            color: #FFFFFF;
-        }
-
-        .left-brand-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.16);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            font-size: 13px;
-            font-weight: 600;
-            color: #FFFFFF;
-        }
-
-        .left-brand-pill .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #76B852;
-        }
-
-        .left-bottom h2 {
-            font-size: 28px;
-            font-weight: 700;
-            color: #FFFFFF;
-            margin-bottom: 6px;
-            letter-spacing: -0.4px;
-        }
-
-        .left-bottom p {
-            font-size: 14px;
-            color: rgba(255, 255, 255, 0.85);
-            margin-bottom: 0;
-        }
-
-        /* RIGHT: ULTRA-CLEAN MINIMALIST FORM */
-        .split-right {
-            flex: 0.85;
-            min-width: 420px;
+        .logo-ring {
+            width: 86px;
+            height: 86px;
+            margin: 0 auto 14px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.96);
+            padding: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 40px 36px;
-            background: #FFFFFF;
+            border: 2px solid var(--gold-primary);
+            box-shadow: 0 8px 26px rgba(212, 175, 55, 0.35);
+            position: relative;
+            z-index: 2;
         }
 
-        .form-container {
-            width: 100%;
-            max-width: 360px;
-        }
-
-        .alhayyu-brand-logo {
-            display: block;
-            position: static;
-            text-align: center;
-            margin-bottom: 22px;
-            width: 100%;
-            height: auto;
-        }
-
-        .alhayyu-brand-logo img {
-            height: 84px;
-            width: auto;
-            max-width: 220px;
+        .logo-ring img {
+            max-width: 100%;
+            max-height: 100%;
             object-fit: contain;
-            display: inline-block;
         }
 
-        .form-heading {
-            text-align: center;
-            margin-bottom: 28px;
+        .arch-header h1 {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+            position: relative;
+            z-index: 2;
         }
 
-        .form-heading h1 {
-            font-size: 28px;
-            font-weight: 800;
-            color: #0F172A;
-            letter-spacing: -0.5px;
-            margin-bottom: 6px;
+        .arch-header p {
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--gold-light);
+            margin: 0;
+            position: relative;
+            z-index: 2;
         }
 
-        .form-heading p {
-            font-size: 13.5px;
-            color: #64748B;
-            margin-bottom: 0;
+        /* Form Body */
+        .card-body-inner {
+            padding: 30px 30px 26px;
         }
 
-        /* PILL INPUTS LIKE REFERENCE */
+        .input-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #475569;
+            margin-bottom: 7px;
+            padding-left: 2px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94A3B8;
+            pointer-events: none;
+            transition: color 0.2s ease;
+        }
+
         .pill-input {
             width: 100%;
-            height: 52px;
-            border-radius: 999px;
-            border: 1.5px solid transparent;
-            background-color: #F1F4F9;
-            padding: 0 22px;
-            font-size: 14.5px;
+            height: 50px;
+            border-radius: 14px;
+            border: 1.5px solid #E2E8F0;
+            background: #F8FAFC;
+            padding: 0 18px 0 46px;
+            font-size: 0.94rem;
             font-weight: 500;
-            color: #0F172A;
-            transition: all 0.2s ease;
-        }
-
-        .pill-input::placeholder {
-            color: #64748B;
-            font-weight: 500;
-        }
-
-        .pill-input:focus {
-            background-color: #FFFFFF;
-            border-color: var(--brand-blue);
-            box-shadow: 0 0 0 4px rgba(0, 82, 147, 0.10);
+            color: var(--ink-dark);
+            transition: all 0.22s ease;
             outline: none;
         }
 
-        .pill-input.is-invalid {
-            border-color: #DC3545;
+        .pill-input::placeholder {
+            color: #94A3B8;
+            font-weight: 400;
         }
 
-        /* PILL BUTTON */
+        .pill-input:focus {
+            background: #FFFFFF;
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.16);
+        }
+
+        .input-wrapper:focus-within .input-icon {
+            color: var(--emerald-rich);
+        }
+
+        .pill-input.is-invalid {
+            border-color: #EF4444;
+            background: #FEF2F2;
+        }
+
+        .toggle-pw-btn {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            padding: 6px;
+            color: #64748B;
+            cursor: pointer;
+            z-index: 10;
+            border-radius: 8px;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+
+        .toggle-pw-btn:hover {
+            color: var(--emerald-rich);
+            background: rgba(10, 61, 46, 0.06);
+        }
+
         .pill-btn {
             width: 100%;
             height: 52px;
-            border-radius: 999px;
             border: none;
-            background: linear-gradient(135deg, var(--brand-blue) 0%, var(--brand-green) 100%);
-            color: #FFFFFF;
-            font-size: 15px;
-            font-weight: 700;
-            letter-spacing: 0.2px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold-primary) 50%, #E5C158 100%);
+            color: var(--emerald-deep);
+            font-size: 0.98rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
             cursor: pointer;
-            box-shadow: 0 10px 24px rgba(0, 82, 147, 0.22);
-            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 10px 24px rgba(212, 175, 55, 0.35);
+            transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.22s ease;
         }
 
-        .pill-btn:hover {
-            background: linear-gradient(135deg, var(--brand-blue-dark) 0%, #4E8A39 100%);
-            color: #FFFFFF;
-            transform: translateY(-1.5px);
-            box-shadow: 0 14px 28px rgba(0, 82, 147, 0.30);
+        .pill-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 30px rgba(212, 175, 55, 0.48);
+            filter: brightness(1.04);
         }
 
-        .pill-btn:active {
+        .pill-btn:active:not(:disabled) {
             transform: translateY(0);
         }
 
+        .pill-btn:disabled {
+            opacity: 0.75;
+            cursor: not-allowed;
+        }
+
         .alert {
-            border-radius: 14px;
-            font-size: 13px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            padding: 11px 14px;
             margin-bottom: 18px;
         }
 
-        .copyright-text {
+        .bottom-footer {
+            margin-top: 18px;
             text-align: center;
-            margin-top: 26px;
-            font-size: 12px;
-            color: #94A3B8;
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.72);
         }
 
-        /* RESPONSIVE */
-        @media (max-width: 960px) {
-            .split-login {
-                flex-direction: column;
-            }
+        .bottom-footer strong {
+            color: var(--gold-light);
+            font-weight: 600;
+        }
 
-            .split-left {
-                margin: 12px 12px 0 12px;
-                min-height: 240px;
-                flex: none;
-            }
-
-            .split-right {
-                min-width: 100%;
-                padding: 36px 24px;
+        @media (max-width: 480px) {
+            .card-body-inner {
+                padding: 24px 20px 22px;
             }
         }
     </style>
 </head>
 
 <body>
+    <div class="hajj-stage">
+        <div class="kaaba-backdrop"></div>
+        <div class="backdrop-overlay"></div>
+        <div class="islamic-lattice"></div>
 
-    <div class="split-login">
+        <div class="login-container">
+            <div class="top-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
 
-        <!-- LEFT: ANIMATED HAJJ / KAABA VISUAL -->
-        <div class="split-left">
-            <div class="kaaba-bg-motion"></div>
-
-            <div class="left-top">
-                <span class="left-brand-pill">
-                    <span class="dot"></span>
-                    Al-Hayyu Munazzam (Pvt) Ltd
-                </span>
-            </div>
-
-            <div class="left-bottom">
-                <h2>Your Journey. Our Commitment.</h2>
-                <p>Divine Trust &bull; Hajj Operations &amp; ERP Portal</p>
-            </div>
-        </div>
-
-        <!-- RIGHT: CLEAN MINIMALIST FORM -->
-        <div class="split-right">
-            <div class="form-container">
-
-                <div class="alhayyu-brand-logo">
-                    <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Al-Hayyu Munazzam">
+            <div class="auth-card">
+                <div class="arch-header">
+                    <div class="logo-ring">
+                        <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Al-Hayyu Munazzam Logo">
+                    </div>
+                    <h1>Al-Hayyu Munazzam</h1>
+                    <p>Hajj &amp; Umrah ERP Portal</p>
                 </div>
 
-                <div class="form-heading">
-                    <h1>Log in</h1>
-                    <p>Sign in to Al-Hayyu Munazzam ERP</p>
-                </div>
+                <div class="card-body-inner">
+                    @if (session('error'))
+                        <div class="alert alert-danger">
+                            {{ session('error') }}
+                        </div>
+                    @endif
 
-                @if (session('error'))
-                    <div class="alert alert-danger">
-                        {{ session('error') }}
-                    </div>
-                @endif
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul class="mb-0 ps-3">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
 
-                @if ($errors->any())
-                    <div class="alert alert-danger">
-                        <ul class="mb-0">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+                    @if (session('success'))
+                        <div class="alert alert-success">
+                            {{ session('success') }}
+                        </div>
+                    @endif
 
-                @if (session('success'))
-                    <div class="alert alert-success">
-                        {{ session('success') }}
-                    </div>
-                @endif
+                    <form method="POST" action="{{ route('login.post') }}" id="loginForm">
+                        @csrf
 
-                <form method="POST" action="{{ route('login.post') }}" id="loginForm">
-                    @csrf
-
-                    <!-- EMAIL -->
-                    <div class="mb-3">
-                        <input type="text" id="email" name="email"
-                            class="pill-input @error('email') is-invalid @enderror"
-                            value="{{ old('email') }}" required placeholder="Email">
-
-                        @error('email')
-                            <span class="invalid-feedback d-block ps-3">
-                                {{ $message }}
-                            </span>
-                        @enderror
-                    </div>
-
-                    <!-- PASSWORD -->
-                    <div class="mb-4">
-                        <div class="position-relative">
-                            <input type="password" id="password" name="password"
-                                class="pill-input @error('password') is-invalid @enderror" required
-                                placeholder="Password" style="padding-right: 52px;">
-
-                            <button type="button" id="togglePassword" aria-label="Show password"
-                                style="
-                                    position: absolute;
-                                    right: 16px;
-                                    top: 50%;
-                                    transform: translateY(-50%);
-                                    border: none;
-                                    background: transparent;
-                                    padding: 5px;
-                                    color: #64748B;
-                                    cursor: pointer;
-                                    z-index: 10;
-                                ">
-                                <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="19"
-                                    height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M2.062 12.348a1 1 0 0 1 0-.696
-                                        10.75 10.75 0 0 1 19.876 0
-                                        1 1 0 0 1 0 .696
-                                        10.75 10.75 0 0 1-19.876 0" />
-                                    <circle cx="12" cy="12" r="3" />
+                        <!-- EMAIL -->
+                        <div class="mb-3">
+                            <label for="email" class="input-label">Email Address</label>
+                            <div class="input-wrapper">
+                                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                                 </svg>
-                            </button>
+                                <input type="text" id="email" name="email"
+                                    class="pill-input @error('email') is-invalid @enderror"
+                                    value="{{ old('email') }}" required placeholder="Enter your email">
+                            </div>
+
+                            @error('email')
+                                <span class="invalid-feedback d-block ps-2 mt-1">
+                                    {{ $message }}
+                                </span>
+                            @enderror
                         </div>
 
-                        @error('password')
-                            <span class="invalid-feedback d-block ps-3">
-                                {{ $message }}
-                            </span>
-                        @enderror
-                    </div>
+                        <!-- PASSWORD -->
+                        <div class="mb-4">
+                            <label for="password" class="input-label">Password</label>
+                            <div class="input-wrapper">
+                                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg>
+                                <input type="password" id="password" name="password"
+                                    class="pill-input @error('password') is-invalid @enderror" required
+                                    placeholder="Enter your password" style="padding-right: 48px;">
 
-                    <!-- LOGIN BUTTON -->
-                    <button type="submit" class="pill-btn" id="submitBtn">
-                        <span id="btnText">Log in</span>
-                    </button>
-                </form>
+                                <button type="button" id="togglePassword" class="toggle-pw-btn" aria-label="Show password">
+                                    <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="18"
+                                        height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M2.062 12.348a1 1 0 0 1 0-.696
+                                            10.75 10.75 0 0 1 19.876 0
+                                            1 1 0 0 1 0 .696
+                                            10.75 10.75 0 0 1-19.876 0" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </button>
+                            </div>
 
-                <div class="copyright-text">
-                    &copy; {{ date('Y') }} Al-Hayyu Munazzam (Pvt) Ltd.
+                            @error('password')
+                                <span class="invalid-feedback d-block ps-2 mt-1">
+                                    {{ $message }}
+                                </span>
+                            @enderror
+                        </div>
+
+                        <!-- LOGIN BUTTON -->
+                        <button type="submit" class="pill-btn" id="submitBtn">
+                            <span id="btnText">Sign In to Portal</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M5 12h14" />
+                                <path d="m12 5 7 7-7 7" />
+                            </svg>
+                        </button>
+                    </form>
                 </div>
+            </div>
 
+            <div class="bottom-footer">
+                &copy; {{ date('Y') }} <strong>Al-Hayyu Munazzam (Pvt) Ltd.</strong> All rights reserved.
             </div>
         </div>
-
     </div>
 
     <script>

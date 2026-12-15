@@ -45,8 +45,10 @@
             --ah-green-light: #76B85C;
         }
 
-        /* ══ Header / Topbar Styling ══ */
+        /* ══ Header / Topbar Styling (Aligned 76px Height) ══ */
         .topbar-custom {
+            height: 76px !important;
+            min-height: 76px !important;
             background: linear-gradient(90deg, var(--ah-blue-dark) 0%, var(--ah-blue) 65%, #0062B0 100%) !important;
             border-bottom: 2px solid var(--ah-green) !important;
             box-shadow: 0 4px 18px rgba(0, 38, 77, 0.18) !important;
@@ -62,29 +64,63 @@
             color: #FFFFFF !important;
         }
 
-        /* ══ Sidebar Container & Logo Box (Soft Blue-Mint Brand Gradient) ══ */
+        /* ══ Sidebar Container & Logo Box (Exact Header Color + 76px Height) ══ */
+        .app-sidebar-menu,
+        .app-sidebar-menu .h-100,
+        .app-sidebar-menu .simplebar-wrapper,
+        .app-sidebar-menu .simplebar-content-wrapper,
+        #sidebar-menu {
+            background: linear-gradient(180deg, var(--ah-blue-dark) 0%, #003566 60%, var(--ah-blue-dark) 100%) !important;
+        }
+
+        #sidebar-menu {
+            margin-top: 0 !important;
+            padding-top: 10px !important;
+        }
+
         .app-sidebar-menu {
-            background: linear-gradient(180deg, #F2F7FD 0%, #EEF7F2 55%, #E6F3EC 100%) !important;
-            border-right: 1px solid rgba(0, 82, 147, 0.14) !important;
-            box-shadow: 4px 0 22px rgba(0, 82, 147, 0.06) !important;
+            border-right: 2px solid var(--ah-green) !important;
+            box-shadow: 4px 0 24px rgba(0, 20, 45, 0.22) !important;
         }
 
         .app-sidebar-menu .logo-box {
-            background: #FFFFFF !important;
+            height: 96px !important;
+            min-height: 76px !important;
+            background: var(--ah-blue-dark) !important;
             border-bottom: 2px solid var(--ah-green) !important;
-            box-shadow: 0 2px 10px rgba(0, 82, 147, 0.06) !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18) !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 8px 14px !important;
+        }
+
+        .app-sidebar-menu .logo-box a.logo {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: transparent !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .app-sidebar-menu .logo-box img {
+            max-height: 50px !important;
+            width: auto !important;
+            filter: none !important;
         }
 
         .app-sidebar-menu .menu-title {
-            color: var(--ah-blue) !important;
+            color: #93C5FD !important;
             font-weight: 700 !important;
             font-size: 11px !important;
-            letter-spacing: 0.08em !important;
+            letter-spacing: 0.1em !important;
             text-transform: uppercase !important;
-            margin-top: 10px !important;
+            margin-top: 12px !important;
         }
 
-        /* ══ Sidebar Links (Single Line, No Wrap, Brand Hover) ══ */
+        /* ══ Sidebar Links (Single Line, Crisp White on Dark) ══ */
         #sidebar-menu > ul > li > a {
             display: flex !important;
             align-items: center !important;
@@ -92,7 +128,7 @@
             white-space: nowrap !important;
             overflow: hidden !important;
             text-overflow: ellipsis !important;
-            color: #0F172A !important;
+            color: #E2E8F0 !important;
             font-size: 13.5px !important;
             font-weight: 500 !important;
             margin: 3px 8px !important;
@@ -110,30 +146,31 @@
         #sidebar-menu > ul > li > a svg,
         #sidebar-menu > ul > li > a i {
             flex-shrink: 0 !important;
-            color: var(--ah-blue) !important;
-            stroke: var(--ah-blue) !important;
+            color: #7DD3FC !important;
+            stroke: #7DD3FC !important;
             transition: all 0.2s ease !important;
         }
 
         #sidebar-menu > ul > li > a:hover,
         #sidebar-menu > ul > li > a:focus {
-            background: linear-gradient(135deg, rgba(0, 82, 147, 0.1) 0%, rgba(94, 158, 71, 0.14) 100%) !important;
-            color: var(--ah-blue) !important;
+            background: linear-gradient(135deg, rgba(94, 158, 71, 0.9) 0%, rgba(0, 82, 147, 0.9) 100%) !important;
+            color: #FFFFFF !important;
             transform: translateX(4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25) !important;
         }
 
         #sidebar-menu > ul > li > a:hover svg,
         #sidebar-menu > ul > li > a:hover i {
-            color: var(--ah-green) !important;
-            stroke: var(--ah-green) !important;
+            color: #FFFFFF !important;
+            stroke: #FFFFFF !important;
         }
 
         #sidebar-menu > ul > li > a.active,
         #sidebar-menu > ul > li.mm-active > a {
-            background: linear-gradient(135deg, var(--ah-blue) 0%, var(--ah-green) 100%) !important;
+            background: linear-gradient(135deg, var(--ah-green) 0%, var(--ah-blue) 100%) !important;
             color: #FFFFFF !important;
             font-weight: 600 !important;
-            box-shadow: 0 6px 16px rgba(0, 82, 147, 0.25) !important;
+            box-shadow: 0 6px 18px rgba(94, 158, 71, 0.38) !important;
         }
 
         #sidebar-menu > ul > li > a.active svg,
@@ -152,7 +189,7 @@
             white-space: nowrap !important;
             overflow: hidden !important;
             text-overflow: ellipsis !important;
-            color: #334155 !important;
+            color: #CBD5E1 !important;
             font-size: 13px !important;
             margin: 2px 10px 2px 18px !important;
             padding: 7px 12px !important;
@@ -166,17 +203,17 @@
             height: 15px !important;
             font-size: 15px !important;
             flex-shrink: 0 !important;
-            color: var(--ah-blue) !important;
-            stroke: var(--ah-blue) !important;
+            color: #7DD3FC !important;
+            stroke: #7DD3FC !important;
             transition: all 0.2s ease !important;
         }
 
         #sidebar-menu ul li ul.nav-second-level li a:hover,
         #sidebar-menu ul li ul.nav-second-level li a.active,
         #sidebar-menu ul li ul.nav-second-level li.mm-active > a {
-            color: var(--ah-blue) !important;
-            background: rgba(94, 158, 71, 0.16) !important;
-            border-left: 3px solid var(--ah-green) !important;
+            color: #FFFFFF !important;
+            background: rgba(94, 158, 71, 0.28) !important;
+            border-left: 3px solid var(--ah-green-light) !important;
             font-weight: 600 !important;
             transform: translateX(3px);
         }
@@ -187,8 +224,8 @@
         #sidebar-menu ul li ul.nav-second-level li a.active i,
         #sidebar-menu ul li ul.nav-second-level li.mm-active > a svg,
         #sidebar-menu ul li ul.nav-second-level li.mm-active > a i {
-            color: var(--ah-green) !important;
-            stroke: var(--ah-green) !important;
+            color: #86EFAC !important;
+            stroke: #86EFAC !important;
         }
 
         /* ══ Global Primary Buttons & Cards ══ */

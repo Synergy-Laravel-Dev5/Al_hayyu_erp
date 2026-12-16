@@ -31,4 +31,25 @@ class CompanyLogin extends Authenticatable
     {
         return $this->company->company_name ?? $this->company->name ?? 'Company User';
     }
+
+    public function can($abilities, $arguments = []): bool
+    {
+        $company = $this->company;
+        if (!$company) {
+            return false;
+        }
+        if ($company->permissions === null) {
+            return true;
+        }
+        $perms = is_array($company->permissions) ? $company->permissions : [];
+        if (is_iterable($abilities)) {
+            foreach ($abilities as $ability) {
+                if (!in_array($ability, $perms, true)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return in_array($abilities, $perms, true);
+    }
 }

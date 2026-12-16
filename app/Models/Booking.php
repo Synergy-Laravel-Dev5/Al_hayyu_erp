@@ -177,18 +177,19 @@ class Booking extends Model
 
     public function canBeEdited(): bool
     {
-        // If final approved by Admin, locked for editing
-        if ($this->isFinalApproved()) {
-            return false;
-        }
-
-        // Company User: can edit bookings belonging to their company (pending, 1st approved, rejected and cancelled)
+        // Company User: can edit bookings belonging to their company (if not final approved, or if permitted)
         if (function_exists('isCompanyUser') && isCompanyUser()) {
             $companyId = function_exists('getAuthCompanyId') ? getAuthCompanyId() : null;
-            return (int) $this->company_id === (int) $companyId;
+            if ((int) $this->company_id !== (int) $companyId) {
+                return false;
+            }
+            if (function_exists('companyCan') && !companyCan('booking_edit')) {
+                return false;
+            }
+            return !$this->isFinalApproved();
         }
 
-        // Web User: Admin or staff with edit permissions
+        // Web User: Admin or staff with edit permissions can always edit
         if (auth('web')->check()) {
             $user = auth('web')->user();
             return ($user?->isAdmin() ?? false) || ($user?->canApproveOrManage() ?? false) || ($user?->can('booking_edit') ?? false);

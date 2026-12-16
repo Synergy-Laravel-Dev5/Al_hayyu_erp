@@ -67,12 +67,6 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link {{ in_array($currentStatus, ['first_approved', 'first_approval', '1st_approved']) ? 'active bg-info text-white' : 'text-dark' }} py-1 fs-13 fw-semibold"
-                                   href="{{ route('booking.index', array_merge(request()->query(), ['status' => 'first_approved'])) }}">
-                                    <i class="mdi mdi-check me-1"></i> 1st Approval
-                                </a>
-                            </li>
-                            <li class="nav-item">
                                 <a class="nav-link {{ $currentStatus === 'approved' ? 'active bg-success text-white' : 'text-dark' }} py-1 fs-13 fw-semibold"
                                    href="{{ route('booking.index', array_merge(request()->query(), ['status' => 'approved'])) }}">
                                     <i class="mdi mdi-check-decagram me-1"></i> Approved
@@ -168,7 +162,6 @@
                                                     <select class="form-select form-select-sm dt-col-search" data-col="3" style="font-size: 11.5px; height: 28px;">
                                                         <option value="">All Status</option>
                                                         <option value="pending">Pending</option>
-                                                        <option value="first_approved">1st Approved</option>
                                                         <option value="approved">Approved</option>
                                                         <option value="rejected">Rejected</option>
                                                         <option value="cancelled">Cancelled</option>

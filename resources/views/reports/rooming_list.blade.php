@@ -333,7 +333,8 @@
                                             @php
                                                 $allHotelItems = [];
                                                 foreach($registeredHotels as $h) {
-                                                    $allHotelItems[$h->name] = $h->name . ' (' . ($h->city ?? $h->place ?? 'Hotel') . ')';
+                                                    $placeLabel = $h->city ?? ($h->place instanceof \BackedEnum ? $h->place->value : $h->place) ?? 'Hotel';
+                                                    $allHotelItems[$h->name] = $h->name . ' (' . $placeLabel . ')';
                                                 }
                                                 foreach($distinctHotelNames as $dhn) {
                                                     if (!isset($allHotelItems[$dhn])) {
@@ -1574,7 +1575,8 @@
                                 <option value="BUILDING" data-stage="azizia">🏢 Azizia Building (BUILDING)</option>
                                 <option value="CAMP" data-stage="mina">⛺ Mina Camp (CAMP)</option>
                                 @foreach($registeredHotels as $h)
-                                    <option value="{{ $h->name }}" data-stage="{{ strtolower($h->city ?? $h->place ?? '') }}">{{ $h->name }} ({{ $h->city ?? $h->place ?? 'Hotel' }})</option>
+                                    @php $hStage = $h->city ?? ($h->place instanceof \BackedEnum ? $h->place->value : $h->place) ?? ''; @endphp
+                                    <option value="{{ $h->name }}" data-stage="{{ strtolower($hStage) }}">{{ $h->name }} ({{ $hStage ?: 'Hotel' }})</option>
                                 @endforeach
                             </select>
                             <input type="text" name="hotel_name" id="assignModalHotelInput" class="form-control" placeholder="Type Hotel Name (e.g. Anjum Makkah)" required>

@@ -109,30 +109,39 @@
                             <div class="row g-3">
 
                                 {{-- BOOKING FOR TOGGLE --}}
+                                @php
+                                    $defaultBookingFor = old('booking_for', isCompanyUser() ? 'company' : 'client');
+                                    $authCompanyId = isCompanyUser() ? getAuthCompanyId() : null;
+                                @endphp
                                 <div class="col-md-12 mb-2">
                                     <label class="form-label d-block">Booking For <span
                                             class="text-danger">*</span></label>
-                                    <div class="d-flex gap-3">
+                                    <div class="d-flex flex-wrap gap-3">
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="booking_for"
-                                                id="for_client" value="client" checked>
+                                                id="for_client" value="client" {{ $defaultBookingFor === 'client' ? 'checked' : '' }}>
                                             <label class="form-check-label" for="for_client">Client</label>
                                         </div>
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="booking_for"
-                                                id="for_company" value="company">
+                                                id="for_company" value="company" {{ $defaultBookingFor === 'company' ? 'checked' : '' }}>
                                             <label class="form-check-label" for="for_company">Company</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="booking_for"
+                                                id="for_both" value="both" {{ $defaultBookingFor === 'both' ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="for_both">Both (Client &amp; Company)</label>
                                         </div>
                                     </div>
                                 </div>
 
                                 {{-- CLIENT BLOCK --}}
-                                <div class="col-md-6" id="clientBlock">
+                                <div class="col-md-6 {{ $defaultBookingFor === 'company' ? 'd-none' : '' }}" id="clientBlock">
                                     <label class="form-label">Client <span class="text-danger">*</span></label>
-                                    <select name="client_id" id="clientSelect" class="form-select" data-placeholder="-- Search & Select Client --" required>
+                                    <select name="client_id" id="clientSelect" class="form-select" data-placeholder="-- Search & Select Client --" {{ in_array($defaultBookingFor, ['client', 'both']) ? 'required' : '' }}>
                                         <option value="">-- Search & Select Client --</option>
                                         @foreach ($clients as $c)
-                                            <option value="{{ $c->id }}">
+                                            <option value="{{ $c->id }}" {{ old('client_id') == $c->id ? 'selected' : '' }}>
                                                 {{ $c->name }}{{ $c->company_name ? ' (' . $c->company_name . ')' : '' }}{{ $c->phone ? ' - ' . $c->phone : '' }}
                                             </option>
                                         @endforeach
@@ -140,12 +149,12 @@
                                 </div>
 
                                 {{-- COMPANY BLOCK --}}
-                                <div class="col-md-6 d-none" id="companyBlock">
+                                <div class="col-md-6 {{ $defaultBookingFor === 'client' ? 'd-none' : '' }}" id="companyBlock">
                                     <label class="form-label">Company <span class="text-danger">*</span></label>
-                                    <select name="company_id" id="companySelect" class="form-select" data-placeholder="-- Search & Select Company --">
+                                    <select name="company_id" id="companySelect" class="form-select" data-placeholder="-- Search & Select Company --" {{ in_array($defaultBookingFor, ['company', 'both']) ? 'required' : '' }}>
                                         <option value="">-- Search & Select Company --</option>
                                         @foreach ($companies as $co)
-                                            <option value="{{ $co->id }}">{{ $co->company_name }}</option>
+                                            <option value="{{ $co->id }}" {{ old('company_id', $authCompanyId) == $co->id ? 'selected' : '' }}>{{ $co->company_name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -238,10 +247,15 @@
 
                                 <div class="col-md-3">
                                     <label class="form-label fw-semibold">Booking Status</label>
+                                    @php
+                                        $defaultBookingStatus = old('status', isCompanyUser() ? 'pending' : 'confirmed');
+                                    @endphp
                                     <select name="status" class="form-select" data-placeholder="Booking Status">
-                                        <option value="pending" {{ old('status') == 'pending' ? 'selected' : '' }}>Pending</option>
-                                        <option value="confirmed" {{ old('status', 'confirmed') == 'confirmed' ? 'selected' : '' }}>Confirmed</option>
-                                        <option value="cancelled" {{ old('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                                        <option value="pending" {{ $defaultBookingStatus == 'pending' ? 'selected' : '' }}>Pending</option>
+                                        @unless (isCompanyUser())
+                                            <option value="confirmed" {{ $defaultBookingStatus == 'confirmed' ? 'selected' : '' }}>Confirmed</option>
+                                            <option value="cancelled" {{ $defaultBookingStatus == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                                        @endunless
                                     </select>
                                 </div>
 
@@ -1210,6 +1224,8 @@
         // ═══════════════════════════════════════
         const forClient = document.getElementById('for_client');
         const forCompany = document.getElementById('for_company');
+        const forBoth = document.getElementById('for_both');
+        const defaultAuthCompanyId = @json(isCompanyUser() ? getAuthCompanyId() : null);
         const clientBlock = document.getElementById('clientBlock');
         const companyBlock = document.getElementById('companyBlock');
         const clientSelect = document.getElementById('clientSelect');
@@ -1221,7 +1237,17 @@
         }
 
         function toggleBookingFor() {
-            if (forClient.checked) {
+            if (forBoth && forBoth.checked) {
+                clientBlock.classList.remove('d-none');
+                companyBlock.classList.remove('d-none');
+                clientSelect.setAttribute('required', 'required');
+                companySelect.setAttribute('required', 'required');
+                if (defaultAuthCompanyId && !companySelect.value) {
+                    companySelect.value = String(defaultAuthCompanyId);
+                    $(companySelect).val(String(defaultAuthCompanyId)).trigger('change.select2');
+                }
+                personsNote.classList.add('d-none');
+            } else if (forClient.checked) {
                 clientBlock.classList.remove('d-none');
                 companyBlock.classList.add('d-none');
                 clientSelect.setAttribute('required', 'required');
@@ -1236,6 +1262,10 @@
                 clientSelect.removeAttribute('required');
                 clientSelect.value = '';
                 $(clientSelect).val('').trigger('change.select2');
+                if (defaultAuthCompanyId && !companySelect.value) {
+                    companySelect.value = String(defaultAuthCompanyId);
+                    $(companySelect).val(String(defaultAuthCompanyId)).trigger('change.select2');
+                }
                 document.getElementById('fill_passport').value = '';
                 document.getElementById('fill_cnic').value = '';
                 document.getElementById('fill_phone').value = '';
@@ -1246,6 +1276,7 @@
 
         forClient.addEventListener('change', toggleBookingFor);
         forCompany.addEventListener('change', toggleBookingFor);
+        if (forBoth) forBoth.addEventListener('change', toggleBookingFor);
 
         // ═══════════════════════════════════════
         // TAB NAVIGATION
@@ -1362,7 +1393,7 @@
 
             // Maktab C rates
             let cQuad = Number(pkg.maktab_c_quad_pkr || 0);
-            if (cQuad === 0 && Number(pkg.adult_pkr || 0) > 0) cQuad = Number(pkg.adult_pkr);
+            if (cQuad === 0) cQuad = Number(pkg.adult_pkr || pkg.package_amount || 0);
             let cTriple = Number(pkg.maktab_c_triple_pkr || 0);
             let cDouble = Number(pkg.maktab_c_double_pkr || 0);
 
@@ -1373,6 +1404,7 @@
 
             // Maktab A rates
             let aQuad = Number(pkg.maktab_a_quad_pkr || 0);
+            if (aQuad === 0) aQuad = Number(pkg.adult_pkr || pkg.package_amount || 0);
             let aTriple = Number(pkg.maktab_a_triple_pkr || 0);
             let aDouble = Number(pkg.maktab_a_double_pkr || 0);
             let aQuadUsd = Number(pkg.maktab_a_quad_usd || 0);
@@ -2044,6 +2076,11 @@
             }
         }
 
+        if (typeof $ !== 'undefined') {
+            $(document).on('select2:select select2:clear', '#packageSelect', function() {
+                this.dispatchEvent(new Event('change'));
+            });
+        }
         packageSelect.addEventListener('change', function() {
             const pkgId = parseInt(this.value);
             const pkg = packagesData.find(p => p.id === pkgId);
@@ -2069,8 +2106,12 @@
                 document.getElementById('preview_pkg_sectors').textContent = (pkg.departure_sector || 'KHI') + ' ➔ ' + (pkg.arrival_sector || 'JED/MED');
                 document.getElementById('preview_pkg_qurbani').textContent = pkg.qurbani_status || 'Not Included (Nusuk Masar)';
 
-                if (pkg.qurbani_status && pkg.qurbani_status.toLowerCase().includes('included')) {
+                const qStatusLower = (pkg.qurbani_status || '').toLowerCase();
+                if (qStatusLower && !qStatusLower.includes('not included') && qStatusLower.includes('included')) {
                     qurbaniOption.value = 'included';
+                    $(qurbaniOption).trigger('change.select2');
+                } else {
+                    qurbaniOption.value = 'not_included';
                     $(qurbaniOption).trigger('change.select2');
                 }
 
@@ -2972,44 +3013,46 @@
         const mainBookingForm = document.querySelector('form[action*="booking"]');
         if (mainBookingForm) {
             mainBookingForm.addEventListener('submit', function(e) {
-                // 1. Validate Client / Company
+                // 1. Validate Client / Company / Both
                 const forClientRadio = document.getElementById('for_client');
                 const forCompanyRadio = document.getElementById('for_company');
+                const forBothRadio = document.getElementById('for_both');
                 const clientSelectEl = document.getElementById('clientSelect');
                 const companySelectEl = document.getElementById('companySelect');
 
-                if (forClientRadio && forClientRadio.checked) {
-                    if (!clientSelectEl || !clientSelectEl.value) {
-                        e.preventDefault();
-                        e.stopImmediatePropagation();
-                        const detailsTabLink = document.querySelector('a[href="#tab-details"]');
-                        if (detailsTabLink && typeof bootstrap !== 'undefined' && bootstrap.Tab) {
-                            bootstrap.Tab.getOrCreateInstance(detailsTabLink).show();
-                        }
-                        alert('⚠️ Please select a Client before saving the booking.');
-                        if ($(clientSelectEl).data('select2')) {
-                            $(clientSelectEl).select2('open');
-                        } else {
-                            clientSelectEl.focus();
-                        }
-                        return false;
+                const needsClient = (forClientRadio && forClientRadio.checked) || (forBothRadio && forBothRadio.checked);
+                const needsCompany = (forCompanyRadio && forCompanyRadio.checked) || (forBothRadio && forBothRadio.checked);
+
+                if (needsClient && (!clientSelectEl || !clientSelectEl.value)) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    const detailsTabLink = document.querySelector('a[href="#tab-details"]');
+                    if (detailsTabLink && typeof bootstrap !== 'undefined' && bootstrap.Tab) {
+                        bootstrap.Tab.getOrCreateInstance(detailsTabLink).show();
                     }
-                } else if (forCompanyRadio && forCompanyRadio.checked) {
-                    if (!companySelectEl || !companySelectEl.value) {
-                        e.preventDefault();
-                        e.stopImmediatePropagation();
-                        const detailsTabLink = document.querySelector('a[href="#tab-details"]');
-                        if (detailsTabLink && typeof bootstrap !== 'undefined' && bootstrap.Tab) {
-                            bootstrap.Tab.getOrCreateInstance(detailsTabLink).show();
-                        }
-                        alert('⚠️ Please select a Company before saving the booking.');
-                        if ($(companySelectEl).data('select2')) {
-                            $(companySelectEl).select2('open');
-                        } else {
-                            companySelectEl.focus();
-                        }
-                        return false;
+                    alert('⚠️ Please select a Client before saving the booking.');
+                    if ($(clientSelectEl).data('select2')) {
+                        $(clientSelectEl).select2('open');
+                    } else {
+                        clientSelectEl.focus();
                     }
+                    return false;
+                }
+
+                if (needsCompany && (!companySelectEl || !companySelectEl.value)) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    const detailsTabLink = document.querySelector('a[href="#tab-details"]');
+                    if (detailsTabLink && typeof bootstrap !== 'undefined' && bootstrap.Tab) {
+                        bootstrap.Tab.getOrCreateInstance(detailsTabLink).show();
+                    }
+                    alert('⚠️ Please select a Company before saving the booking.');
+                    if ($(companySelectEl).data('select2')) {
+                        $(companySelectEl).select2('open');
+                    } else {
+                        companySelectEl.focus();
+                    }
+                    return false;
                 }
 
                 // 2. Validate Pax
@@ -3074,6 +3117,9 @@
         // Initialize searchable Select2 dropdowns on entire form
         $(document).ready(function() {
             initSearchableSelects('#bookingForm');
+            if (packageSelect && packageSelect.value) {
+                packageSelect.dispatchEvent(new Event('change'));
+            }
         });
     </script>
 @endsection

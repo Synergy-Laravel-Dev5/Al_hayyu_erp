@@ -201,6 +201,7 @@ Route::get('/test-smtp', function (\Illuminate\Http\Request $request) {
 });
 
 Route::get('/booking/{booking}/hajj-agreement', [BookingController::class, 'agreement'])->middleware('signed')->name('booking.agreement');
+Route::get('/hajj-epass/{booking}', [BookingController::class, 'liveEpass'])->name('booking.epass');
 Route::post('/save-agreement-signature', [BookingController::class, 'saveAgreementSignature'])->name('save.agreement.signature');
 Route::get('/get-wallet-balance/{userId}', [\App\Http\Controllers\Account\WalletController::class, 'getWalletBalance']);
 Route::get('/account/get-wallet-balance/{userId}', [\App\Http\Controllers\Account\WalletController::class, 'getWalletBalance']);
@@ -274,6 +275,7 @@ Route::middleware(['auth:web,company,account,app_user,tsl'])->group(function () 
                 Route::get('trash',        'trash')->name('booking.trash');
                 Route::get('restore/{id}', 'restore')->name('booking.restore');
                 Route::get('voucher/{booking}', 'voucher')->name('booking.voucher');
+                Route::get('hajj-id-card/{booking}', 'hajjIdCard')->name('booking.hajj-id-card');
                 Route::get('pdf/{id}',     'pdf')->name('booking.pdf');
                 Route::post('quick-status/{id}', 'quickStatusUpdate')->name('booking.quick-status');
                 Route::get('download-doc/{booking}/{person}/{field}', 'downloadDocument')->name('booking.download-document');

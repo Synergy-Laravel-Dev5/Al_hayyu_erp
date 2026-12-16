@@ -21,25 +21,24 @@
         }
 
         :root {
+            --accent: #005293;
+            --accent-lt: #5E9E47;
+            --accent-dk: #00264D;
+            --accent-subtle: #eff6ff;
+            --hero-bg: linear-gradient(135deg, #00264D 0%, #005293 62%, #5E9E47 100%);
 
-            --accent: #C9A84C;
-            --accent-lt: #F0D080;
-            --accent-dk: #7A5C18;
-            --accent-subtle: #FBF5E6;
-            --hero-bg: linear-gradient(135deg, #0F2544 0%, #30220a 100%);
-
-            --gold: #c9a84c;
-            --gold-lt: #e8c96d;
-            --gold-dk: #7a5c18;
-            --green: #1a6b4a;
-            --red: #c83a3a;
-            --text: #1c1c1e;
-            --muted: #6b7280;
-            --border: #ede8dc;
-            --bg: #fdfaf4;
+            --gold: #005293;
+            --gold-lt: #3b82f6;
+            --gold-dk: #00264D;
+            --green: #16a34a;
+            --red: #dc2626;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --bg: #f1f5f9;
             --card: #ffffff;
-            --head-bg: #fbf9f4;
-            --strip: #faf8f5;
+            --head-bg: #f8fafc;
+            --strip: #f8fafc;
         }
 
         .doc-previews {
@@ -440,9 +439,11 @@
         }
 
         .logo-img-box {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(201, 168, 76, 0.25);
+            background: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
             border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+            padding: 4px 8px;
             padding: 6px 10px;
             display: flex;
             align-items: center;
@@ -483,30 +484,32 @@
 
         .hero-btns {
             display: flex;
+            flex-wrap: wrap;
             gap: 8px;
-            flex-shrink: 0;
+            align-items: center;
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            padding: 9px 20px;
+            gap: 6px;
+            padding: 7px 14px;
             border-radius: 8px;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 600;
             font-family: 'Outfit', sans-serif;
             cursor: pointer;
             border: none;
             white-space: nowrap;
             letter-spacing: .2px;
+            text-decoration: none;
             transition: all .18s;
         }
 
         .btn-pdf {
-            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dk) 100%);
+            background: linear-gradient(135deg, #5E9E47 0%, #3d7a2a 100%);
             color: #fff;
-            box-shadow: 0 4px 16px rgba(201, 168, 76, 0.38);
+            box-shadow: 0 4px 14px rgba(94, 158, 71, 0.35);
         }
 
         .btn-pdf:hover {
@@ -534,7 +537,7 @@
             width: 56px;
             height: 56px;
             border-radius: 13px;
-            background: linear-gradient(135deg, var(--gold), #6a4408);
+            background: linear-gradient(135deg, #5E9E47, #005293);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -543,7 +546,7 @@
             font-weight: 700;
             color: #fff;
             flex-shrink: 0;
-            box-shadow: 0 6px 20px rgba(201, 168, 76, 0.30);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
         }
 
         .hero-info h1 {
@@ -1164,6 +1167,9 @@
                     <a href="{{ route('booking.download-zip', $booking->id) }}" class="btn btn-toggle" style="color:#fff;background:rgba(201,168,76,0.3);border:1px solid rgba(201,168,76,0.6)">
                         <i class="mdi mdi-folder-download"></i> Download All Docs (ZIP)
                     </a>
+                    <a href="{{ route('booking.hajj-id-card', $booking->id) }}" target="_blank" class="btn btn-toggle" style="background:#0f172a;color:#fff;border:1px solid #334155;">
+                        <i class="mdi mdi-card-account-details-outline"></i> Hajj ID Card
+                    </a>
                     <a href="{{ route('booking.pdf', $booking->id) }}" class="btn btn-pdf">
                         <i class="mdi mdi-download"></i> Download PDF
                     </a>
@@ -1223,9 +1229,7 @@
                             @if(in_array($booking->status, ['rejected', 'cancelled']))
                                 <i class="mdi {{ $booking->status === 'cancelled' ? 'mdi-cancel' : 'mdi-close-circle' }} me-1"></i> {{ ucfirst($booking->status) }}
                             @elseif($booking->is_final_approved || in_array($booking->status, ['approved', 'confirmed']))
-                                <i class="mdi mdi-check-all me-1"></i> Approved (Final)
-                            @elseif($booking->is_first_approved || $booking->status === 'first_approved')
-                                <i class="mdi mdi-account-check me-1" style="color:#ffffff;"></i> <span style="color:#ffffff; font-weight: 600;">Approved by {{ $booking->firstApprover->name ?? 'Sub Admin' }} (Pending Admin)</span>
+                                <i class="mdi mdi-check-decagram me-1"></i> Approved
                             @else
                                 <i class="mdi mdi-clock-outline me-1"></i> {{ ucfirst($booking->status) }}
                             @endif

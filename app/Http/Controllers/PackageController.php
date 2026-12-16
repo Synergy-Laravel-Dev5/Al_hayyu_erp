@@ -18,20 +18,70 @@ class PackageController extends Controller
 
     protected $itineraryImagePath = 'assets/images/packages/itinerary';
 
+    private function authorizePackageAction(string $permission): void
+    {
+        if (isCompanyUser()) {
+            if (!companyCan($permission)) {
+                abort(403, 'This action is unauthorized.');
+            }
+            return;
+        }
+        $this->authorize($permission);
+    }
+
+    private function ensureCompanyOwnsPackage(Package $package): void
+    {
+        if (!isCompanyUser()) {
+            return;
+        }
+        $companyId = getAuthCompanyId();
+        $belongsToCompany = ((int) $package->company_id === (int) $companyId)
+            || $package->companies()->where('companies.id', $companyId)->exists();
+        if (!$belongsToCompany) {
+            abort(403, 'This action is unauthorized.');
+        }
+    }
+
     public function index()
     {
-        $this->authorize('package_view');
-        $packages = Package::latest()->paginate(20);
-        $trashCount = Package::onlyTrashed()->count();
+        if (isCompanyUser()) {
+            if (!companyCan('package_view')) {
+                abort(403, 'This action is unauthorized.');
+            }
+        } else {
+            $this->authorize('package_view');
+        }
+
+        $query = Package::query();
+        if (isCompanyUser()) {
+            $companyId = getAuthCompanyId();
+            $query->where(function ($q) use ($companyId) {
+                $q->where('company_id', $companyId)
+                  ->orWhereHas('companies', function ($cq) use ($companyId) {
+                      $cq->where('companies.id', $companyId);
+                  });
+            });
+            $trashCount = Package::onlyTrashed()->where('company_id', $companyId)->count();
+        } else {
+            $trashCount = Package::onlyTrashed()->count();
+        }
+
+        $packages = $query->latest()->paginate(20);
 
         return view('package.index', compact('packages', 'trashCount'));
     }
     public function create()
     {
-        $this->authorize('package_create');
+        $this->authorizePackageAction('package_create');
         $package = new Package();
         $giveaways = Giveaway::all();
-        $companies = Company::all();
+        if (isCompanyUser()) {
+            $authCompanyId = getAuthCompanyId();
+            $package->company_id = $authCompanyId;
+            $companies = Company::where('id', $authCompanyId)->get();
+        } else {
+            $companies = Company::all();
+        }
         $trainingSessions = TrainingSession::all();
         $hotels = \App\Models\Hotel::all();
         $airlines = \App\Models\Airline::all();
@@ -41,8 +91,12 @@ class PackageController extends Controller
     }
     public function store(Request $request)
     {
-        $this->authorize('package_create');
+        $this->authorizePackageAction('package_create');
         $data = $this->validated($request);
+
+        if (isCompanyUser()) {
+            $data['package']['company_id'] = getAuthCompanyId();
+        }
 
         $hasManualImage = $request->hasFile('package_image');
         if ($hasManualImage) {
@@ -67,7 +121,7 @@ class PackageController extends Controller
     }
     public function edit($id)
     {
-        $this->authorize('package_edit');
+        $this->authorizePackageAction('package_edit');
         $package = Package::with([
             'accommodations',
             'itinerary',
@@ -79,9 +133,10 @@ class PackageController extends Controller
             'giveaways',
             'trainingSessions',
         ])->findOrFail($id);
+        $this->ensureCompanyOwnsPackage($package);
 
         $giveaways = Giveaway::all();
-        $companies = Company::all();
+        $companies = isCompanyUser() ? Company::where('id', getAuthCompanyId())->get() : Company::all();
         $trainingSessions = TrainingSession::all();
         $hotels = \App\Models\Hotel::all();
         $airlines = \App\Models\Airline::all();
@@ -89,9 +144,9 @@ class PackageController extends Controller
 
         return view('package.edit', compact('package', 'giveaways', 'companies', 'trainingSessions', 'hotels', 'airlines', 'trains'));
     }
-    public function show($id)
+    public function pdf($id)
     {
-        $this->authorize('package_show');
+        if (!isCompanyUser()) { $this->authorize('package_show'); }
         $package = Package::with([
             'company',
             'accommodations',
@@ -105,13 +160,73 @@ class PackageController extends Controller
             'giveaways',
         ])->findOrFail($id);
 
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('package.pdf', compact('package'))->setPaper('a4', 'portrait');
+        return $pdf->download('package-' . ($package->code ?? $package->id) . '.pdf');
+    }
+
+    public function report($id)
+    {
+        if (!isCompanyUser()) { $this->authorize('package_show'); }
+        $package = Package::with([
+            'company',
+            'accommodations',
+            'itinerary',
+            'terms',
+            'maktabAddress',
+            'transports',
+            'transportFlights',
+            'transportTrains',
+            'trainingSessions',
+            'giveaways',
+        ])->findOrFail($id);
+
+        return view('package.report', compact('package'));
+    }
+
+    public function show($id)
+    {
+        if (isCompanyUser()) {
+            if (!companyCan('package_show') && !companyCan('package_view')) {
+                abort(403, 'This action is unauthorized.');
+            }
+        } else {
+            $this->authorize('package_show');
+        }
+        $package = Package::with([
+            'company',
+            'accommodations',
+            'itinerary',
+            'terms',
+            'maktabAddress',
+            'transports',
+            'transportFlights',
+            'transportTrains',
+            'trainingSessions',
+            'giveaways',
+        ])->findOrFail($id);
+
+        if (isCompanyUser()) {
+            $companyId = getAuthCompanyId();
+            $belongsToCompany = ((int) $package->company_id === (int) $companyId)
+                || $package->companies()->where('companies.id', $companyId)->exists();
+            if (!$belongsToCompany) {
+                abort(403, 'This action is unauthorized.');
+            }
+        }
+
         return view('package.show', compact('package'));
     }
     public function update(Request $request, $id)
     {
-        $this->authorize('package_edit');
+        $this->authorizePackageAction('package_edit');
         $package = Package::findOrFail($id);
+        $this->ensureCompanyOwnsPackage($package);
         $data = $this->validated($request);
+        if (isCompanyUser()) {
+            $data['package']['company_id'] = getAuthCompanyId();
+        }
+        $cols = \Illuminate\Support\Facades\Schema::getColumnListing('packages');
+        $data['package'] = array_intersect_key($data['package'] ?? [], array_flip($cols));
 
         $hasManualImage = $request->hasFile('package_image');
         if ($hasManualImage) {
@@ -148,8 +263,9 @@ class PackageController extends Controller
      */
     public function uploadDesignImage(Request $request, $id)
     {
-        $this->authorize('package_show');
+        $this->authorizePackageAction('package_show');
         $package = Package::findOrFail($id);
+        $this->ensureCompanyOwnsPackage($package);
 
         $request->validate([
             'design_image' => 'required|image|mimes:jpeg,png,jpg,webp|max:10240',
@@ -171,22 +287,30 @@ class PackageController extends Controller
     }
     public function destroy($id)
     {
-        $this->authorize('package_trash');
-        Package::findOrFail($id)->delete();
+        $this->authorizePackageAction('package_trash');
+        $package = Package::findOrFail($id);
+        $this->ensureCompanyOwnsPackage($package);
+        $package->delete();
 
         return back()->with('success', 'Package moved to trash.');
     }
     public function trash()
     {
-        $this->authorize('package_trash_view');
-        $packages = Package::onlyTrashed()->latest()->paginate(20);
+        $this->authorizePackageAction('package_trash_view');
+        $query = Package::onlyTrashed();
+        if (isCompanyUser()) {
+            $query->where('company_id', getAuthCompanyId());
+        }
+        $packages = $query->latest()->paginate(20);
 
         return view('package.trash', compact('packages'));
     }
     public function restore($id)
     {
-        $this->authorize('package_restore');
-        Package::onlyTrashed()->findOrFail($id)->restore();
+        $this->authorizePackageAction('package_restore');
+        $package = Package::onlyTrashed()->findOrFail($id);
+        $this->ensureCompanyOwnsPackage($package);
+        $package->restore();
 
         return redirect()->route('package.trash')->with('success', 'Package restored successfully.');
     }

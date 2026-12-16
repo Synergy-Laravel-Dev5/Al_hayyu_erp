@@ -16,7 +16,9 @@ class MaktabReportController extends Controller
 
     public function index(Request $request)
     {
-        $this->authorize('maktab_report_view');
+        if (!isCompanyUser()) {
+            $this->authorize('maktab_report_view');
+        }
         $data = $this->getFilteredMaktabStays($request);
 
         return view('reports.maktab', $data);
@@ -24,7 +26,9 @@ class MaktabReportController extends Controller
 
     public function exportPdf(Request $request)
     {
-        $this->authorize('maktab_report_export');
+        if (!isCompanyUser()) {
+            $this->authorize('maktab_report_export');
+        }
         @set_time_limit(300);
         @ini_set('memory_limit', '1024M');
 
@@ -63,7 +67,9 @@ class MaktabReportController extends Controller
 
     public function exportExcel(Request $request)
     {
-        $this->authorize('maktab_report_export');
+        if (!isCompanyUser()) {
+            $this->authorize('maktab_report_export');
+        }
         @set_time_limit(300);
         @ini_set('memory_limit', '1024M');
 
@@ -944,6 +950,9 @@ class MaktabReportController extends Controller
         $query = BookingHotel::with(['booking.client', 'booking.company', 'booking.package', 'booking.persons', 'booking.hotels'])
             ->whereHas('booking', function ($q) {
                 $q->whereNull('deleted_at')->whereNotIn('status', ['cancelled', 'rejected']);
+                if (isCompanyUser()) {
+                    $q->where('company_id', getAuthCompanyId());
+                }
             });
 
         // 1. Maktab / Camp Category filter

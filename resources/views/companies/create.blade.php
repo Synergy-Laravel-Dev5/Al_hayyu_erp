@@ -887,6 +887,69 @@
                                                         placeholder="{{ isset($company) ? 'Leave blank to keep current password' : 'Enter password' }}">
                                                 </div>
                                             </div>
+
+                                            @if (!isCompanyUser() && isset($permissions))
+                                                <hr class="my-4">
+                                                <input type="hidden" name="permissions_present" value="1">
+                                                @php
+                                                    $assignedPerms = old('permissions', (isset($company) && is_array($company->permissions)) ? $company->permissions : []);
+                                                    $groupedPermissions = $permissions->groupBy('group_name');
+                                                @endphp
+                                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                                    <div>
+                                                        <h5 class="mb-0"><b>Company Permissions</b></h5>
+                                                        <small class="text-muted">Assign modules and actions this company portal login can access.</small>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input type="checkbox" class="form-check-input" id="checkAllCompanyPerms">
+                                                        <label class="form-check-label fw-semibold" for="checkAllCompanyPerms">
+                                                            Select All Permissions
+                                                        </label>
+                                                    </div>
+                                                </div>
+
+                                                <div class="row">
+                                                    @foreach ($groupedPermissions as $module => $perms)
+                                                        <div class="col-12 mt-2">
+                                                            <h6 class="text-primary text-uppercase fw-bold border-bottom pb-1">
+                                                                {{ ucfirst(str_replace('_', ' ', $module ?: 'General')) }}
+                                                            </h6>
+                                                        </div>
+                                                        @foreach ($perms as $permission)
+                                                            <div class="col-lg-4 col-md-6 mb-2">
+                                                                <div class="form-check">
+                                                                    <input type="checkbox"
+                                                                        name="permissions[]"
+                                                                        value="{{ $permission->name }}"
+                                                                        class="form-check-input company-perm-checkbox"
+                                                                        id="comp_perm_{{ $permission->id }}"
+                                                                        {{ in_array($permission->name, $assignedPerms, true) ? 'checked' : '' }}>
+                                                                    <label class="form-check-label" for="comp_perm_{{ $permission->id }}">
+                                                                        {{ ucwords(str_replace('_', ' ', $permission->name)) }}
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                        @endforeach
+                                                    @endforeach
+                                                </div>
+
+                                                <script>
+                                                    document.addEventListener('DOMContentLoaded', function() {
+                                                        const checkAll = document.getElementById('checkAllCompanyPerms');
+                                                        const checkboxes = document.querySelectorAll('.company-perm-checkbox');
+                                                        if (checkAll) {
+                                                            const syncMaster = () => {
+                                                                checkAll.checked = checkboxes.length > 0 && Array.from(checkboxes).every(cb => cb.checked);
+                                                            };
+                                                            syncMaster();
+                                                            checkAll.addEventListener('change', function() {
+                                                                checkboxes.forEach(cb => cb.checked = checkAll.checked);
+                                                            });
+                                                            checkboxes.forEach(cb => cb.addEventListener('change', syncMaster));
+                                                        }
+                                                    });
+                                                </script>
+                                            @endif
                                         </div>
                                     </div>
                                     <div class="col-md-12">

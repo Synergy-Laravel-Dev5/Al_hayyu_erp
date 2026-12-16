@@ -19,7 +19,9 @@ class HotelPersonReportController extends Controller
 
     public function index(Request $request)
     {
-        $this->authorize('hotel_person_report_view');
+        if (!isCompanyUser()) {
+            $this->authorize('hotel_person_report_view');
+        }
         $data = $this->getFilteredData($request);
 
         return view('reports.hotel_person', $data);
@@ -27,7 +29,9 @@ class HotelPersonReportController extends Controller
 
     public function exportPdf(Request $request)
     {
-        $this->authorize('hotel_person_report_export');
+        if (!isCompanyUser()) {
+            $this->authorize('hotel_person_report_export');
+        }
         @set_time_limit(600);
         @ini_set('memory_limit', '2048M');
 
@@ -54,7 +58,9 @@ class HotelPersonReportController extends Controller
 
     public function exportExcel(Request $request)
     {
-        $this->authorize('hotel_person_report_export');
+        if (!isCompanyUser()) {
+            $this->authorize('hotel_person_report_export');
+        }
         @set_time_limit(300);
         @ini_set('memory_limit', '1024M');
 
@@ -454,6 +460,9 @@ class HotelPersonReportController extends Controller
         $query = BookingHotel::with(['booking.client', 'booking.company', 'booking.package', 'booking.persons'])
             ->whereHas('booking', function ($q) {
                 $q->whereNull('deleted_at')->whereNotIn('status', ['cancelled', 'rejected']);
+                if (isCompanyUser()) {
+                    $q->where('company_id', getAuthCompanyId());
+                }
             });
 
         // Hotel Name Filter (Multi-Select or Single)
@@ -610,6 +619,9 @@ class HotelPersonReportController extends Controller
         $allActiveStays = BookingHotel::with(['booking.persons'])
             ->whereHas('booking', function ($q) {
                 $q->whereNull('deleted_at')->whereNotIn('status', ['cancelled', 'rejected']);
+                if (isCompanyUser()) {
+                    $q->where('company_id', getAuthCompanyId());
+                }
             })
             ->get();
 

@@ -132,6 +132,23 @@ if (!function_exists('getAuthCompany')) {
     }
 }
 
+if (!function_exists('companyCan')) {
+    function companyCan(string $permission): bool
+    {
+        if (!isCompanyUser()) {
+            return false;
+        }
+        $comp = getAuthCompany();
+        if (!$comp) {
+            return false;
+        }
+        if ($comp->permissions === null) {
+            return true;
+        }
+        return is_array($comp->permissions) && in_array($permission, $comp->permissions, true);
+    }
+}
+
 if (!function_exists('sendAppNotification')) {
     /**
      * Send in-app notification to Admin, Company, or User

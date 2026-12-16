@@ -51,7 +51,8 @@ class CompanyController extends Controller
 
         $company = null;
         $accountUsers = \App\Models\AccountUser::where('role_id', 2)->orderBy('name')->get();
-        return view('companies.create', compact('company', 'accountUsers'));
+        $permissions = \Spatie\Permission\Models\Permission::orderBy('group_name')->orderBy('name')->get();
+        return view('companies.create', compact('company', 'accountUsers', 'permissions'));
     }
 
     public function store(Request $request)
@@ -95,9 +96,10 @@ class CompanyController extends Controller
             'iata_expiry' => 'nullable|date',
             'ntn' => 'nullable|string|max:255',
 
-            // Login Details
+            // Login Details & Permissions
             'login_email' => 'nullable|email|unique:company_logins,email',
             'login_password' => 'nullable|string|min:6',
+            'permissions' => 'nullable|array',
 
             // Address
             'address' => 'nullable|array',
@@ -170,8 +172,11 @@ class CompanyController extends Controller
                 'banks',
                 'login_email',
                 'login_password',
+                'permissions',
+                'permissions_present',
             ]);
             $data['allocated_quota'] = (int) ($request->quota ?? 0);
+            $data['permissions'] = $request->input('permissions', []);
 
             // File uploads for company
             $logoFields = [
@@ -330,7 +335,8 @@ class CompanyController extends Controller
         }
         $company = Company::with(['login', 'directors', 'banks', 'addresses', 'contactNumbers', 'emails', 'licenses'])->findOrFail($id);
         $accountUsers = \App\Models\AccountUser::where('role_id', 2)->orderBy('name')->get();
-        return view('companies.create', compact('company', 'accountUsers'));
+        $permissions = \Spatie\Permission\Models\Permission::orderBy('group_name')->orderBy('name')->get();
+        return view('companies.create', compact('company', 'accountUsers', 'permissions'));
     }
 
     public function update(Request $request, $id)
@@ -455,9 +461,15 @@ class CompanyController extends Controller
                 'banks',
                 'login_email',
                 'login_password',
+                'permissions',
+                'permissions_present',
                 '_token',
                 '_method',
             ]);
+
+            if (!isCompanyUser() && $request->has('permissions_present')) {
+                $data['permissions'] = $request->input('permissions', []);
+            }
 
             if ($request->has('quota')) {
                 $newAllocated = (int)$request->quota;

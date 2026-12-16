@@ -417,6 +417,8 @@ class BookingController extends Controller
 
                 $actions .= '<a href="' . route('booking.voucher', $booking->id) . '" target="_blank" class="btn btn-sm btn-outline-warning" title="Hotel Voucher"><i class="mdi mdi-file-document-outline"></i></a>';
 
+                $actions .= '<a href="' . route('booking.hajj-id-card', $booking->id) . '" target="_blank" class="btn btn-sm btn-outline-dark" title="Hajj ID Card"><i class="mdi mdi-card-account-details-outline"></i></a>';
+
                 $actions .= '<a href="' . route('booking.download-zip', $booking->id) . '" class="btn btn-sm btn-outline-info" title="Download Documents (ZIP)"><i class="mdi mdi-download"></i></a>';
 
                 if ($booking->canBeEdited()) {
@@ -652,20 +654,39 @@ class BookingController extends Controller
         return response()->json($exportBookingsData);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        $this->authorize('booking_create');
+        if (isCompanyUser()) {
+            if (!companyCan('booking_create')) {
+                abort(403, 'This action is unauthorized.');
+            }
+        } else {
+            $this->authorize('booking_create');
+        }
 
         if (isCompanyUser()) {
-            $request->merge(['company_id' => getAuthCompanyId()]);
+            $authCompanyId = getAuthCompanyId();
+            $request->merge(['company_id' => $authCompanyId]);
+            $clients   = Client::where('status', 'active')->where('company_id', $authCompanyId)->get();
+            $companies = Company::where('id', $authCompanyId)->get();
+            $packages  = Package::with(['accommodations', 'transportFlights', 'transports', 'transportTrains'])
+                ->where(function ($q) use ($authCompanyId) {
+                    $q->where('company_id', $authCompanyId)
+                      ->orWhereHas('companies', function ($cq) use ($authCompanyId) {
+                          $cq->where('companies.id', $authCompanyId);
+                      });
+                })
+                ->latest()
+                ->get();
+        } else {
+            $clients   = Client::where('status', 'active')->get();
+            $companies = Company::all();
+            $packages  = Package::with(['accommodations', 'transportFlights', 'transports', 'transportTrains'])->latest()->get();
         }
-        $clients   = Client::where('status', 'active')->get();
-        $companies = Company::all();
         $years     = [date('Y'), date('Y') + 1, date('Y') + 2];
         $airlines  = \App\Models\Airline::all();
         $hotels    = \App\Models\Hotel::all();
         $roomTypes = \App\Models\RoomType::where('status', 'active')->orderBy('capacity')->get();
-        $packages  = Package::with(['accommodations', 'transportFlights', 'transports', 'transportTrains'])->latest()->get();
         $nextHbNumber = \App\Models\BookingPerson::generateNextHbNumber();
         $nextHajjId   = \App\Models\BookingPerson::generateNextHajjId();
         $vehicles  = \App\Models\Vehicle::where('status', 'active')->orderBy('vehicle_type')->orderBy('brand_name')->get();
@@ -686,7 +707,13 @@ class BookingController extends Controller
 
     public function store(Request $request)
     {
-        $this->authorize('booking_create');
+        if (isCompanyUser()) {
+            if (!companyCan('booking_create')) {
+                abort(403, 'This action is unauthorized.');
+            }
+        } else {
+            $this->authorize('booking_create');
+        }
 
         if (isCompanyUser()) {
             $request->merge(['company_id' => getAuthCompanyId()]);
@@ -698,9 +725,9 @@ class BookingController extends Controller
         }
 
         $request->validate([
-            'booking_for'     => 'required|in:client,company',
-            'client_id'       => 'required_if:booking_for,client|nullable|exists:clients,id',
-            'company_id'      => 'required_if:booking_for,company|nullable|exists:companies,id',
+            'booking_for'     => 'required|in:client,company,both',
+            'client_id'       => 'required_if:booking_for,client,both|nullable|exists:clients,id',
+            'company_id'      => 'required_if:booking_for,company,both|nullable|exists:companies,id',
             'package_id'      => 'nullable|exists:packages,id',
             'package_type'    => 'nullable|in:umrah,hajj,other',
             'camp'            => 'nullable|string|max:150',
@@ -745,8 +772,18 @@ class BookingController extends Controller
             }
         }
 
-        $clientId  = $request->booking_for === 'client'  ? $request->client_id  : null;
-        $companyId = $request->booking_for === 'company' ? $request->company_id : null;
+        $clientId  = in_array($request->booking_for, ['client', 'both'], true) ? $request->client_id : null;
+        $companyId = in_array($request->booking_for, ['company', 'both'], true) ? $request->company_id : null;
+        if (isCompanyUser() && !$companyId) {
+            $companyId = getAuthCompanyId();
+        }
+        if (isCompanyUser()) {
+            $request->merge([
+                'status' => 'pending',
+                'is_first_approved' => 0,
+                'is_final_approved' => 0,
+            ]);
+        }
 
         $packageCost    = (float) ($request->package_cost ?? 0);
         $noOfPax        = max(1, (int) ($request->no_of_pax ?: 1));
@@ -949,15 +986,39 @@ class BookingController extends Controller
 
     public function edit($id)
     {
-        $this->authorize('booking_edit');
+        if (isCompanyUser()) {
+            if (!companyCan('booking_edit')) {
+                abort(403, 'This action is unauthorized.');
+            }
+        } else {
+            $this->authorize('booking_edit');
+        }
         $booking   = Booking::with(['package', 'persons', 'hotels', 'transports', 'visas'])->findOrFail($id);
-        $clients   = Client::where('status', 'active')->get();
-        $companies = Company::all();
+        if (isCompanyUser() && (int) $booking->company_id !== (int) getAuthCompanyId()) {
+            abort(403, 'This action is unauthorized.');
+        }
+        if (isCompanyUser()) {
+            $authCompanyId = getAuthCompanyId();
+            $clients   = Client::where('status', 'active')->where('company_id', $authCompanyId)->get();
+            $companies = Company::where('id', $authCompanyId)->get();
+            $packages  = Package::with(['accommodations', 'transportFlights', 'transports', 'transportTrains'])
+                ->where(function ($q) use ($authCompanyId) {
+                    $q->where('company_id', $authCompanyId)
+                      ->orWhereHas('companies', function ($cq) use ($authCompanyId) {
+                          $cq->where('companies.id', $authCompanyId);
+                      });
+                })
+                ->latest()
+                ->get();
+        } else {
+            $clients   = Client::where('status', 'active')->get();
+            $companies = Company::all();
+            $packages  = Package::with(['accommodations', 'transportFlights', 'transports', 'transportTrains'])->latest()->get();
+        }
         $years     = [date('Y'), date('Y') + 1, date('Y') + 2];
         $airlines  = \App\Models\Airline::all();
         $hotels    = \App\Models\Hotel::all();
         $roomTypes = \App\Models\RoomType::where('status', 'active')->orderBy('capacity')->get();
-        $packages  = Package::with(['accommodations', 'transportFlights', 'transports', 'transportTrains'])->latest()->get();
 
         $transactionsPaid = Transaction::where('client_id', $booking->client_id)
             ->where('status', 'confirmed')
@@ -985,8 +1046,17 @@ class BookingController extends Controller
 
     public function update(Request $request, $id)
     {
-        $this->authorize('booking_edit');
+        if (isCompanyUser()) {
+            if (!companyCan('booking_edit')) {
+                abort(403, 'This action is unauthorized.');
+            }
+        } else {
+            $this->authorize('booking_edit');
+        }
         $booking = Booking::findOrFail($id);
+        if (isCompanyUser() && (int) $booking->company_id !== (int) getAuthCompanyId()) {
+            abort(403, 'This action is unauthorized.');
+        }
 
         // Sanitize package_type to lowercase before validation
         if ($request->has('package_type')) {
@@ -994,9 +1064,9 @@ class BookingController extends Controller
         }
 
         $request->validate([
-            'booking_for'     => 'required|in:client,company',
-            'client_id'       => 'required_if:booking_for,client|nullable|exists:clients,id',
-            'company_id'      => 'required_if:booking_for,company|nullable|exists:companies,id',
+            'booking_for'     => 'required|in:client,company,both',
+            'client_id'       => 'required_if:booking_for,client,both|nullable|exists:clients,id',
+            'company_id'      => 'required_if:booking_for,company,both|nullable|exists:companies,id',
             'package_id'      => 'nullable|exists:packages,id',
             'package_type'    => 'nullable|in:umrah,hajj,other',
             'camp'            => 'nullable|string|max:150',
@@ -1049,8 +1119,11 @@ class BookingController extends Controller
             }
         }
 
-        $clientId  = $request->booking_for === 'client'  ? $request->client_id  : null;
-        $companyId = $request->booking_for === 'company' ? $request->company_id : null;
+        $clientId  = in_array($request->booking_for, ['client', 'both'], true) ? $request->client_id : null;
+        $companyId = in_array($request->booking_for, ['company', 'both'], true) ? $request->company_id : null;
+        if (isCompanyUser() && !$companyId) {
+            $companyId = getAuthCompanyId();
+        }
 
         $packageCost    = (float) ($request->package_cost ?? 0);
         $noOfPax        = $paxCount > 0 ? $paxCount : max(1, (int) ($request->no_of_pax ?: 1));
@@ -1343,6 +1416,146 @@ class BookingController extends Controller
         }
     }
 
+    public function editDetails($id)
+    {
+        if (isCompanyUser()) {
+            if (!companyCan('booking_edit') && !companyCan('booking_view')) {
+                abort(403, 'This action is unauthorized.');
+            }
+        } else {
+            $this->authorize('booking_edit');
+        }
+
+        $booking = Booking::with(['client', 'company', 'package', 'persons', 'hotels', 'transports', 'visas'])->findOrFail($id);
+        if (isCompanyUser() && (int) $booking->company_id !== (int) getAuthCompanyId()) {
+            abort(403, 'This action is unauthorized.');
+        }
+
+        $packages = Package::with(['accommodations', 'transportFlights', 'transports', 'transportTrains'])->latest()->get();
+
+        return view('booking.edit-details', compact('booking', 'packages'));
+    }
+
+    public function updateDetails(Request $request, $id)
+    {
+        if (isCompanyUser()) {
+            if (!companyCan('booking_edit') && !companyCan('booking_view')) {
+                abort(403, 'This action is unauthorized.');
+            }
+        } else {
+            $this->authorize('booking_edit');
+        }
+
+        $booking = Booking::findOrFail($id);
+        if (isCompanyUser() && (int) $booking->company_id !== (int) getAuthCompanyId()) {
+            abort(403, 'This action is unauthorized.');
+        }
+
+        DB::beginTransaction();
+        try {
+            $flightData = [
+                'departure_date'    => !empty($request->departure_date) ? $request->departure_date : null,
+                'departure_flight'  => $request->departure_flight ?: null,
+                'departure_time'    => !empty($request->departure_time) ? $request->departure_time : null,
+                'departure_airline' => $request->departure_airline ?: null,
+                'departure_pnr'     => $request->departure_pnr ?: null,
+                'arrival_date'      => !empty($request->arrival_date) ? $request->arrival_date : null,
+                'arrival_flight'    => $request->arrival_flight ?: null,
+                'arrival_time'      => !empty($request->arrival_time) ? $request->arrival_time : null,
+                'arrival_airline'   => $request->arrival_airline ?: null,
+                'arrival_pnr'       => $request->arrival_pnr ?: null,
+            ];
+
+            if ($request->hasFile('flight_attachment')) {
+                $flightData['flight_attachment'] = $request->file('flight_attachment')->store('bookings/flight_attachment', 'public');
+            } elseif ($request->filled('old_flight_attachment')) {
+                $flightData['flight_attachment'] = $request->old_flight_attachment;
+            }
+
+            $booking->update($flightData);
+
+            // Sync Hotels
+            $booking->hotels()->delete();
+            if ($request->has('hotels') && is_array($request->hotels)) {
+                foreach ($request->hotels as $idx => $h) {
+                    if (!empty($h['hotel_name']) || !empty($h['location'])) {
+                        $hData = $h;
+                        unset($hData['old_hotel_voucher'], $hData['hotel_voucher']);
+                        $hData['no_of_nights'] = max(1, (int) ($h['no_of_nights'] ?? 1));
+                        $hData['no_of_rooms'] = max(1, (int) ($h['no_of_rooms'] ?? 1));
+                        $hData['check_in'] = !empty($h['check_in']) ? $h['check_in'] : null;
+                        $hData['check_out'] = !empty($h['check_out']) ? $h['check_out'] : null;
+                        $hData['makkah_nights'] = isset($h['makkah_nights']) && $h['makkah_nights'] !== '' ? (int) $h['makkah_nights'] : null;
+                        $hData['madinah_nights'] = isset($h['madinah_nights']) && $h['madinah_nights'] !== '' ? (int) $h['madinah_nights'] : null;
+
+                        if ($request->hasFile("hotels.{$idx}.hotel_voucher")) {
+                            $hData['hotel_voucher'] = $request->file("hotels.{$idx}.hotel_voucher")->store('bookings/hotels', 'public');
+                        } elseif (!empty($h['old_hotel_voucher'])) {
+                            $hData['hotel_voucher'] = $h['old_hotel_voucher'];
+                        }
+
+                        $booking->hotels()->create($hData);
+                    }
+                }
+            }
+
+            // Sync Transports
+            $booking->transports()->delete();
+            if ($request->has('transports') && is_array($request->transports)) {
+                foreach ($request->transports as $idx => $t) {
+                    if (!empty($t['route'])) {
+                        $tData = $t;
+                        unset($tData['old_transport_ticket'], $tData['transport_ticket']);
+                        $tData['transport_type'] = !empty($t['transport_type']) ? $t['transport_type'] : 'bus';
+                        $tData['notes'] = $t['notes'] ?? null;
+
+                        if ($request->hasFile("transports.{$idx}.transport_ticket")) {
+                            $tData['transport_ticket'] = $request->file("transports.{$idx}.transport_ticket")->store('bookings/transports', 'public');
+                        } elseif (!empty($t['old_transport_ticket'])) {
+                            $tData['transport_ticket'] = $t['old_transport_ticket'];
+                        }
+
+                        $booking->transports()->create($tData);
+                    }
+                }
+            }
+
+            // Sync Visas
+            $booking->visas()->delete();
+            if ($request->has('visas') && is_array($request->visas)) {
+                foreach ($request->visas as $idx => $v) {
+                    if (!empty($v['passport_number']) || !empty($v['given_name'])) {
+                        $vData = $v;
+                        unset($vData['old_visa_attachment'], $vData['visa_attachment']);
+                        $vData['status'] = !empty($v['status']) ? $v['status'] : 'pending';
+                        $vData['date_of_birth'] = !empty($v['date_of_birth']) ? $v['date_of_birth'] : null;
+
+                        if ($request->hasFile("visas.{$idx}.visa_attachment")) {
+                            $vData['visa_attachment'] = $request->file("visas.{$idx}.visa_attachment")->store('bookings/visas', 'public');
+                        } elseif (!empty($v['old_visa_attachment'])) {
+                            $vData['visa_attachment'] = $v['old_visa_attachment'];
+                        }
+
+                        $booking->visas()->create($vData);
+                    }
+                }
+            }
+
+            logUserActivity('Booking Service Details Updated', 'Booking #' . ($booking->booking_number ?? $booking->id), $booking->id, 'Booking');
+
+            DB::commit();
+
+            return redirect()->route('booking.show', $booking->id)->with('success', 'Booking service details updated successfully!');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Booking updateDetails error: ' . $e->getMessage(), [
+                'exception' => $e,
+                'trace'     => $e->getTraceAsString(),
+            ]);
+            return back()->withInput()->with('error', 'Failed to update service details: ' . $e->getMessage());
+        }
+    }
+
     public function destroy($id)
     {
         $this->authorize('booking_trash');
@@ -1389,6 +1602,192 @@ class BookingController extends Controller
         return view('booking.agreement', compact('booking'));
     }
 
+    public function hajjIdCard(Booking $booking)
+    {
+        if (isCompanyUser()) {
+            if (!companyCan('booking_view') && !companyCan('booking_show')) {
+                abort(403, 'This action is unauthorized.');
+            }
+            if ((int) $booking->company_id !== (int) getAuthCompanyId()) {
+                abort(403, 'This action is unauthorized.');
+            }
+        } else {
+            $this->authorize('booking_show');
+        }
+
+        $booking->load(['client', 'company', 'package.maktabAddress', 'persons', 'hotels', 'transports']);
+        return view('booking.hajj-id-card', compact('booking'));
+    }
+
+    public function liveEpass(Request $request, Booking $booking)
+    {
+        $personId = (int) $request->query('person', 0);
+        $token    = (string) $request->query('token', '');
+        $expected = hash_hmac('sha256', $booking->id . '|' . $personId, config('app.key'));
+
+        if (!$token || !hash_equals($expected, $token)) {
+            abort(403, 'Invalid or expired Hajj E-Pass QR code.');
+        }
+
+        $booking->load(['client', 'company', 'package.maktabAddress', 'persons', 'hotels', 'transports']);
+        $person = $personId > 0
+            ? ($booking->persons->firstWhere('id', $personId) ?? $booking->persons->first())
+            : $booking->persons->first();
+
+        return view('booking.epass', compact('booking', 'person'));
+    }
+
+    public function quickStatusUpdate(Request $request, $id)
+    {
+        if (isCompanyUser()) {
+            abort(403, 'This action is unauthorized.');
+        }
+        $user = auth('web')->user();
+        if (!$user || (!$user->isAdmin() && !$user->canApproveOrManage() && !$user->can('booking_edit'))) {
+            $this->authorize('booking_edit');
+        }
+
+        $request->validate([
+            'status' => 'required|in:pending,approved,confirmed,rejected,cancelled',
+        ]);
+
+        $booking = Booking::findOrFail($id);
+        $newStatus = $request->status;
+
+        $updateData = ['status' => $newStatus];
+        if (in_array($newStatus, ['approved', 'confirmed'], true)) {
+            $updateData['status'] = 'approved';
+            $updateData['is_first_approved'] = 1;
+            $updateData['is_final_approved'] = 1;
+        } elseif ($newStatus === 'pending') {
+            $updateData['is_first_approved'] = 0;
+            $updateData['is_final_approved'] = 0;
+        } else {
+            $updateData['is_final_approved'] = 0;
+        }
+
+        $booking->update($updateData);
+
+        logUserActivity(
+            'Booking Status Updated',
+            'Booking #' . ($booking->booking_number ?? $booking->id) . ' status changed to ' . ucfirst($updateData['status']),
+            $booking->id,
+            'Booking',
+            $booking->company_id
+        );
+
+        return back()->with('success', 'Booking status updated to ' . ucfirst($updateData['status']) . '.');
+    }
+
+    private function resolveStoredFilePath(?string $rawPath): ?string
+    {
+        if (empty($rawPath)) {
+            return null;
+        }
+        $clean = ltrim(str_replace('\\', '/', trim($rawPath)), '/');
+        $candidates = [
+            public_path($clean),
+            public_path('storage/' . $clean),
+            storage_path('app/public/' . $clean),
+            storage_path('app/' . $clean),
+        ];
+        foreach ($candidates as $path) {
+            if (is_file($path) && is_readable($path)) {
+                return $path;
+            }
+        }
+        return null;
+    }
+
+    public function downloadDocument(Booking $booking, \App\Models\BookingPerson $person, string $field)
+    {
+        if (isCompanyUser() && (int) $booking->company_id !== (int) getAuthCompanyId()) {
+            abort(403, 'This action is unauthorized.');
+        }
+
+        $allowed = ['photo', 'passport_photo', 'passport_image', 'cnic_front', 'cnic_back', 'medical_certificate'];
+        if (!in_array($field, $allowed, true) || (int) $person->booking_id !== (int) $booking->id) {
+            abort(404);
+        }
+
+        $fullPath = $this->resolveStoredFilePath($person->{$field} ?? null);
+        if (!$fullPath) {
+            return back()->with('error', 'Document file not found.');
+        }
+
+        $ext = pathinfo($fullPath, PATHINFO_EXTENSION) ?: 'bin';
+        $safeName = preg_replace('/[^A-Za-z0-9_-]+/', '_', ($person->full_name ?: 'person') . '_' . $field) . '.' . $ext;
+        return response()->download($fullPath, $safeName);
+    }
+
+    public function downloadZip(Booking $booking)
+    {
+        if (isCompanyUser() && (int) $booking->company_id !== (int) getAuthCompanyId()) {
+            abort(403, 'This action is unauthorized.');
+        }
+
+        $booking->load(['persons', 'hotels', 'transports', 'visas']);
+        $filesToZip = [];
+
+        if ($p = $this->resolveStoredFilePath($booking->flight_attachment ?? null)) {
+            $filesToZip['flight_attachment_' . basename($p)] = $p;
+        }
+        if ($p = $this->resolveStoredFilePath($booking->payment_proof ?? null)) {
+            $filesToZip['payment_proof_' . basename($p)] = $p;
+        }
+
+        foreach ($booking->persons as $idx => $person) {
+            $pFolder = 'persons/' . ($idx + 1) . '_' . preg_replace('/[^A-Za-z0-9_-]+/', '_', $person->full_name ?: 'pilgrim');
+            foreach (['photo', 'passport_photo', 'passport_image', 'cnic_front', 'cnic_back', 'medical_certificate'] as $field) {
+                if ($fullPath = $this->resolveStoredFilePath($person->{$field} ?? null)) {
+                    $ext = pathinfo($fullPath, PATHINFO_EXTENSION) ?: 'bin';
+                    $filesToZip["{$pFolder}/{$field}.{$ext}"] = $fullPath;
+                }
+            }
+        }
+
+        foreach ($booking->hotels as $idx => $hotel) {
+            if ($fullPath = $this->resolveStoredFilePath($hotel->hotel_voucher ?? null)) {
+                $filesToZip['hotels/' . ($idx + 1) . '_' . basename($fullPath)] = $fullPath;
+            }
+        }
+
+        foreach ($booking->transports as $idx => $transport) {
+            if ($fullPath = $this->resolveStoredFilePath($transport->transport_ticket ?? null)) {
+                $filesToZip['transports/' . ($idx + 1) . '_' . basename($fullPath)] = $fullPath;
+            }
+        }
+
+        foreach ($booking->visas as $idx => $visa) {
+            if ($fullPath = $this->resolveStoredFilePath($visa->visa_attachment ?? null)) {
+                $filesToZip['visas/' . ($idx + 1) . '_' . basename($fullPath)] = $fullPath;
+            }
+        }
+
+        if (empty($filesToZip)) {
+            return back()->with('error', 'No uploaded documents found for this booking.');
+        }
+
+        if (!class_exists(\ZipArchive::class)) {
+            return back()->with('error', 'ZIP extension is not enabled on the server.');
+        }
+
+        $zipFileName = 'Booking_' . preg_replace('/[^A-Za-z0-9_-]+/', '_', $booking->booking_number ?? ('BK-' . $booking->id)) . '_Docs.zip';
+        $tmpZip = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('bk_zip_', true) . '.zip';
+
+        $zip = new \ZipArchive();
+        if ($zip->open($tmpZip, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            return back()->with('error', 'Unable to create ZIP archive.');
+        }
+
+        foreach ($filesToZip as $entryName => $diskPath) {
+            $zip->addFile($diskPath, $entryName);
+        }
+        $zip->close();
+
+        return response()->download($tmpZip, $zipFileName)->deleteFileAfterSend(true);
+    }
+
     public function saveAgreementSignature(Request $request)
     {
         $booking = Booking::findOrFail($request->booking_id);
@@ -1405,9 +1804,56 @@ class BookingController extends Controller
         return response()->json(['success' => true, 'path' => $fileName]);
     }
 
+    public function pdf($id)
+    {
+        if (isCompanyUser()) {
+            if (!companyCan('booking_show') && !companyCan('booking_view')) {
+                abort(403, 'This action is unauthorized.');
+            }
+        } else {
+            $this->authorize('booking_show');
+        }
+
+        $booking = Booking::with([
+            'client',
+            'company.addresses',
+            'company.contactNumbers',
+            'company.emails',
+            'company.licenses',
+            'package.accommodations',
+            'package.transports',
+            'package.transportFlights',
+            'persons',
+            'hotels',
+            'transports',
+            'visas',
+        ])->findOrFail($id);
+
+        if (isCompanyUser() && (int) $booking->company_id !== (int) getAuthCompanyId()) {
+            abort(403, 'This action is unauthorized.');
+        }
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('booking.pdf', compact('booking'))
+            ->setPaper('a4', 'portrait')
+            ->setOption('isHtml5ParserEnabled', true)
+            ->setOption('isRemoteEnabled', true);
+
+        $fileName = 'Hajj-Application-' . ($booking->booking_number ?? ('BK-' . $booking->id)) . '.pdf';
+        return $pdf->download($fileName);
+    }
+
     public function voucher(Booking $booking)
     {
-        $this->authorize('booking_show');
+        if (isCompanyUser()) {
+            if (!companyCan('booking_show') && !companyCan('booking_view')) {
+                abort(403, 'This action is unauthorized.');
+            }
+            if ((int) $booking->company_id !== (int) getAuthCompanyId()) {
+                abort(403, 'This action is unauthorized.');
+            }
+        } else {
+            $this->authorize('booking_show');
+        }
         $booking->load([
             'client',
             'company.addresses',

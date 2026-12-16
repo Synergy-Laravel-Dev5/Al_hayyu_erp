@@ -71,6 +71,10 @@ class CareOfPersonReportController extends Controller
             ->whereNull('deleted_at')
             ->whereNotIn('status', ['cancelled', 'rejected']);
 
+        if (isCompanyUser()) {
+            $bookingsQuery->where('company_id', getAuthCompanyId());
+        }
+
         // Filter by selected Care Of list (normalized case-insensitive comparison)
         if (!empty($selectedCareOfList)) {
             $normalizedValues = array_values(array_unique(array_map(
@@ -219,7 +223,9 @@ class CareOfPersonReportController extends Controller
      */
     public function index(Request $request)
     {
-        $this->authorize('care_of_report_view');
+        if (!isCompanyUser()) {
+            $this->authorize('care_of_report_view');
+        }
         $data = $this->getCareOfReportData($request);
 
         return view('reports.care_of_person', $data);
@@ -379,7 +385,9 @@ class CareOfPersonReportController extends Controller
      */
     public function exportPdf(Request $request)
     {
-        $this->authorize('care_of_report_view');
+        if (!isCompanyUser()) {
+            $this->authorize('care_of_report_view');
+        }
         @set_time_limit(300);
         @ini_set('memory_limit', '1024M');
 
@@ -452,7 +460,9 @@ class CareOfPersonReportController extends Controller
      */
     public function exportExcel(Request $request)
     {
-        $this->authorize('care_of_report_view');
+        if (!isCompanyUser()) {
+            $this->authorize('care_of_report_view');
+        }
         @set_time_limit(300);
         @ini_set('memory_limit', '1024M');
 

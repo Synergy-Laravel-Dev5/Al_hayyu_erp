@@ -172,16 +172,17 @@
     <div class="h-100" data-simplebar>
         <div id="sidebar-menu">
             @php
-                $sidebarLogo = ($isCompany && isset($comp) && $comp && $comp->company_logo)
-                    ? asset('storage/' . $comp->company_logo)
-                    : asset('assets/images/al_hayyu.png');
+                $hasCompanyLogo = $isCompany && isset($comp) && $comp && $comp->company_logo;
+                $sidebarLogo = $hasCompanyLogo
+                    ? asset('storage/' . ltrim($comp->company_logo, '/'))
+                    : asset('assets/images/al_hayyu_white_text.png');
                 $sidebarLogoAlt = ($isCompany && isset($displayName)) ? $displayName : 'Al-Hayyu Munazzam';
             @endphp
             <div class="logo-box text-center">
                 <a class="logo logo-dark" href="{{ route('dashboard') }}">
-                    <span class="logo-lg">
-                        <img src="{{ asset('assets/images/al_hayyu_white_text.png') }}" alt="Al-Hayyu Munazzam"
-                            class="sidebar-logo-full">
+                    <span class="logo-lg {{ $hasCompanyLogo ? 'company-logo-pill' : '' }}">
+                        <img src="{{ $sidebarLogo }}" alt="{{ $sidebarLogoAlt }}"
+                            class="{{ $hasCompanyLogo ? 'company-sidebar-logo' : 'sidebar-logo-full' }}">
                     </span>
                 </a>
             </div>
@@ -285,14 +286,14 @@
                                     <span>Packages</span>
                                 </a>
                             </li>
-                            <li class="{{ request()->routeIs('package.report') ? 'menuitem-active' : '' }}">
+                            {{-- <li class="{{ request()->routeIs('package.report') ? 'menuitem-active' : '' }}">
                                 <a class="tp-link {{ request()->routeIs('package.report') ? 'active' : '' }}"
                                     href="{{ route('package.report') }}">
                                     <i data-feather="file-text"></i>
                                     <span>Package Report</span>
                                 </a>
-                            </li>
-                            @if ($isCompany || (auth('web')->check() && auth('web')->user()->can('hotel_view')))
+                            </li> --}}
+                            @if (($isCompany && companyCan('hotel_view')) || (auth('web')->check() && auth('web')->user()->can('hotel_view')))
                                 <li class="{{ request()->routeIs('hotel.*') ? 'menuitem-active' : '' }}">
                                     <a class="tp-link {{ request()->routeIs('hotel.*') ? 'active' : '' }}"
                                         href="{{ route('hotel.index') }}">
@@ -308,7 +309,7 @@
                                     <span>Cities</span>
                                 </a>
                             </li>
-                            @if ($isCompany || (auth('web')->check() && auth('web')->user()->can('airline_view')))
+                            @if (($isCompany && companyCan('airline_view')) || (auth('web')->check() && auth('web')->user()->can('airline_view')))
                                 <li class="{{ request()->routeIs('airline.*') ? 'menuitem-active' : '' }}">
                                     <a class="tp-link {{ request()->routeIs('airline.*') ? 'active' : '' }}"
                                         href="{{ route('airline.index') }}">
@@ -317,7 +318,7 @@
                                     </a>
                                 </li>
                             @endif
-                            @if ($isCompany || (auth('web')->check() && auth('web')->user()->can('flight_view')))
+                            @if (($isCompany && companyCan('flight_view')) || (auth('web')->check() && auth('web')->user()->can('flight_view')))
                                 <li class="{{ request()->routeIs('flight.*') ? 'menuitem-active' : '' }}">
                                     <a class="tp-link {{ request()->routeIs('flight.*') ? 'active' : '' }}"
                                         href="{{ route('flight.index') }}">
@@ -326,7 +327,7 @@
                                     </a>
                                 </li>
                             @endif
-                            @if ($isCompany || (auth('web')->check() && auth('web')->user()->can('train_view')))
+                            @if (($isCompany && companyCan('train_view')) || (auth('web')->check() && auth('web')->user()->can('train_view')))
                                 <li class="{{ request()->routeIs('train.*') ? 'menuitem-active' : '' }}">
                                     <a class="tp-link {{ request()->routeIs('train.*') ? 'active' : '' }}"
                                         href="{{ route('train.index') }}">
@@ -335,7 +336,7 @@
                                     </a>
                                 </li>
                             @endif
-                            @if ($isCompany || (auth('web')->check() && auth('web')->user()->can('vehicle_view')))
+                            @if (($isCompany && companyCan('vehicle_view')) || (auth('web')->check() && auth('web')->user()->can('vehicle_view')))
                                 <li class="{{ request()->routeIs('vehicle.*') ? 'menuitem-active' : '' }}">
                                     <a class="tp-link {{ request()->routeIs('vehicle.*') ? 'active' : '' }}"
                                         href="{{ route('vehicle.index') }}">
@@ -344,7 +345,7 @@
                                     </a>
                                 </li>
                             @endif
-                            @if ($isCompany || (auth('web')->check() && auth('web')->user()->can('route_view')))
+                            @if (($isCompany && companyCan('route_view')) || (auth('web')->check() && auth('web')->user()->can('route_view')))
                                 <li class="{{ request()->routeIs('route.*') ? 'menuitem-active' : '' }}">
                                     <a class="tp-link {{ request()->routeIs('route.*') ? 'active' : '' }}"
                                         href="{{ route('route.index') }}">
@@ -353,7 +354,7 @@
                                     </a>
                                 </li>
                             @endif
-                            @if ($isCompany || (auth('web')->check() && auth('web')->user()->can('travel_route_view')))
+                            @if (($isCompany && companyCan('travel_route_view')) || (auth('web')->check() && auth('web')->user()->can('travel_route_view')))
                                 <li class="{{ request()->routeIs('travel-route.*') ? 'menuitem-active' : '' }}">
                                     <a class="tp-link {{ request()->routeIs('travel-route.*') ? 'active' : '' }}"
                                         href="{{ route('travel-route.index') }}">
@@ -372,7 +373,7 @@
                         </ul>
                     </div>
                 </li>
-                @if ($isCompany || (auth('web')->check() && auth('web')->user()->can('booking_view')))
+                @if (($isCompany && companyCan('booking_view')) || (auth('web')->check() && auth('web')->user()->can('booking_view')))
                     <li class="{{ request()->routeIs('booking.*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('booking.index') }}"
                             class="{{ request()->routeIs('booking.*') ? 'active' : '' }}">
@@ -466,7 +467,7 @@
                     </li>
                 @endif
 
-                @if ($isCompany || (auth('web')->check() && auth('web')->user()->can('client_Transactions_view')))
+                @if (($isCompany && companyCan('client_Transactions_view')) || (auth('web')->check() && auth('web')->user()->can('client_Transactions_view')))
                     <li
                         class="{{ request()->routeIs('transaction.index', 'transaction.create', 'transaction.edit', 'transaction.show') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('transaction.index') }}"

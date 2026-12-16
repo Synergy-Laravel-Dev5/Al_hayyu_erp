@@ -21,6 +21,7 @@ class Company extends Model
         'dts_expiry' => 'date',
         'iata_expiry' => 'date',
         'director_cnic_expiry' => 'date',
+        'permissions' => 'array',
     ];
 
     public function addresses()

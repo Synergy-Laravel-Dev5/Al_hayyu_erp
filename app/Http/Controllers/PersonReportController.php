@@ -24,6 +24,9 @@ class PersonReportController extends Controller
         $query = BookingPerson::with(['booking.client', 'booking.company', 'booking.package'])
             ->whereHas('booking', function ($q) {
                 $q->whereNull('deleted_at')->whereNotIn('status', ['cancelled', 'rejected']);
+                if (isCompanyUser()) {
+                    $q->where('company_id', getAuthCompanyId());
+                }
             });
 
         // Search Filter
@@ -168,7 +171,9 @@ class PersonReportController extends Controller
 
     public function index(Request $request)
     {
-        $this->authorize('person_report_view');
+        if (!isCompanyUser()) {
+            $this->authorize('person_report_view');
+        }
         $data = $this->getFilteredPersons($request);
 
         return view('reports.person', $data);
@@ -176,7 +181,9 @@ class PersonReportController extends Controller
 
     public function exportPdf(Request $request)
     {
-        $this->authorize('person_report_export');
+        if (!isCompanyUser()) {
+            $this->authorize('person_report_export');
+        }
         @set_time_limit(300);
         @ini_set('memory_limit', '1024M');
 
@@ -209,7 +216,9 @@ class PersonReportController extends Controller
 
     public function exportExcel(Request $request)
     {
-        $this->authorize('person_report_export');
+        if (!isCompanyUser()) {
+            $this->authorize('person_report_export');
+        }
         @set_time_limit(300);
         @ini_set('memory_limit', '1024M');
 

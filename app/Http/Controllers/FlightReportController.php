@@ -18,7 +18,9 @@ class FlightReportController extends Controller
 
     public function index(Request $request)
     {
-        $this->authorize('flight_report_view');
+        if (!isCompanyUser()) {
+            $this->authorize('flight_report_view');
+        }
         $data = $this->getFilteredFlightData($request);
 
         return view('reports.flight', $data);
@@ -45,7 +47,9 @@ class FlightReportController extends Controller
 
     public function exportPdf(Request $request)
     {
-        $this->authorize('flight_report_export');
+        if (!isCompanyUser()) {
+            $this->authorize('flight_report_export');
+        }
         @set_time_limit(300);
         @ini_set('memory_limit', '1024M');
 
@@ -81,7 +85,9 @@ class FlightReportController extends Controller
 
     public function exportExcel(Request $request)
     {
-        $this->authorize('flight_report_export');
+        if (!isCompanyUser()) {
+            $this->authorize('flight_report_export');
+        }
         @set_time_limit(300);
         @ini_set('memory_limit', '1024M');
 
@@ -610,6 +616,10 @@ class FlightReportController extends Controller
         $query = Booking::with(['client', 'company', 'package'])
             ->whereNull('deleted_at')
             ->whereNotIn('status', ['cancelled', 'rejected']);
+
+        if (isCompanyUser()) {
+            $query->where('company_id', getAuthCompanyId());
+        }
 
         if (!empty($ticketStatus) && $ticketStatus !== 'all') {
             if ($ticketStatus === 'without_ticket') {

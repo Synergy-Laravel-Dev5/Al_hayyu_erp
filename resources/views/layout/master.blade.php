@@ -425,6 +425,30 @@
             display: block !important;
             margin: 0 auto !important;
         }
+        .logo-box .company-logo-pill {
+            background: #ffffff !important;
+            border-radius: 12px !important;
+            padding: 6px 14px !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+            max-height: 68px !important;
+            height: auto !important;
+            width: auto !important;
+            max-width: 215px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        .logo-box img.company-sidebar-logo {
+            height: auto !important;
+            max-height: 54px !important;
+            max-width: 185px !important;
+            width: auto !important;
+            object-fit: contain !important;
+            border-radius: 6px !important;
+            display: block !important;
+            margin: 0 auto !important;
+        }
 
         /* ══ Left Sidebar Menu ══ */
         .app-sidebar-menu {
@@ -515,7 +539,6 @@
 
         @include('layout.footer')
 
-        <script src="{{ asset('assets/libs/jquery/jquery.min.js') }}"></script>
         <script src="{{ asset('assets/libs/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
         <script src="{{ asset('assets/libs/simplebar/simplebar.min.js') }}"></script>
         <script src="{{ asset('assets/libs/node-waves/waves.min.js') }}"></script>
@@ -531,7 +554,6 @@
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-        <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
         <script src="{{ asset('assets/libs/apexcharts/apexcharts.min.js') }}"></script>
 

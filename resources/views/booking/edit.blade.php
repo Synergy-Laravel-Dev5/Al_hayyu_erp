@@ -116,27 +116,39 @@
                             <div class="row g-3">
 
                                 {{-- BOOKING FOR TOGGLE --}}
+                                @php
+                                    $editBookingFor = strtolower(old('booking_for', $booking->booking_for ?? ($booking->company_id && $booking->client_id ? 'both' : ($booking->company_id ? 'company' : 'client'))));
+                                    if (!in_array($editBookingFor, ['client', 'company', 'both'], true)) {
+                                        $editBookingFor = $booking->company_id ? 'company' : 'client';
+                                    }
+                                @endphp
                                 <div class="col-md-12 mb-2">
                                     <label class="form-label d-block">Booking For <span
                                             class="text-danger">*</span></label>
-                                    <div class="d-flex gap-3">
+                                    <div class="d-flex flex-wrap gap-3">
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="booking_for"
                                                 id="for_client" value="client"
-                                                {{ old('booking_for', $booking->booking_for) == 'client' ? 'checked' : '' }}>
+                                                {{ $editBookingFor === 'client' ? 'checked' : '' }}>
                                             <label class="form-check-label" for="for_client">Client</label>
                                         </div>
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="booking_for"
                                                 id="for_company" value="company"
-                                                {{ old('booking_for', $booking->booking_for) == 'company' ? 'checked' : '' }}>
+                                                {{ $editBookingFor === 'company' ? 'checked' : '' }}>
                                             <label class="form-check-label" for="for_company">Company</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="booking_for"
+                                                id="for_both" value="both"
+                                                {{ $editBookingFor === 'both' ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="for_both">Both (Client &amp; Company)</label>
                                         </div>
                                     </div>
                                 </div>
 
                                 {{-- CLIENT BLOCK --}}
-                                <div class="col-md-6" id="clientBlock">
+                                <div class="col-md-6 {{ $editBookingFor === 'company' ? 'd-none' : '' }}" id="clientBlock">
                                     <label class="form-label">Client <span class="text-danger">*</span></label>
                                     <select name="client_id" id="clientSelect" class="form-select" data-placeholder="-- Search & Select Client --">
                                         <option value="">-- Search & Select Client --</option>
@@ -152,7 +164,7 @@
                                 </div>
 
                                 {{-- COMPANY BLOCK --}}
-                                <div class="col-md-6 d-none" id="companyBlock">
+                                <div class="col-md-6 {{ $editBookingFor === 'client' ? 'd-none' : '' }}" id="companyBlock">
                                     <label class="form-label">Company <span class="text-danger">*</span></label>
                                     <select name="company_id" id="companySelect" class="form-select" data-placeholder="-- Search & Select Company --">
                                         <option value="">-- Search & Select Company --</option>
@@ -595,7 +607,7 @@
                                 Rows are based on No. of Pax. Main passenger can be linked to a client.
                             </p>
                             <div id="personsBookingForNote"
-                                class="alert alert-info py-2 px-3 {{ $booking->booking_for == 'company' ? '' : 'd-none' }}"
+                                class="alert alert-info py-2 px-3 {{ $editBookingFor === 'company' ? '' : 'd-none' }}"
                                 style="font-size:13px;">
                                 <i class="mdi mdi-information me-1"></i>
                                 Booking is for Company — client dropdown is hidden for main passenger.
@@ -606,7 +618,7 @@
                                     <div class="person-card" id="person_card_{{ $i }}">
                                         <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
                                             <strong class="text-primary" style="font-size:13px;">
-                                                <i class="mdi mdi-account me-1"></i><span class="person-title-text">{{ $i === 0 ? ($booking->booking_for === 'company' ? 'Main Passenger' : 'Main Passenger (Client)') : 'Passenger ' . ($i + 1) }}</span>
+                                                <i class="mdi mdi-account me-1"></i><span class="person-title-text">{{ $i === 0 ? ($editBookingFor === 'company' ? 'Main Passenger' : 'Main Passenger (Client)') : 'Passenger ' . ($i + 1) }}</span>
                                             </strong>
                                             <div class="d-flex align-items-center gap-2">
                                                 <span class="badge bg-light text-muted border person-badge">Person #{{ $i + 1 }}</span>
@@ -622,7 +634,7 @@
                                         <input type="hidden" name="persons[{{ $i }}][location]" value="{{ $person->location ?? '' }}">
                                         <input type="hidden" name="persons[{{ $i }}][room_gender]" value="{{ $person->room_gender ?? '' }}">
                                         <div class="row g-2">
-                                            @if ($i === 0 && $booking->booking_for !== 'company')
+                                            @if ($i === 0 && $editBookingFor !== 'company')
                                                 <div class="col-md-12 mb-2">
                                                     <label class="form-label" style="font-size:12px;">Select Client to auto-fill</label>
                                                     <select class="form-select form-select-sm person-client-select"
@@ -1712,6 +1724,7 @@
         // ═══════════════════════════════════════
         const forClient = document.getElementById('for_client');
         const forCompany = document.getElementById('for_company');
+        const forBoth = document.getElementById('for_both');
         const clientBlock = document.getElementById('clientBlock');
         const companyBlock = document.getElementById('companyBlock');
         const clientSelectEl = document.getElementById('clientSelect');
@@ -1723,7 +1736,11 @@
         }
 
         function applyBookingForVisibility() {
-            if (forClient.checked) {
+            if (forBoth && forBoth.checked) {
+                clientBlock.classList.remove('d-none');
+                companyBlock.classList.remove('d-none');
+                personsNote.classList.add('d-none');
+            } else if (forClient.checked) {
                 clientBlock.classList.remove('d-none');
                 companyBlock.classList.add('d-none');
                 personsNote.classList.add('d-none');
@@ -1753,7 +1770,9 @@
         }
 
         function toggleBookingFor() {
-            if (forClient.checked) {
+            if (forBoth && forBoth.checked) {
+                // Keep both selected values
+            } else if (forClient.checked) {
                 companySelectEl.value = '';
                 $(companySelectEl).val('').trigger('change.select2');
             } else {
@@ -1768,6 +1787,7 @@
 
         forClient.addEventListener('change', toggleBookingFor);
         forCompany.addEventListener('change', toggleBookingFor);
+        if (forBoth) forBoth.addEventListener('change', toggleBookingFor);
 
         applyBookingForVisibility();
 
@@ -3609,41 +3629,43 @@
                 // 1. Validate Client / Company
                 const forClientRadio = document.getElementById('for_client');
                 const forCompanyRadio = document.getElementById('for_company');
+                const forBothRadio = document.getElementById('for_both');
                 const clientSelectEl = document.getElementById('clientSelect');
                 const companySelectEl = document.getElementById('companySelect');
 
-                if (forClientRadio && forClientRadio.checked) {
-                    if (!clientSelectEl || !clientSelectEl.value) {
-                        e.preventDefault();
-                        e.stopImmediatePropagation();
-                        const detailsTabLink = document.querySelector('a[href="#tab-details"]');
-                        if (detailsTabLink && typeof bootstrap !== 'undefined' && bootstrap.Tab) {
-                            bootstrap.Tab.getOrCreateInstance(detailsTabLink).show();
-                        }
-                        alert('⚠️ Please select a Client before updating the booking.');
-                        if ($(clientSelectEl).data('select2')) {
-                            $(clientSelectEl).select2('open');
-                        } else {
-                            clientSelectEl.focus();
-                        }
-                        return false;
+                const needsClient = (forClientRadio && forClientRadio.checked) || (forBothRadio && forBothRadio.checked);
+                const needsCompany = (forCompanyRadio && forCompanyRadio.checked) || (forBothRadio && forBothRadio.checked);
+
+                if (needsClient && (!clientSelectEl || !clientSelectEl.value)) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    const detailsTabLink = document.querySelector('a[href="#tab-details"]');
+                    if (detailsTabLink && typeof bootstrap !== 'undefined' && bootstrap.Tab) {
+                        bootstrap.Tab.getOrCreateInstance(detailsTabLink).show();
                     }
-                } else if (forCompanyRadio && forCompanyRadio.checked) {
-                    if (!companySelectEl || !companySelectEl.value) {
-                        e.preventDefault();
-                        e.stopImmediatePropagation();
-                        const detailsTabLink = document.querySelector('a[href="#tab-details"]');
-                        if (detailsTabLink && typeof bootstrap !== 'undefined' && bootstrap.Tab) {
-                            bootstrap.Tab.getOrCreateInstance(detailsTabLink).show();
-                        }
-                        alert('⚠️ Please select a Company before updating the booking.');
-                        if ($(companySelectEl).data('select2')) {
-                            $(companySelectEl).select2('open');
-                        } else {
-                            companySelectEl.focus();
-                        }
-                        return false;
+                    alert('⚠️ Please select a Client before updating the booking.');
+                    if ($(clientSelectEl).data('select2')) {
+                        $(clientSelectEl).select2('open');
+                    } else {
+                        clientSelectEl.focus();
                     }
+                    return false;
+                }
+
+                if (needsCompany && (!companySelectEl || !companySelectEl.value)) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    const detailsTabLink = document.querySelector('a[href="#tab-details"]');
+                    if (detailsTabLink && typeof bootstrap !== 'undefined' && bootstrap.Tab) {
+                        bootstrap.Tab.getOrCreateInstance(detailsTabLink).show();
+                    }
+                    alert('⚠️ Please select a Company before updating the booking.');
+                    if ($(companySelectEl).data('select2')) {
+                        $(companySelectEl).select2('open');
+                    } else {
+                        companySelectEl.focus();
+                    }
+                    return false;
                 }
 
                 // 2. Validate Pax
@@ -3707,6 +3729,10 @@
 
         // Initialize searchable Select2 dropdowns on entire form
         $(document).ready(function() {
+            if (document.querySelectorAll('#personsList .person-card').length === 0) {
+                const initialPax = parseInt(document.getElementById('no_of_pax')?.value) || 1;
+                rebuildPersonsList(initialPax);
+            }
             initSearchableSelects('#bookingForm');
         });
     </script>

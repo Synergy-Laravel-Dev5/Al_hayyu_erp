@@ -176,19 +176,17 @@
                     </div>
 
                     <div class="d-flex gap-2">
-                        @unless (isCompanyUser())
-                            @can('package_create')
-                                <a href="{{ route('package.create') }}" class="btn btn-light btn-sm fw-bold px-3 rounded-pill text-primary">
-                                    + Add Package
-                                </a>
-                            @endcan
-                            @can('package_trash_view')
-                                <a href="{{ route('package.trash') }}" class="btn btn-danger btn-sm px-3 rounded-pill">
-                                    <i class="mdi mdi-delete-outline"></i> Trash
-                                    <span class="badge bg-white text-danger ms-1">{{ $trashCount }}</span>
-                                </a>
-                            @endcan
-                        @endunless
+                        @if ((isCompanyUser() && companyCan('package_create')) || (!isCompanyUser() && auth('web')->check() && auth('web')->user()->can('package_create')))
+                            <a href="{{ route('package.create') }}" class="btn btn-light btn-sm fw-bold px-3 rounded-pill text-primary">
+                                + Add Package
+                            </a>
+                        @endif
+                        @if ((isCompanyUser() && companyCan('package_trash_view')) || (!isCompanyUser() && auth('web')->check() && auth('web')->user()->can('package_trash_view')))
+                            <a href="{{ route('package.trash') }}" class="btn btn-danger btn-sm px-3 rounded-pill">
+                                <i class="mdi mdi-delete-outline"></i> Trash
+                                <span class="badge bg-white text-danger ms-1">{{ $trashCount }}</span>
+                            </a>
+                        @endif
                     </div>
                 </div>
 
@@ -232,7 +230,9 @@
                             $tierRaw = strtolower($package->category ?? $package->package_type ?? 'standard');
                             $tierClass = str_contains($tierRaw, 'premium') ? 'premium' : (str_contains($tierRaw, 'economy') ? 'economy' : 'standard');
                             $tierLabel = ucfirst($tierClass);
-                            $priceVal = $package->package_amount ?? $package->adult_pkr ?? 0;
+                            $priceVal = ($package->maktab_c_quad_pkr > 0)
+                                ? $package->maktab_c_quad_pkr
+                                : (($package->maktab_a_quad_pkr > 0) ? $package->maktab_a_quad_pkr : ($package->package_amount ?? $package->adult_pkr ?? 0));
                         @endphp
                         <div class="col-xl-3 col-lg-4 col-md-6 pkg-card-col"
                             data-tier="{{ $tierClass }}"
@@ -270,10 +270,23 @@
                                         @endif
                                     </div>
 
-                                    <div class="pkg-price-box d-flex align-items-center justify-content-between mb-3">
-                                        <div>
-                                            <div class="text-muted" style="font-size: 11px;">Starting From</div>
-                                            <div class="pkg-price-val">PKR {{ number_format((float) $priceVal) }}</div>
+                                    @php
+                                        $qPrice = ($package->maktab_c_quad_pkr > 0) ? $package->maktab_c_quad_pkr : (($package->maktab_a_quad_pkr > 0) ? $package->maktab_a_quad_pkr : ($package->package_amount ?? $package->adult_pkr ?? 0));
+                                        $tPrice = ($package->maktab_c_triple_pkr > 0) ? $package->maktab_c_triple_pkr : ($package->maktab_a_triple_pkr ?? 0);
+                                        $dPrice = ($package->maktab_c_double_pkr > 0) ? $package->maktab_c_double_pkr : ($package->maktab_a_double_pkr ?? 0);
+                                    @endphp
+                                    <div class="pkg-price-box mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="text-muted" style="font-size: 11.5px; font-weight: 600;">Quad / Sharing</span>
+                                            <span class="fw-bold" style="color: #005293; font-size: 13.5px;">PKR {{ number_format((float) $qPrice) }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="text-muted" style="font-size: 11.5px; font-weight: 600;">Triple</span>
+                                            <span class="fw-bold" style="color: #005293; font-size: 13.5px;">PKR {{ number_format((float) $tPrice) }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-muted" style="font-size: 11.5px; font-weight: 600;">Double</span>
+                                            <span class="fw-bold" style="color: #005293; font-size: 13.5px;">PKR {{ number_format((float) $dPrice) }}</span>
                                         </div>
                                     </div>
 
@@ -283,24 +296,22 @@
                                             <i class="mdi mdi-eye-outline me-1"></i> View
                                         </a>
 
-                                        @unless (isCompanyUser())
-                                            @can('package_edit')
-                                                <a href="{{ route('package.edit', $package->id) }}"
-                                                    class="btn btn-sm btn-outline-success rounded-circle" title="Edit">
-                                                    <i class="mdi mdi-pencil"></i>
-                                                </a>
-                                            @endcan
-                                            @can('package_trash')
-                                                <form action="{{ route('package.delete', $package->id) }}"
-                                                    method="POST" onsubmit="return confirm('Move to trash?')" class="m-0">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle" title="Delete">
-                                                        <i class="mdi mdi-delete-outline"></i>
-                                                    </button>
-                                                </form>
-                                            @endcan
-                                        @endunless
+                                        @if ((isCompanyUser() && companyCan('package_edit')) || (!isCompanyUser() && auth('web')->check() && auth('web')->user()->can('package_edit')))
+                                            <a href="{{ route('package.edit', $package->id) }}"
+                                                class="btn btn-sm btn-outline-success rounded-circle" title="Edit">
+                                                <i class="mdi mdi-pencil"></i>
+                                            </a>
+                                        @endif
+                                        @if ((isCompanyUser() && companyCan('package_trash')) || (!isCompanyUser() && auth('web')->check() && auth('web')->user()->can('package_trash')))
+                                            <form action="{{ route('package.delete', $package->id) }}"
+                                                method="POST" onsubmit="return confirm('Move to trash?')" class="m-0">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle" title="Delete">
+                                                    <i class="mdi mdi-delete-outline"></i>
+                                                </button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -340,35 +351,31 @@
                                             <td>{{ $package->category ?? $package->package_type }}</td>
                                             <td>{{ $package->maktab }}</td>
                                             <td>{{ $package->days }}</td>
-                                            <td>{{ number_format((float) ($package->package_amount ?? $package->adult_pkr ?? 0)) }}</td>
+                                            <td>{{ number_format((float) (($package->maktab_c_quad_pkr > 0) ? $package->maktab_c_quad_pkr : (($package->maktab_a_quad_pkr > 0) ? $package->maktab_a_quad_pkr : ($package->package_amount ?? $package->adult_pkr ?? 0)))) }}</td>
                                             <td>
                                                 <div class="d-flex gap-1">
-                                                    @unless (isCompanyUser())
-                                                        @can('package_edit')
-                                                            <a href="{{ route('package.edit', $package->id) }}"
-                                                                class="btn btn-sm btn-outline-success" title="Edit">
-                                                                <i class="mdi mdi-pencil"></i>
-                                                            </a>
-                                                        @endcan
-                                                    @endunless
+                                                    @if ((isCompanyUser() && companyCan('package_edit')) || (!isCompanyUser() && auth('web')->check() && auth('web')->user()->can('package_edit')))
+                                                        <a href="{{ route('package.edit', $package->id) }}"
+                                                            class="btn btn-sm btn-outline-success" title="Edit">
+                                                            <i class="mdi mdi-pencil"></i>
+                                                        </a>
+                                                    @endif
 
                                                     <a href="{{ route('package.show', $package->id) }}"
                                                         class="btn btn-sm btn-outline-primary" title="View">
                                                         <i class="mdi mdi-eye"></i>
                                                     </a>
 
-                                                    @unless (isCompanyUser())
-                                                        @can('package_trash')
-                                                            <form action="{{ route('package.delete', $package->id) }}"
-                                                                method="POST" onsubmit="return confirm('Move to trash?')">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
-                                                                    <i class="mdi mdi-delete"></i>
-                                                                </button>
-                                                            </form>
-                                                        @endcan
-                                                    @endunless
+                                                    @if ((isCompanyUser() && companyCan('package_trash')) || (!isCompanyUser() && auth('web')->check() && auth('web')->user()->can('package_trash')))
+                                                        <form action="{{ route('package.delete', $package->id) }}"
+                                                            method="POST" onsubmit="return confirm('Move to trash?')">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                                                <i class="mdi mdi-delete"></i>
+                                                            </button>
+                                                        </form>
+                                                    @endif
                                                 </div>
                                             </td>
                                         </tr>

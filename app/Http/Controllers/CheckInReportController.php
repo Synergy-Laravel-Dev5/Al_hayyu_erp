@@ -19,7 +19,9 @@ class CheckInReportController extends Controller
 
     public function index(Request $request)
     {
-        $this->authorize('check_in_report_view');
+        if (!isCompanyUser()) {
+            $this->authorize('check_in_report_view');
+        }
         $data = $this->getFilteredCheckInData($request, false);
 
         if (($data['viewMode'] ?? 'consolidated') === 'consolidated') {
@@ -107,7 +109,9 @@ class CheckInReportController extends Controller
 
     public function exportPdf(Request $request)
     {
-        $this->authorize('check_in_report_export');
+        if (!isCompanyUser()) {
+            $this->authorize('check_in_report_export');
+        }
         @set_time_limit(600);
         @ini_set('memory_limit', '2048M');
 
@@ -154,7 +158,9 @@ class CheckInReportController extends Controller
 
     public function exportExcel(Request $request)
     {
-        $this->authorize('check_in_report_export');
+        if (!isCompanyUser()) {
+            $this->authorize('check_in_report_export');
+        }
         @set_time_limit(300);
         @ini_set('memory_limit', '1024M');
 
@@ -726,6 +732,9 @@ class CheckInReportController extends Controller
         // Query BookingHotel records with active bookings
         $query = BookingHotel::whereHas('booking', function ($q) {
             $q->whereNull('deleted_at')->whereNotIn('status', ['cancelled', 'rejected']);
+            if (isCompanyUser()) {
+                $q->where('company_id', getAuthCompanyId());
+            }
         });
 
         // Hotel name filter (Multi-Select or Single)

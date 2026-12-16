@@ -36,22 +36,22 @@
             <ul class="list-unstyled topnav-menu mb-0 d-flex align-items-center">
 
                 {{-- App Panel Button --}}
-                <li class="d-flex align-items-center me-2">
+                {{-- <li class="d-flex align-items-center me-2">
                     <a href="{{ route('app.login') }}"
                         class="btn btn-sm text-white fw-bold px-3 py-1 rounded-pill shadow-sm"
                         style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border: none; font-size: 13px; display: inline-flex; align-items: center; gap: 5px;">
                         <i class="mdi mdi-cellphone-link" style="font-size: 15px;"></i> App Panel
                     </a>
-                </li>
+                </li> --}}
 
                 {{-- Accounts Panel Button --}}
-                <li class="d-flex align-items-center me-3">
+                {{-- <li class="d-flex align-items-center me-3">
                     <a href="{{ route('account.login') }}"
                         class="btn btn-sm text-white fw-bold px-3 py-1 rounded-pill shadow-sm"
                         style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none; font-size: 13px; display: inline-flex; align-items: center; gap: 5px;">
                         <i class="mdi mdi-calculator-variant-outline" style="font-size: 15px;"></i> Accounts Panel
                     </a>
-                </li>
+                </li> --}}
 
                 {{-- Notification Dropdown --}}
                 @php
@@ -196,7 +196,21 @@
                     </a>
                 </li>
 
-                @unless ($isCompany)
+                @php
+                    $isWebAuth = auth('web')->check();
+                    $webUser = $isWebAuth ? auth('web')->user() : null;
+                    $canMenu = function (string $perm, bool $companyDefault = false) use ($isWebAuth, $webUser, $isCompany): bool {
+                        if ($isWebAuth && $webUser) {
+                            return $webUser->can($perm);
+                        }
+                        if ($isCompany) {
+                            return $companyDefault ? true : companyCan($perm);
+                        }
+                        return false;
+                    };
+                @endphp
+
+                @if ($isWebAuth && $webUser && ($webUser->can('role_view') || $webUser->can('user_view') || $webUser->can('user_activity_view')))
                     @php
                         $isUserMgmtActive = request()->routeIs('role.*', 'user.*', 'user_activity.*');
                     @endphp
@@ -212,7 +226,7 @@
                         <div class="collapse {{ $isUserMgmtActive ? 'show' : '' }}" id="sidebarUserManagement">
                             <ul class="nav-second-level">
 
-                                @if (auth('web')->check() && auth('web')->user()->can('role_view'))
+                                @if ($webUser->can('role_view'))
                                     <li class="{{ request()->routeIs('role.*') ? 'menuitem-active' : '' }}">
                                         <a class="tp-link {{ request()->routeIs('role.*') ? 'active' : '' }}"
                                             href="{{ route('role.index') }}">
@@ -222,7 +236,7 @@
                                     </li>
                                 @endif
 
-                                @if (auth('web')->check() && auth('web')->user()->can('user_view'))
+                                @if ($webUser->can('user_view'))
                                     <li class="{{ request()->routeIs('user.*') ? 'menuitem-active' : '' }}">
                                         <a class="tp-link {{ request()->routeIs('user.*') ? 'active' : '' }}"
                                             href="{{ route('user.index') }}">
@@ -231,7 +245,7 @@
                                         </a>
                                     </li>
                                 @endif
-                                @if (auth('web')->check() && auth('web')->user()->can('user_activity_view'))
+                                @if ($webUser->can('user_activity_view'))
                                     <li class="{{ request()->routeIs('user_activity.*') ? 'menuitem-active' : '' }}">
                                         <a class="tp-link {{ request()->routeIs('user_activity.*') ? 'active' : '' }}"
                                             href="{{ route('user_activity.index') }}">
@@ -244,17 +258,27 @@
                             </ul>
                         </div>
                     </li>
-                @endunless
+                @endif
 
-                <li class="{{ request()->routeIs('company.*') ? 'menuitem-active' : '' }}">
-                    <a href="{{ route('company.index') }}"
-                        class="{{ request()->routeIs('company.*') ? 'active' : '' }}">
-                        <i data-feather="briefcase"></i>
-                        <span>{{ $isCompany ? 'My Company' : 'Companies' }}</span>
-                    </a>
-                </li>
+                @if ($canMenu('company_view', true))
+                    <li class="{{ request()->routeIs('company.*') ? 'menuitem-active' : '' }}">
+                        <a href="{{ route('company.index') }}"
+                            class="{{ request()->routeIs('company.*') ? 'active' : '' }}">
+                            <i data-feather="briefcase"></i>
+                            <span>{{ $isCompany ? 'My Company' : 'Companies' }}</span>
+                        </a>
+                    </li>
+                @endif
 
                 @php
+                    $showPkgMgmt = $canMenu('package_view')
+                        || $canMenu('hotel_view')
+                        || $canMenu('airline_view')
+                        || $canMenu('flight_view')
+                        || $canMenu('train_view')
+                        || $canMenu('vehicle_view')
+                        || $canMenu('route_view')
+                        || $canMenu('travel_route_view');
                     $isPkgMgmtActive = request()->routeIs(
                         'package.*',
                         'hotel.*',
@@ -268,6 +292,7 @@
                         'city.*',
                     );
                 @endphp
+                @if ($showPkgMgmt)
                 <li class="{{ $isPkgMgmtActive ? 'menuitem-active' : '' }}">
                     <a href="#sidebarPackageManagement" data-bs-toggle="collapse"
                         class="{{ $isPkgMgmtActive ? 'active' : '' }}"
@@ -278,14 +303,16 @@
                     </a>
                     <div class="collapse {{ $isPkgMgmtActive ? 'show' : '' }}" id="sidebarPackageManagement">
                         <ul class="nav-second-level">
-                            <li
-                                class="{{ request()->routeIs('package.index', 'package.create', 'package.edit', 'package.show') ? 'menuitem-active' : '' }}">
-                                <a class="tp-link {{ request()->routeIs('package.index', 'package.create', 'package.edit', 'package.show') ? 'active' : '' }}"
-                                    href="{{ route('package.index') }}">
-                                    <i data-feather="package"></i>
-                                    <span>Packages</span>
-                                </a>
-                            </li>
+                            @if ($canMenu('package_view'))
+                                <li
+                                    class="{{ request()->routeIs('package.index', 'package.create', 'package.edit', 'package.show') ? 'menuitem-active' : '' }}">
+                                    <a class="tp-link {{ request()->routeIs('package.index', 'package.create', 'package.edit', 'package.show') ? 'active' : '' }}"
+                                        href="{{ route('package.index') }}">
+                                        <i data-feather="package"></i>
+                                        <span>Packages</span>
+                                    </a>
+                                </li>
+                            @endif
                             {{-- <li class="{{ request()->routeIs('package.report') ? 'menuitem-active' : '' }}">
                                 <a class="tp-link {{ request()->routeIs('package.report') ? 'active' : '' }}"
                                     href="{{ route('package.report') }}">
@@ -373,7 +400,8 @@
                         </ul>
                     </div>
                 </li>
-                @if (($isCompany && companyCan('booking_view')) || (auth('web')->check() && auth('web')->user()->can('booking_view')))
+                @endif
+                @if ($canMenu('booking_view'))
                     <li class="{{ request()->routeIs('booking.*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('booking.index') }}"
                             class="{{ request()->routeIs('booking.*') ? 'active' : '' }}">
@@ -381,20 +409,8 @@
                             <span>Booking</span>
                         </a>
                     </li>
-                    {{-- <li class="{{ request()->routeIs('hotel-accommodation.*') ? 'menuitem-active' : '' }}">
-                        <a href="{{ route('hotel-accommodation.index') }}"
-                            class="{{ request()->routeIs('hotel-accommodation.*') ? 'active' : '' }}">
-                            <i data-feather="map-pin"></i>
-                            <span>Hotel Accommodation</span>
-                        </a>
-                    </li>
-                    <li class="{{ request()->routeIs('room-allocation.*') ? 'menuitem-active' : '' }}">
-                        <a href="{{ route('room-allocation.index') }}"
-                            class="{{ request()->routeIs('room-allocation.*') ? 'active' : '' }}">
-                            <i data-feather="grid"></i>
-                            <span>Room Allocation Hub</span>
-                        </a>
-                    </li> --}}
+                @endif
+                @if ($canMenu('care_of_report_view', true))
                     <li class="{{ request()->routeIs('report.care-of-person*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('report.care-of-person') }}"
                             class="{{ request()->routeIs('report.care-of-person*') ? 'active' : '' }}">
@@ -402,6 +418,8 @@
                             <span>Care of Persons Report</span>
                         </a>
                     </li>
+                @endif
+                @if ($canMenu('person_report_view', true))
                     <li class="{{ request()->routeIs('report.person*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('report.person') }}"
                             class="{{ request()->routeIs('report.person*') ? 'active' : '' }}">
@@ -409,6 +427,8 @@
                             <span>Person Report</span>
                         </a>
                     </li>
+                @endif
+                @if ($canMenu('flight_report_view', true))
                     <li class="{{ request()->routeIs('report.flight*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('report.flight') }}"
                             class="{{ request()->routeIs('report.flight*') ? 'active' : '' }}">
@@ -416,6 +436,8 @@
                             <span>Flight Report</span>
                         </a>
                     </li>
+                @endif
+                @if ($canMenu('rooming_list_report_view', true))
                     <li class="{{ request()->routeIs('report.rooming-list*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('report.rooming-list') }}"
                             class="{{ request()->routeIs('report.rooming-list*') ? 'active' : '' }}">
@@ -423,6 +445,8 @@
                             <span>Room Allocation Report</span>
                         </a>
                     </li>
+                @endif
+                @if ($canMenu('bus_assignment_view', true))
                     <li class="{{ request()->routeIs('transport.bus-assignment*', 'report.bus-assignment*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('transport.bus-assignment') }}"
                             class="{{ request()->routeIs('transport.bus-assignment*', 'report.bus-assignment*') ? 'active' : '' }}">
@@ -430,6 +454,8 @@
                             <span>Bus Assignment & Manifest</span>
                         </a>
                     </li>
+                @endif
+                @if ($canMenu('check_in_report_view', true))
                     <li class="{{ request()->routeIs('report.check-in*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('report.check-in') }}"
                             class="{{ request()->routeIs('report.check-in*') ? 'active' : '' }}">
@@ -437,6 +463,8 @@
                             <span>Check-In Report</span>
                         </a>
                     </li>
+                @endif
+                @if ($canMenu('hotel_person_report_view', true))
                     <li class="{{ request()->routeIs('report.hotel-person*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('report.hotel-person') }}"
                             class="{{ request()->routeIs('report.hotel-person*') ? 'active' : '' }}">
@@ -444,6 +472,8 @@
                             <span>Hotel Person Report</span>
                         </a>
                     </li>
+                @endif
+                @if ($canMenu('maktab_report_view', true))
                     <li class="{{ request()->routeIs('report.maktab*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('report.maktab') }}"
                             class="{{ request()->routeIs('report.maktab*') ? 'active' : '' }}">
@@ -451,6 +481,8 @@
                             <span>Maktab - report</span>
                         </a>
                     </li>
+                @endif
+                @if ($canMenu('arrival_group_view'))
                     <li class="{{ request()->routeIs('arrival-group.*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('arrival-group.index') }}"
                             class="{{ request()->routeIs('arrival-group.*') ? 'active' : '' }}">
@@ -458,6 +490,8 @@
                             <span>Arrival Groups</span>
                         </a>
                     </li>
+                @endif
+                @if ($canMenu('departure_group_view'))
                     <li class="{{ request()->routeIs('departure-group.*') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('departure-group.index') }}"
                             class="{{ request()->routeIs('departure-group.*') ? 'active' : '' }}">
@@ -467,7 +501,7 @@
                     </li>
                 @endif
 
-                @if (($isCompany && companyCan('client_Transactions_view')) || (auth('web')->check() && auth('web')->user()->can('client_Transactions_view')))
+                @if ($canMenu('client_Transactions_view'))
                     <li
                         class="{{ request()->routeIs('transaction.index', 'transaction.create', 'transaction.edit', 'transaction.show') ? 'menuitem-active' : '' }}">
                         <a href="{{ route('transaction.index') }}"
@@ -478,21 +512,23 @@
                     </li>
                 @endif
 
-                <li class="{{ request()->routeIs('transaction.ledger.*') ? 'menuitem-active' : '' }}">
-                    <a href="{{ route('transaction.ledger.filter') }}"
-                        class="{{ request()->routeIs('transaction.ledger.*') ? 'active' : '' }}">
-                        <i data-feather="filter"></i>
-                        <span>Client Ledger Filter</span>
-                    </a>
-                </li>
+                @if ($canMenu('ledger_filter_view'))
+                    <li class="{{ request()->routeIs('transaction.ledger.*') ? 'menuitem-active' : '' }}">
+                        <a href="{{ route('transaction.ledger.filter') }}"
+                            class="{{ request()->routeIs('transaction.ledger.*') ? 'active' : '' }}">
+                            <i data-feather="filter"></i>
+                            <span>Client Ledger Filter</span>
+                        </a>
+                    </li>
 
-                <li class="{{ request()->routeIs('transaction.company-ledger.*') ? 'menuitem-active' : '' }}">
-                    <a href="{{ route('transaction.company-ledger.filter') }}"
-                        class="{{ request()->routeIs('transaction.company-ledger.*') ? 'active' : '' }}">
-                        <i data-feather="filter"></i>
-                        <span>Company Ledger Filter</span>
-                    </a>
-                </li>
+                    <li class="{{ request()->routeIs('transaction.company-ledger.*') ? 'menuitem-active' : '' }}">
+                        <a href="{{ route('transaction.company-ledger.filter') }}"
+                            class="{{ request()->routeIs('transaction.company-ledger.*') ? 'active' : '' }}">
+                            <i data-feather="filter"></i>
+                            <span>Company Ledger Filter</span>
+                        </a>
+                    </li>
+                @endif
 
                 @unless ($isCompany)
                     @if (auth('web')->check() && auth('web')->user()->can('expense_view'))
@@ -515,13 +551,15 @@
                             </a>
                         </li>
                     @endif
-                    <li class="{{ request()->routeIs('expense.transaction.report.*') ? 'menuitem-active' : '' }}">
-                        <a href="{{ route('expense.transaction.report.filter') }}"
-                            class="{{ request()->routeIs('expense.transaction.report.*') ? 'active' : '' }}">
-                            <i data-feather="filter"></i>
-                            <span>Expense Filter</span>
-                        </a>
-                    </li>
+                    @if ($canMenu('expense_view') || $canMenu('expense_transaction_view'))
+                        <li class="{{ request()->routeIs('expense.transaction.report.*') ? 'menuitem-active' : '' }}">
+                            <a href="{{ route('expense.transaction.report.filter') }}"
+                                class="{{ request()->routeIs('expense.transaction.report.*') ? 'active' : '' }}">
+                                <i data-feather="filter"></i>
+                                <span>Expense Filter</span>
+                            </a>
+                        </li>
+                    @endif
                 @endunless
 
                 {{-- @unless ($isCompany)

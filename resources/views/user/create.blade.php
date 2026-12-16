@@ -82,7 +82,7 @@
                                             </div>
                                         </div>
 
-                                        <!-- ROLES -->
+                                         <!-- ROLES -->
                                         <div class="col-lg-6">
                                             <div class="mb-3">
                                                 <label class="form-label fw-bold">Assign Role(s) <span class="text-danger">*</span></label>
@@ -102,17 +102,22 @@
                                             </div>
                                         </div>
 
-                                        <!-- BOOKING APPROVAL PERMISSION -->
+                                        <!-- COMPANY -->
                                         <div class="col-lg-6">
                                             <div class="mb-3">
-                                                <label class="form-label">Booking Approval Permission</label>
-                                                <div class="form-check form-switch mt-1">
-                                                    <input class="form-check-input" type="checkbox" name="can_approve_booking" id="can_approve_booking" value="1" {{ old('can_approve_booking') ? 'checked' : '' }}>
-                                                    <label class="form-check-label fw-semibold text-dark" for="can_approve_booking">
-                                                        Allow Initial Booking Approval (1st Approver)
-                                                    </label>
-                                                </div>
-                                                <small class="text-muted">If enabled, this user can give initial approval (`1st Approved`) to booking requests before final Admin approval.</small>
+                                                <label class="form-label fw-bold">Company (Optional)</label>
+                                                <select name="company_id" id="company_id" class="form-select">
+                                                    <option value="">-- Admin / Direct User (No Company) --</option>
+                                                    @foreach ($companies ?? [] as $comp)
+                                                        <option value="{{ $comp->id }}"
+                                                            {{ old('company_id') == $comp->id ? 'selected' : '' }}>
+                                                            {{ $comp->company_name ?? $comp->name }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                @error('company_id')
+                                                    <div class="text-danger">{{ $message }}</div>
+                                                @enderror
                                             </div>
                                         </div>
 

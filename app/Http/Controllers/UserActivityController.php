@@ -11,8 +11,11 @@ class UserActivityController extends Controller
 {
     public function index(Request $request)
     {
-        if (isCompanyUser()) {
-            abort(403, 'Unauthorized access.');
+        if (auth('web')->check() && !auth('web')->user()->can('user_activity_view')) {
+            abort(403, 'This action is unauthorized.');
+        }
+        if (!auth('web')->check() && isCompanyUser() && !companyCan('user_activity_view')) {
+            abort(403, 'This action is unauthorized.');
         }
 
         $baseQuery = UserActivity::query();

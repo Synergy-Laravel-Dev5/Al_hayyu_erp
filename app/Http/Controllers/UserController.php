@@ -24,8 +24,10 @@ class UserController extends Controller
 
     public function index()
     {
-        if (!isCompanyUser()) {
+        if (auth('web')->check()) {
             $this->authorize('user_view');
+        } elseif (isCompanyUser() && !companyCan('user_view')) {
+            abort(403, 'This action is unauthorized.');
         }
 
         $query = User::with('roles')->latest();
@@ -56,8 +58,11 @@ class UserController extends Controller
             });
         }
         $roles = $rolesQuery->get();
+        $companies = isCompanyUser()
+            ? \App\Models\Company::where('id', getAuthCompanyId())->get()
+            : \App\Models\Company::orderBy('company_name')->get();
 
-        return view('user.create', compact('roles'));
+        return view('user.create', compact('roles', 'companies'));
     }
 
     public function store(Request $request)
@@ -67,8 +72,9 @@ class UserController extends Controller
             'email'    => 'required|string|max:255|unique:users,email',
             'password' => 'required|string|min:3',
             'status'   => 'required|in:active,inactive',
-            'quota'    => 'nullable|integer|min:0',
-            'roles'    => 'required|array',
+            'quota'      => 'nullable|integer|min:0',
+            'company_id' => 'nullable|exists:companies,id',
+            'roles'      => 'required|array',
         ]);
 
         try {
@@ -81,6 +87,8 @@ class UserController extends Controller
             $user->password = Hash::make($request->password);
             if (isCompanyUser()) {
                 $user->company_id = getAuthCompanyId();
+            } else {
+                $user->company_id = $request->company_id ?: null;
             }
             $user->save();
 
@@ -114,8 +122,11 @@ class UserController extends Controller
             });
         }
         $roles = $rolesQuery->get();
+        $companies = isCompanyUser()
+            ? \App\Models\Company::where('id', getAuthCompanyId())->get()
+            : \App\Models\Company::orderBy('company_name')->get();
 
-        return view('user.edit', compact('user', 'roles'));
+        return view('user.edit', compact('user', 'roles', 'companies'));
     }
 
     public function update(Request $request, $id)
@@ -124,8 +135,9 @@ class UserController extends Controller
             'name'     => 'required|string|max:255',
             'email'    => 'required|string|max:255|unique:users,email,' . $id,
             'status'   => 'required|in:active,inactive',
-            'quota'    => 'nullable|integer|min:0',
-            'roles'    => 'required|array',
+            'quota'      => 'nullable|integer|min:0',
+            'company_id' => 'nullable|exists:companies,id',
+            'roles'      => 'required|array',
             'password' => 'nullable|string|min:3',
         ]);
 
@@ -145,6 +157,8 @@ class UserController extends Controller
 
             if (isCompanyUser()) {
                 $user->company_id = getAuthCompanyId();
+            } else {
+                $user->company_id = $request->company_id ?: null;
             }
 
             $user->save();

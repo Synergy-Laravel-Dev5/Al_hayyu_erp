@@ -174,7 +174,7 @@
             @php
                 $hasCompanyLogo = $isCompany && isset($comp) && $comp && $comp->company_logo;
                 $sidebarLogo = $hasCompanyLogo
-                    ? asset('storage/' . ltrim($comp->company_logo, '/'))
+                    ? getMediaUrl($comp->company_logo, 'assets/images/al_hayyu_white_text.png')
                     : asset('assets/images/al_hayyu_white_text.png');
                 $sidebarLogoAlt = ($isCompany && isset($displayName)) ? $displayName : 'Al-Hayyu Munazzam';
             @endphp

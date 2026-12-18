@@ -1,4 +1,4 @@
-@extends('account.layout.master')
+﻿@extends('account.layout.master')
 @section('page_title', 'HGO Transactions')
 @section('main_section')
     @if ($errors->any())
@@ -13,164 +13,162 @@
     @php
         $selectedAgentName = '';
         if (request('agent_id') && isset($uniqueAgents)) {
-            $selectedUa = $uniqueAgents->firstWhere('id', (int) request('agent_id')) ?? $uniqueAgents->firstWhere('user_id', (int) request('agent_id'));
-            if ($selectedUa) {
-                $selectedAgentName = $selectedUa->name ?? ($selectedUa->agent->name ?? '');
-            }
+            $selectedUa = $uniqueAgents->firstWhere('user_id', (int) request('agent_id'));
+            $selectedAgentName = $selectedUa->agent->name ?? '';
         }
     @endphp
 
     <div class="row">
         <div class="col-12">
+            {{-- Navigation Tabs between HGO & Client Transactions --}}
+            <div class="d-flex align-items-center mb-3 gap-2">
+                <a href="{{ route('account.agent-transactions.index') }}" class="btn btn-primary fw-bold shadow-sm">
+                    <i class="fas fa-building me-1"></i> HGO To Munazzam
+                </a>
+                <a href="{{ route('account.client-transactions.index') }}" class="btn btn-outline-secondary fw-semibold shadow-sm">
+                    <i class="fas fa-users me-1"></i> HGO To Client
+                </a>
+            </div>
+
             <div class="card">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                        <h3 class="card-title fs-4 fw-semibold mb-0">HGO Transactions</h3>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="row">
+                            <div class="col-lg-10">
+                                <h3 class="card-title fs-4 fw-semibold">HGO To Munazzam Transactions</h3>
+                            </div>
+                        </div>
                         <div class="d-flex flex-wrap gap-2">
-                            <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#referenceModal">
+                            <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#referenceModal">
                                 Search by Reference No
                             </button>
 
-                            <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#dateFilterModal">
+                            <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#dateFilterModal">
                                 Search by Date Range
                             </button>
 
-                            <button class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#agentFilterModal">
+                            <button class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#agentFilterModal">
                                 Search by HGO
                             </button>
 
-                            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#bankFilterModal">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#bankFilterModal">
                                 Search by Bank
                             </button>
 
                             @if (request('reference_no') || request('from_date') || request('agent_id') || request('bank_id'))
-                                <a href="{{ route('account.agent-transactions.index') }}" class="btn btn-outline-danger btn-sm">
+                                <a href="{{ route('account.agent-transactions.index') }}" class="btn btn-outline-danger">
                                     Clear Filters
                                 </a>
                             @endif
 
-                            <a href="{{ route('account.agent-transactions.create') }}"
-                                class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1 waves-effect waves-light shadow-sm">
-                                <i class="fa fa-plus-circle me-1"></i> Add Transaction
-                            </a>
+                            @if (Auth::guard('account')->user()->user_role == 0)
+                                <a href="{{ route('account.agent-transactions.create') }}"
+                                    class="btn btn-success waves-effect waves-light fw-semibold">
+                                    <i class="fa fa-plus-circle me-1"></i> Add HGO Transaction
+                                </a>
+                            @endif
                         </div>
                     </div>
 
                     <hr>
 
-                    <div class="table-responsive">
-                        <table id="transactionTable" class="table table-bordered table-hover align-middle w-100" style="font-size: 13px;">
-                            <thead class="table-light">
-                                <tr>
-                                    <th class="text-nowrap">S.No</th>
-                                    <th class="text-nowrap">HGO</th>
-                                    <th class="text-nowrap">Client Name</th>
-                                    <th class="text-nowrap">Passport No</th>
-                                    <th class="text-nowrap">Account</th>
-                                    <th class="text-nowrap">Bank</th>
-                                    <th class="text-nowrap">Reference No</th>
-                                    <th class="text-nowrap text-end">Amount</th>
-                                    <th class="text-nowrap">Currency</th>
-                                    <th class="text-nowrap">Type</th>
-                                    <th class="text-nowrap">Date</th>
-                                    <th class="text-nowrap">Hajj Season</th>
-                                    <th class="text-nowrap">Reason</th>
-                                    <th class="text-nowrap text-center">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($transactions as $transaction)
-                                    @php
-                                        if ($transaction->transaction_type == 'Credit') {
-                                            if ($transaction->currency == 'PKR') {
-                                                $amounts =
-                                                    $transaction->amount / $transaction->roe -
-                                                    (float) ($transaction->tax ?? 0) -
-                                                    (float) ($transaction->remittance_tax ?? 0) -
-                                                    (float) ($transaction->third_party ?? 0);
-                                            } else {
-                                                $amounts =
-                                                    $transaction->amount * $transaction->roe -
-                                                    (float) ($transaction->tax ?? 0) -
-                                                    (float) ($transaction->remittance_tax ?? 0) -
-                                                    (float) ($transaction->third_party ?? 0);
-                                            }
-                                        } elseif ($transaction->transaction_type == 'Debit') {
-                                            $amounts = $transaction->amount * $transaction->roe;
+                    <table id="datatable" class="table table-bordered dt-responsive nowrap w-100">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>HGO</th>
+                                <th>Account</th>
+                                <th>Bank</th>
+                                <th>Reference No</th>
+                                <th>Amount</th>
+                                <th>Currency</th>
+                                <th>Transaction Type</th>
+                                <th>Transaction Date</th>
+                                <th>Hajj Season</th>
+                                <th>Reason</th>
+                                {{-- <th>Remarks</th> --}}
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($transactions as $transaction)
+                                @php
+                                    if ($transaction->transaction_type == 'Credit') {
+                                        if ($transaction->currency == 'PKR') {
+                                            $amounts =
+                                                $transaction->amount / $transaction->roe -
+                                                (float) ($transaction->tax ?? 0) -
+                                                (float) ($transaction->remittance_tax ?? 0) -
+                                                (float) ($transaction->third_party ?? 0);
+                                        } else {
+                                            $amounts =
+                                                $transaction->amount * $transaction->roe -
+                                                (float) ($transaction->tax ?? 0) -
+                                                (float) ($transaction->remittance_tax ?? 0) -
+                                                (float) ($transaction->third_party ?? 0);
                                         }
-                                    @endphp
+                                    } elseif ($transaction->transaction_type == 'Debit') {
+                                        $amounts = $transaction->amount * $transaction->roe;
+                                    }
+                                @endphp
 
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td class="table-truncate-cell" style="max-width: 130px;"
-                                        data-bs-toggle="tooltip" data-bs-placement="top"
-                                        title="{{ $transaction->agent->name ?? 'Bank Account' }}"
-                                        data-full-text="{{ $transaction->agent->name ?? 'Bank Account' }}">
-                                        {{ $transaction->agent->name ?? 'Bank Account' }}
-                                    </td>
-                                    <td class="table-truncate-cell" style="max-width: 130px;"
-                                        data-bs-toggle="tooltip" data-bs-placement="top"
-                                        title="{{ $transaction->client->name ?? '-' }}"
-                                        data-full-text="{{ $transaction->client->name ?? '-' }}">
-                                        @if ($transaction->client)
-                                            <span class="fw-semibold text-primary">
-                                                {{ $transaction->client->name }}
-                                            </span>
-                                        @else
-                                            <span class="text-muted">-</span>
-                                        @endif
-                                    </td>
                                     <td>
-                                        @if ($transaction->client && $transaction->client->passport_no)
-                                            <span class="badge bg-light text-dark border">
-                                                {{ $transaction->client->passport_no }}
-                                            </span>
-                                        @else
-                                            <span class="text-muted">-</span>
-                                        @endif
-                                    </td>
-                                    <td>{{ $transaction->account->name ?? 'Vendor E Wallet' }}</td>
-                                    <td>{{ $transaction->bank->name ?? 'N/A' }}</td>
-                                    <td class="reference_no"><code>{{ $transaction->reference_no }}</code></td>
-                                    <td class="text-end fw-semibold">{{ number_format($amounts, 2) }}</td>
-                                    <td>{{ $transaction->currency }}</td>
-                                    <td>
-                                        <span class="badge {{ $transaction->transaction_type == 'Credit' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' }}">
-                                            {{ $transaction->transaction_type }}
+                                        <span class="d-inline-block text-truncate" style="max-width: 120px;"
+                                            title="{{ $transaction->agent->name ?? 'Bank Account' }}">
+                                            {{ $transaction->agent->name ?? 'Bank Account' }}
                                         </span>
                                     </td>
-                                    <td class="text-nowrap">{{ \Carbon\Carbon::parse($transaction->transaction_date)->format('d-m-Y') }}</td>
+                                    <td>{{ $transaction->account->name ?? 'Vendor E Wallet' }}</td>
+                                    <td>{{ $transaction->bank->name ?? $transaction->parent?->bank?->name ?? 'N/A' }}</td>
+                                    <td class="reference_no">{{ $transaction->reference_no ?? $transaction->parent?->reference_no }}</td>
+                                    <td>{{ number_format($amounts, 2) }}</td>
+                                    <td>{{ $transaction->currency }}</td>
+                                    <td>
+                                        {{ $transaction->transaction_type }}
+                                        @if ($transaction->parent && $transaction->parent->from_account == 3)
+                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle ms-1">OPAP</span>
+                                        @endif
+                                    </td>
+                                    <td>{{ \Carbon\Carbon::parse($transaction->transaction_date)->format('d-m-Y') }}</td>
                                     <td>
                                         <span class="badge bg-info-subtle text-info border border-info-subtle">
                                             {{ $transaction->hajjSeason->name ?? 'N/A' }}
                                         </span>
                                     </td>
-                                    <td class="reason-cell"
-                                        data-bs-toggle="tooltip" data-bs-placement="top"
-                                        title="{{ $transaction->reason }}"
-                                        data-full-text="{{ $transaction->reason }}">
-                                        {{ $transaction->reason }}
+                                    <td>
+                                        <span class="d-inline-block text-truncate" style="max-width: 150px;"
+                                            title="{{ $transaction->reason }}">
+                                            {{ $transaction->reason }}
+                                        </span>
                                     </td>
-                                    <td class="text-center text-nowrap">
+                                    {{-- <td>{{ $transaction->remarks ?? '-' }}</td> --}}
+                                    <td>
                                         @if (Auth::guard('account')->user()->role_id == 1)
-                                            <div class="d-flex align-items-center justify-content-center gap-1 text-nowrap">
+                                            @if ($transaction->parent && $transaction->parent->from_account == 3)
                                                 <a href="{{ route('account.agent-transactions.detail', $transaction->id) }}"
-                                                    class="btn btn-sm btn-outline-info py-1 px-2" title="View Transaction">
-                                                    <i class="mdi mdi-eye"></i>
+                                                    class="btn btn-sm btn-info" title="View Details">
+                                                    <i class="fas fa-eye"></i>
                                                 </a>
-                                                <a href="{{ route('account.agent-transactions.edit', $transaction->id) }}"
-                                                    class="btn btn-sm btn-outline-success py-1 px-2" title="Edit Transaction">
-                                                    <i class="mdi mdi-pencil"></i>
-                                                </a>
+                                            @else
                                                 <form action="{{ route('account.agent-transactions.destroy', $transaction->id) }}"
-                                                    method="POST" class="d-inline mb-0 delete-form">
+                                                    method="POST" class="d-inline delete-form">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2 btn-delete" title="Delete Transaction">
-                                                        <i class="mdi mdi-delete"></i>
+                                                    <button type="button" class="btn btn-danger btn-sm delete-btn">
+                                                        <i class="fas fa-trash-alt"></i>
                                                     </button>
                                                 </form>
-                                            </div>
+                                                <a href="{{ route('account.agent-transactions.edit', $transaction->id) }}"
+                                                    class="btn btn-sm btn-success">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{{ route('account.agent-transactions.detail', $transaction->id) }}"
+                                                    class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            @endif
                                         @endif
                                     </td>
                                 </tr>
@@ -267,14 +265,10 @@
                                 style="display:none; position:absolute; z-index:2000; width:100%; max-height:220px; overflow-y:auto;">
                                 @if(isset($uniqueAgents))
                                     @foreach ($uniqueAgents as $ua)
-                                        @php
-                                            $optId = $ua->id ?? ($ua->user_id ?? '');
-                                            $optName = $ua->name ?? ($ua->agent->name ?? 'N/A');
-                                        @endphp
                                         <a href="#"
                                             class="list-group-item list-group-item-action agent-option text-truncate"
-                                            data-value="{{ $optId }}" title="{{ $optName }}">
-                                            {{ $optName }}
+                                            data-value="{{ $ua->user_id }}" title="{{ $ua->agent->name ?? 'N/A' }}">
+                                            {{ $ua->agent->name ?? 'N/A' }}
                                         </a>
                                     @endforeach
                                 @endif
@@ -308,13 +302,11 @@
                             <label for="bank_id_filter" class="form-label">Bank</label>
                             <select name="bank_id" class="form-select" id="bank_id_filter">
                                 <option value="">Select Bank</option>
-                                @if(isset($banks))
-                                    @foreach ($banks as $bank)
-                                        <option value="{{ $bank->id }}" {{ request('bank_id') == $bank->id ? 'selected' : '' }}>
-                                            {{ $bank->name }} ({{ $bank->account_no }})
-                                        </option>
-                                    @endforeach
-                                @endif
+                                @foreach (\App\Models\Bank::all() as $bank)
+                                    <option value="{{ $bank->id }}" {{ request('bank_id') == $bank->id ? 'selected' : '' }}>
+                                        {{ $bank->name }} ({{ $bank->account_no }})
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
                     </div>

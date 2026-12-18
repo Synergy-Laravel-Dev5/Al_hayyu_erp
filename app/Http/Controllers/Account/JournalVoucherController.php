@@ -25,11 +25,7 @@ class JournalVoucherController extends Controller
 
         $query = AgentTransaction::where("is_journal", true)
             ->with(['agent', 'account', 'hajjSeason'])
-            ->orderBy("transaction_date", "desc");
-
-        if ($selectedSeasonId = session('selected_hajj_season_id')) {
-            $query->where('hajj_season_id', $selectedSeasonId);
-        }
+            ->orderBy("created_at", "desc");
 
         if ($request->filled('reference_no')) {
             $query->where('reference_no', 'like', '%' . $request->reference_no . '%');

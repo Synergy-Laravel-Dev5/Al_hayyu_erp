@@ -32,6 +32,7 @@ class AgentTransaction extends Model
         'reason',
         'remarks',
         'pop',
+        'is_refunded',
         'image',
         'statements',
         'reference_no',

@@ -9,6 +9,7 @@ use App\Models\AccountClientPayment;
 use App\Models\AccountUserActivity;
 
 use App\Models\Account;
+use App\Models\AdditionalFacility;
 use App\Models\AgentTransaction;
 use App\Models\HajjSeason;
 use Illuminate\Http\Request;
@@ -20,6 +21,422 @@ use Illuminate\Support\Facades\Log;
 class AgentTransactionController extends Controller
 {
     /**
+     * Display a listing of client transactions.
+     */
+    public function clientIndex(Request $request)
+    {
+        $user = Auth::guard('account')->user();
+        $userId = $user->id;
+        $roleId = $user->role_id;
+
+        $uniqueAgents = AgentTransaction::with('agent')
+            ->whereNotNull('user_id')
+            ->whereNotNull('client_id')
+            ->select('user_id')
+            ->distinct()
+            ->get();
+
+        $isRefundTab = $request->query('tab') === 'refunded';
+
+        $query = AgentTransaction::whereNotNull('user_id')
+            ->whereNotNull('client_id')
+            ->where('pop', 0)
+            ->with(['agent', 'account', 'hajjSeason', 'client'])
+            ->orderBy('transaction_date', 'desc');
+
+        if ($roleId == 2) {
+            $query->where('user_id', $userId);
+        }
+
+        if ($isRefundTab) {
+            $query->where('is_refunded', 1)->where('transaction_type', 'Credit');
+        } else {
+            $query->where(function ($q) {
+                $q->where('is_refunded', 0)->orWhereNull('is_refunded');
+            });
+        }
+
+        if ($selectedSeasonId = session('selected_hajj_season_id')) {
+            $query->where('hajj_season_id', $selectedSeasonId);
+        }
+
+        if ($request->filled('reference_no')) {
+            $query->where('reference_no', 'like', '%' . $request->reference_no . '%');
+        }
+
+        if ($request->filled('from_date') && $request->filled('to_date')) {
+            $query->whereBetween('transaction_date', [$request->from_date, $request->to_date]);
+        }
+
+        if ($request->filled('agent_id')) {
+            $query->where('user_id', $request->agent_id);
+        }
+
+        $transactions = $query->get();
+
+        if ($request->filled('payment_plan') && strtolower(trim($request->payment_plan)) !== 'refunded') {
+            $planFilter = strtolower(trim($request->payment_plan));
+
+            $clientIds = $transactions->pluck('client_id')->unique()->filter();
+            $allClientPayments = AccountClientPayment::whereIn('client_id', $clientIds)
+                ->whereNull('deleted_at')
+                ->where('pop', 0)
+                ->orderBy('id', 'asc')
+                ->get()
+                ->groupBy('client_id');
+
+            $allTrxsPerClient = AgentTransaction::whereIn('client_id', $clientIds)
+                ->where('pop', 0)
+                ->orderBy('id', 'asc')
+                ->get()
+                ->groupBy('client_id');
+
+            $transactions = $transactions->filter(function ($trx) use ($planFilter, $allClientPayments, $allTrxsPerClient) {
+                $client = $trx->client;
+                if (!$client) return false;
+
+                $clientPayments = ($allClientPayments[$trx->client_id] ?? collect())->values();
+                $clientTrxs = ($allTrxsPerClient[$trx->client_id] ?? collect())->values();
+
+                $trxIndex = $clientTrxs->search(function ($t) use ($trx) {
+                    return $t->id == $trx->id;
+                });
+
+                $payment = false !== $trxIndex ? $clientPayments->get($trxIndex) : null;
+                if (!$payment) {
+                    $payment = $clientPayments->where('deposit_date', $trx->transaction_date)->sortByDesc('id')->first();
+                }
+
+                $plan = strtolower(trim($payment->payment_plan ?? $client->payment_plan ?? ''));
+
+                if (in_array($planFilter, ['full_payment', 'full payment', 'full'])) {
+                    return $plan === 'full payment' || $plan === 'full';
+                } elseif (in_array($planFilter, ['first_half_payment', '1st_half_payment', '1st half payment', '1st half', 'first half payment', 'first half'])) {
+                    return $plan === '1st half payment' || $plan === '1st half' || $plan === 'first half payment';
+                } elseif (in_array($planFilter, ['second_half_payment', '2nd_half_payment', '2nd half payment', '2nd half', 'second half payment', 'second half'])) {
+                    return $plan === '2nd half payment' || $plan === '2nd half' || $plan === 'second half payment';
+                } elseif (in_array($planFilter, ['first_installment', '1st_installment', '1st installment', 'first installment', '1st'])) {
+                    return $plan === 'first installment' || $plan === '1st installment';
+                } elseif (in_array($planFilter, ['second_installment', '2nd_installment', '2nd installment', 'second installment', '2nd'])) {
+                    return $plan === 'second installment' || $plan === '2nd installment';
+                } elseif (in_array($planFilter, ['third_installment', '3rd_installment', '3rd installment', 'third installment', '3rd'])) {
+                    return $plan === 'third installment' || $plan === '3rd installment';
+                }
+
+                return $plan === $planFilter;
+            });
+        }
+
+        $regularCount = AgentTransaction::whereNotNull('user_id')
+            ->whereNotNull('client_id')
+            ->where('pop', 0)
+            ->when($roleId == 2, fn($q) => $q->where('user_id', $userId))
+            ->when(session('selected_hajj_season_id'), fn($q, $s) => $q->where('hajj_season_id', $s))
+            ->where(function ($q) {
+                $q->where('is_refunded', 0)->orWhereNull('is_refunded');
+            })
+            ->count();
+
+        $refundedCount = AgentTransaction::whereNotNull('user_id')
+            ->whereNotNull('client_id')
+            ->where('pop', 0)
+            ->where('transaction_type', 'Credit')
+            ->where('is_refunded', 1)
+            ->when($roleId == 2, fn($q) => $q->where('user_id', $userId))
+            ->when(session('selected_hajj_season_id'), fn($q, $s) => $q->where('hajj_season_id', $s))
+            ->count();
+
+        return view('account.agent_transactions.client_index', compact('transactions', 'uniqueAgents', 'isRefundTab', 'regularCount', 'refundedCount'));
+    }
+
+    public function paymentPlanTransactions(Request $request)
+    {
+        $user = Auth::guard('account')->user();
+        $userId = $user->id;
+        $roleId = $user->role_id;
+
+        $uniqueAgents = AgentTransaction::with('agent')
+            ->whereNotNull('user_id')
+            ->whereNotNull('client_id')
+            ->select('user_id')
+            ->distinct()
+            ->get();
+
+        $query = AgentTransaction::whereNotNull('user_id')
+            ->whereNotNull('client_id')
+            ->where('pop', 0)
+            ->with(['agent', 'account', 'hajjSeason', 'client', 'bank'])
+            ->orderBy('transaction_date', 'desc');
+
+        if ($roleId == 2) {
+            $query->where('user_id', $userId);
+        }
+
+        if ($selectedSeasonId = session('selected_hajj_season_id')) {
+            $query->where('hajj_season_id', $selectedSeasonId);
+        }
+
+        if ($request->query('payment_plan') === 'refunded') {
+            $query->where('is_refunded', 1)->where('transaction_type', 'Credit');
+        } else {
+            $query->where(function ($q) {
+                $q->where('is_refunded', 0)->orWhereNull('is_refunded');
+            });
+        }
+
+        if ($request->filled('reference_no')) {
+            $query->where('reference_no', 'like', '%' . $request->reference_no . '%');
+        }
+
+        if ($request->filled('from_date') && $request->filled('to_date')) {
+            $query->whereBetween('transaction_date', [$request->from_date, $request->to_date]);
+        }
+
+        if ($request->filled('agent_id')) {
+            $query->where('user_id', $request->agent_id);
+        }
+
+        if ($request->filled('bank_id')) {
+            $query->where('bank_id', $request->bank_id);
+        }
+
+        $transactions = $query->get();
+
+        if ($request->filled('payment_plan') && strtolower(trim($request->payment_plan)) !== 'refunded') {
+            $planFilter = strtolower(trim($request->payment_plan));
+
+            $clientIds = $transactions->pluck('client_id')->unique()->filter();
+            $allClientPayments = AccountClientPayment::whereIn('client_id', $clientIds)
+                ->whereNull('deleted_at')
+                ->where('pop', 0)
+                ->orderBy('id', 'asc')
+                ->get()
+                ->groupBy('client_id');
+
+            $allTrxsPerClient = AgentTransaction::whereIn('client_id', $clientIds)
+                ->where('pop', 0)
+                ->orderBy('id', 'asc')
+                ->get()
+                ->groupBy('client_id');
+
+            $transactions = $transactions->filter(function ($trx) use ($planFilter, $allClientPayments, $allTrxsPerClient) {
+                $client = $trx->client;
+                if (!$client) return false;
+
+                $clientPayments = ($allClientPayments[$trx->client_id] ?? collect())->values();
+                $clientTrxs = ($allTrxsPerClient[$trx->client_id] ?? collect())->values();
+
+                $trxIndex = $clientTrxs->search(function ($t) use ($trx) {
+                    return $t->id == $trx->id;
+                });
+
+                $payment = false !== $trxIndex ? $clientPayments->get($trxIndex) : null;
+                if (!$payment) {
+                    $payment = $clientPayments->where('deposit_date', $trx->transaction_date)->sortByDesc('id')->first();
+                }
+
+                $plan = strtolower(trim($payment->payment_plan ?? $client->payment_plan ?? ''));
+
+                if (in_array($planFilter, ['full_payment', 'full payment', 'full'])) {
+                    return $plan === 'full payment' || $plan === 'full';
+                } elseif (in_array($planFilter, ['first_half_payment', '1st_half_payment', '1st half payment', '1st half', 'first half payment', 'first half'])) {
+                    return $plan === '1st half payment' || $plan === '1st half' || $plan === 'first half payment';
+                } elseif (in_array($planFilter, ['second_half_payment', '2nd_half_payment', '2nd half payment', '2nd half', 'second half payment', 'second half'])) {
+                    return $plan === '2nd half payment' || $plan === '2nd half' || $plan === 'second half payment';
+                } elseif (in_array($planFilter, ['first_installment', '1st_installment', '1st installment', 'first installment', '1st'])) {
+                    return $plan === 'first installment' || $plan === '1st installment';
+                } elseif (in_array($planFilter, ['second_installment', '2nd_installment', '2nd installment', 'second installment', '2nd'])) {
+                    return $plan === 'second installment' || $plan === '2nd installment';
+                } elseif (in_array($planFilter, ['third_installment', '3rd_installment', '3rd installment', 'third installment', '3rd'])) {
+                    return $plan === 'third installment' || $plan === '3rd installment';
+                }
+
+                return $plan === $planFilter;
+            });
+        }
+
+        $banks = \App\Models\Bank::all();
+
+        return view('account.agent_transactions.payment_plan_transactions', compact('transactions', 'uniqueAgents', 'banks'));
+    }
+
+    public function clientCreate()
+    {
+        if (Auth::guard('account')->user()->role_id == 1) {
+            $agents = AccountUser::where('role_id', 2)->get();
+        } else {
+            $agents = AccountUser::where('id', Auth::guard('account')->id())->get();
+        }
+
+        $accounts = Account::whereIn('id', [1, 2])->get();
+        $seasons = HajjSeason::where('id', session('selected_hajj_season_id'))->get();
+        if ($seasons->isEmpty()) {
+            $seasons = HajjSeason::where('is_active', true)->get();
+        }
+        $selectedSeasonId = session('selected_hajj_season_id');
+        return view('account.agent_transactions.client_create', compact('agents', 'accounts', 'seasons', 'selectedSeasonId'));
+    }
+
+    public function clientRefundCreate()
+    {
+        if (Auth::guard('account')->user()->role_id == 1) {
+            $agents = AccountUser::where('role_id', 2)->get();
+        } else {
+            $agents = AccountUser::where('id', Auth::guard('account')->id())->get();
+        }
+
+        $accounts = Account::whereIn('id', [1, 2])->get();
+        $seasons = HajjSeason::where('id', session('selected_hajj_season_id'))->get();
+        if ($seasons->isEmpty()) {
+            $seasons = HajjSeason::where('is_active', true)->get();
+        }
+        $selectedSeasonId = session('selected_hajj_season_id');
+        return view('account.agent_transactions.client_refund', compact('agents', 'accounts', 'seasons', 'selectedSeasonId'));
+    }
+
+    public function clientRefundStore(Request $request)
+    {
+        $request->validate([
+            'transaction_date' => 'required|date',
+            'hajj_season_id' => 'nullable|exists:hajj_seasons,id',
+            'agent_id' => 'required|exists:account_users,id',
+            'client_id' => 'required|exists:account_clients,id',
+            'account_id' => 'required|exists:accounts,id',
+            'bank_id' => 'required|integer|exists:banks,id',
+            'currency' => 'required|in:PKR,USD',
+            'amount' => 'required|numeric|min:0.01',
+            'roe' => 'nullable|numeric|min:0',
+            'tax' => 'nullable|numeric',
+            'remittence_tax' => 'nullable|numeric',
+            'third_tax' => 'nullable|numeric',
+            'reason' => 'nullable|string|max:1000',
+            'refrence' => 'nullable|string|unique:agent_transactions,reference_no|max:255',
+            'file' => 'nullable|file|mimes:jpg,png,pdf,jpeg|max:5120',
+        ]);
+
+        $client = AccountClient::findOrFail($request->client_id);
+
+        if ((int)$client->is_refunded === 1) {
+            return back()->withInput()->with('error', 'This client has already been refunded.');
+        }
+
+        $existingRefundRequest = AgentTransaction::where('client_id', $client->id)
+            ->where('is_refunded', 1)
+            ->where('transaction_type', 'Credit')
+            ->where('pop', 1)
+            ->where(function ($q) {
+                $q->whereNull('remarks')->orWhere('remarks', 'not like', '%❌ Rejected%');
+            })
+            ->first();
+
+        if ($existingRefundRequest) {
+            return back()->withInput()->with('error', 'A refund request for this client is already ' . ($existingRefundRequest->refund_status ?? 'Pending') . ' approval.');
+        }
+
+        $totalDeposits = (float) (AgentTransaction::where('client_id', $client->id)
+            ->whereNull('deleted_at')
+            ->where('pop', 0)
+            ->where('transaction_type', 'Debit')
+            ->sum(DB::raw('amount * roe')) ?? 0);
+
+        if ($totalDeposits <= 0) {
+            return back()->withInput()->with('error', 'Cannot process refund: this client has no paid deposits.');
+        }
+
+        $refundAmount = abs((float) $request->amount);
+        $roe = (float) ($request->roe ?? 1);
+        $refundInPkr = $request->currency === 'USD' ? ($refundAmount * $roe) : $refundAmount;
+
+        if ($refundInPkr > $totalDeposits) {
+            return back()->withInput()->with('error', 'Refund amount (PKR ' . number_format($refundInPkr, 2) . ') cannot exceed the total deposits paid (PKR ' . number_format($totalDeposits, 2) . ').');
+        }
+
+        DB::beginTransaction();
+        try {
+            $seasonId = $request->hajj_season_id ?? session('selected_hajj_season_id');
+            if (!$seasonId) {
+                $activeSeason = HajjSeason::getActiveSeason();
+                $seasonId = $activeSeason ? $activeSeason->id : null;
+            }
+
+            $trx = new AgentTransaction();
+            $trx->user_id = $request->agent_id;
+            $trx->client_id = $client->id;
+            $trx->account_id = $request->account_id;
+            $trx->bank_id = $request->bank_id;
+            $trx->currency = $request->currency;
+            $trx->amount = $refundAmount;
+            $trx->roe = $roe;
+            $trx->transaction_type = 'Credit';
+            $trx->transaction_date = $request->transaction_date;
+            $trx->reference_no = $request->refrence ?? ('REF-' . strtoupper(uniqid()));
+            $trx->tax = $request->tax ?? 0;
+            $trx->remittance_tax = $request->remittence_tax ?? 0;
+            $trx->third_party = $request->third_tax ?? 0;
+            $trx->reason = $request->reason ?? ("Refund for Client: " . $client->name);
+            $isHgo = Auth::guard('account')->user()->role_id == 2;
+            $trx->pop = $isHgo ? 1 : 0;
+            $trx->hajj_season_id = $seasonId;
+            $trx->is_refunded = 1;
+            $trx->refund_status = $isHgo ? 'Pending' : 'Approved';
+
+            if ($request->hasFile('file')) {
+                $file = $request->file('file');
+                $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('assets/agent_transactions'), $fileName);
+                $trx->image = $fileName;
+            }
+
+            $trx->save();
+
+            if (!$isHgo) {
+                AccountClientPayment::where('client_id', $client->id)
+                    ->whereNull('deleted_at')
+                    ->where('pop', 0)
+                    ->update(['is_refunded' => 1]);
+
+                AgentTransaction::where('client_id', $client->id)
+                    ->whereNull('deleted_at')
+                    ->where('pop', 0)
+                    ->where('transaction_type', 'Debit')
+                    ->update(['is_refunded' => 1]);
+
+                $currentRefund = (float) ($client->refund_amount ?? 0);
+                $newRefundTotal = $currentRefund + $refundInPkr;
+
+                $packageAmount = (float) ($client->package_amount ?? 0);
+                $facility = AdditionalFacility::where('client_id', $client->id)->orderBy('id', 'desc')->first();
+                $facilityAmount = $facility ? (float) $facility->amount : 0.0;
+                $totalPackageAmount = $packageAmount + $facilityAmount;
+
+                $remainingDeposits = max(0, $totalDeposits - $refundInPkr);
+                $newBalance = max(0, $totalPackageAmount - $remainingDeposits);
+
+                $client->update([
+                    'refund_amount' => $newRefundTotal,
+                    'balance' => $newBalance,
+                    'payment_plan' => 'Refunded',
+                    'is_refunded' => 1,
+                ]);
+
+                UserActivityController::log('Refund', "Processed refund for client '{$client->name}' (ID: {$client->id}) | Amount: {$refundAmount} {$request->currency} | Reference: {$trx->reference_no}");
+            } else {
+                UserActivityController::log('Refund Request', "Submitted refund request for client '{$client->name}' (ID: {$client->id}) | Amount: {$refundAmount} {$request->currency} | Reference: {$trx->reference_no}");
+            }
+
+            DB::commit();
+
+            if (Auth::guard('account')->user()->role_id == 2) {
+                return to_route('account.agent-transactions.request')->with('success', 'Client refund submitted successfully (Pending approval)!');
+            }
+            return to_route('account.client-transactions.index')->with('success', "Refund of {$request->currency} " . number_format($refundAmount, 2) . " processed successfully for {$client->name}!");
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withInput()->with('error', 'Refund failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Display a listing of the transactions.
      */
     public function index(Request $request)
@@ -28,31 +445,39 @@ class AgentTransactionController extends Controller
         $userId = $user->id;
         $roleId = $user->role_id;
 
-        $uniqueAgents = AccountUser::where('role_id', 2)
-            ->select('id', 'name')
-            ->orderBy('name')
+        $baseQuery = AgentTransaction::whereNotNull('user_id')
+            ->whereNull('client_id')
+            ->where('pop', 0)
+            ->whereIn('account_id', [1, 2])
+            ->whereIn('currency', ['PKR', 'USD'])
+            ->whereNull('from_account')
+            ->where(function ($q) {
+                $q->whereNull('transaction_id')
+                    ->orWhereHas('parent', function ($parentQuery) {
+                        $parentQuery->where('from_account', 3);
+                    });
+            })
+            ->whereNull('munazzam_usd')
+            ->whereNull('expense_id')
+            ->whereNull('vendor_id')
+            ->where(function ($q) {
+                $q->where('is_journal', 0)->orWhereNull('is_journal');
+            });
+
+        $uniqueAgents = (clone $baseQuery)
+            ->with('agent')
+            ->select('user_id')
+            ->distinct()
             ->get();
 
         $banks = \App\Models\Bank::select('id', 'name', 'account_no')->orderBy('name')->get();
 
-        $query = AgentTransaction::whereNotNull('user_id')
-            ->where('pop', 0)
-            ->with([
-                'agent:id,name',
-                'account:id,name',
-                'hajjSeason:id,name',
-                'client:id,name,passport_no',
-                'bank:id,name,account_no'
-            ])
-            ->orderBy('transaction_date', 'desc')
-            ->orderBy('id', 'desc');
+        $query = (clone $baseQuery)
+            ->with(['agent', 'account', 'hajjSeason', 'client', 'bank', 'parent.bank'])
+            ->orderBy('transaction_date', 'desc');
 
         if ($roleId == 2) {
             $query->where('user_id', $userId);
-        } elseif ($request->filled('agent_id')) {
-            $query->where('user_id', $request->agent_id);
-        } elseif ($request->has('user')) {
-            $query->where('user_id', $request->input('user'));
         }
 
         if ($selectedSeasonId = session('selected_hajj_season_id')) {
@@ -60,15 +485,38 @@ class AgentTransactionController extends Controller
         }
 
         if ($request->filled('reference_no')) {
-            $query->where('reference_no', 'like', '%' . trim($request->reference_no) . '%');
+            $referenceNo = $request->reference_no;
+            $query->where(function ($q) use ($referenceNo) {
+                $q->where('reference_no', 'like', '%' . $referenceNo . '%')
+                    ->orWhereHas('parent', function ($parentQuery) use ($referenceNo) {
+                        $parentQuery->where('reference_no', 'like', '%' . $referenceNo . '%');
+                    });
+            });
         }
 
         if ($request->filled('from_date') && $request->filled('to_date')) {
             $query->whereBetween('transaction_date', [$request->from_date, $request->to_date]);
         }
 
+        if ($request->filled('agent_id')) {
+            $query->where('user_id', $request->agent_id);
+        }
+
         if ($request->filled('bank_id')) {
-            $query->where('bank_id', $request->bank_id);
+            $bankId = $request->bank_id;
+            $query->where(function ($q) use ($bankId) {
+                $q->where('bank_id', $bankId)
+                    ->orWhere(function ($sub) use ($bankId) {
+                        $sub->whereNull('bank_id')
+                            ->whereHas('parent', function ($parentQuery) use ($bankId) {
+                                $parentQuery->where('bank_id', $bankId);
+                            });
+                    });
+            });
+        }
+
+        if ($roleId != 2 && $request->filled('user')) {
+            $query->where('user_id', $request->input('user'));
         }
 
         $transactions = $query->get();

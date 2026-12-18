@@ -51,6 +51,8 @@ Route::prefix('account')->name('account.')->group(function () {
     Route::middleware('account.auth')->group(function () {
         Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
         Route::get('/home', [AuthController::class, 'home'])->name('home');
+        Route::get('/home/organizers-summary-pdf', [AuthController::class, 'downloadOrganizersSummaryPdf'])->name('home.organizers.pdf');
+        Route::get('/home/clients-summary-pdf', [AuthController::class, 'downloadClientsSummaryPdf'])->name('home.clients.pdf');
         Route::get('/change/password', [AuthController::class, 'changepassword'])->name('change.password');
         Route::post('/change/password', [AuthController::class, 'updatePassword'])->name('update.password');
 
@@ -151,6 +153,11 @@ Route::post('/quota-payments/update/{id}', 'updateQuotaPayment')->name('quota-pa
         Route::controller(AgentTransactionController::class)->group(function () {
             Route::get('agent-transactions', 'index')->name('agent-transactions.index');
             Route::get('agent-transactions/create', 'create')->name('agent-transactions.create');
+            Route::get('client-transactions', 'clientIndex')->name('client-transactions.index');
+            Route::get('payment-plan-transactions', 'paymentPlanTransactions')->name('payment-plan-transactions.index');
+            Route::get('client-transactions/create', 'clientCreate')->name('client-transactions.create');
+            Route::get('client-transactions/refund', 'clientRefundCreate')->name('client-transactions.refund');
+            Route::post('client-transactions/refund/store', 'clientRefundStore')->name('client-transactions.refund.store');
             Route::post('agent-transactions/store', 'store')->name('agent-transactions.store');
             Route::get('agent-transactions/edit/{id}', 'edit')->name('agent-transactions.edit');
             Route::put('agent-transactions/update/{id}', 'update')->name('agent-transactions.update');
@@ -173,6 +180,9 @@ Route::post('/quota-payments/update/{id}', 'updateQuotaPayment')->name('quota-pa
         Route::get('/client-report/package-wise', [ClientReportController::class, 'packageWise'])->name('client-report.package-wise');
         Route::get('/client-report/package-wise/search', [ClientReportController::class, 'packageWiseSearch'])->name('client-report.package-wise.search');
         Route::get('/mora-guarantee-report', [ClientReportController::class, 'moraGuaranteeReport'])->name('mora-guarantee-report.index');
+        Route::get('/active-client-report', [ClientReportController::class, 'activeClientReport'])->name('active-client-report.index');
+        Route::get('/active-client-report/pdf', [ClientReportController::class, 'activeClientReportPdf'])->name('active-client-report.pdf');
+        Route::get('/active-client-report/excel', [ClientReportController::class, 'activeClientReportExcel'])->name('active-client-report.excel');
         Route::get('/get-packages-by-agent/{agentId?}', [ClientReportController::class, 'getPackagesByAgent'])->name('get-packages-by-agent');
 
         // Wallets

@@ -39,6 +39,7 @@ class AccountClient extends Model
         'arrival_from',
         'remarks',
         'payment_plan',
+        'is_refunded',
     ];
 
     public function agent()
@@ -83,6 +84,11 @@ class AccountClient extends Model
     public function payments()
     {
         return $this->hasMany(AccountClientPayment::class, 'client_id');
+    }
+
+    public function additionalFacilities()
+    {
+        return $this->hasMany(AdditionalFacility::class, 'client_id');
     }
 
     public function getNameAttribute($value)

@@ -490,4 +490,150 @@ class ClientReportController extends Controller
             'hgoSummary'
         ));
     }
+
+    /**
+     * Build shared data for Active Client Report (web & PDF).
+     */
+    private function getActiveClientReportData(Request $request): array
+    {
+        $user = Auth::guard('account')->user();
+        $roleId = $user->role_id;
+
+        if ($roleId == 2) {
+            $agents = AccountUser::where('id', $user->id)->get();
+            $selectedAgentId = $user->id;
+        } else {
+            $agents = AccountUser::where('role_id', 2)->orderBy('name')->get();
+            $selectedAgentId = $request->input('agent_id', 'all');
+        }
+
+        $seasonId = session('selected_hajj_season_id');
+        if (!$seasonId) {
+            $activeSeason = \App\Models\HajjSeason::where('is_active', 1)->first();
+            $seasonId = $activeSeason ? $activeSeason->id : null;
+        }
+
+        $query = AccountClient::with(['agent', 'payments' => function ($q) use ($seasonId) {
+            $q->whereNull('deleted_at')
+              ->where('pop', 0);
+            if ($seasonId) {
+                $q->where('hajj_season_id', $seasonId);
+            }
+        }])
+        ->where(function ($q) {
+            $q->where('is_refunded', 0)->orWhereNull('is_refunded');
+        })
+        ->where(function ($q) {
+            $q->whereNull('payment_plan')->orWhere('payment_plan', '!=', 'Refunded');
+        })
+        ->whereHas('transactions', function ($q) use ($seasonId) {
+            $q->whereNull('deleted_at')
+              ->where('pop', 0)
+              ->where(function ($sub) {
+                  $sub->where('is_refunded', 0)->orWhereNull('is_refunded');
+              });
+            if ($seasonId) {
+                $q->where('hajj_season_id', $seasonId);
+            }
+        });
+
+        if ($roleId == 2) {
+            $query->where('agent_id', $user->id);
+        } elseif ($selectedAgentId && $selectedAgentId !== 'all' && $selectedAgentId != 0) {
+            $query->where('agent_id', $selectedAgentId);
+        }
+
+        $clients = $query->orderBy('agent_id')->orderBy('id', 'desc')->get()->map(function ($client) {
+            $receivedAmount = (float) $client->payments->sum('deposit_amount');
+            $packageAmount = (float) ($client->package_amount ?? 0);
+            $client->received_amount = $receivedAmount;
+            $client->balance_amount = max(0, $packageAmount - $receivedAmount);
+            return $client;
+        })->values();
+
+        $totalClients = $clients->count();
+        $totalPackageAmount = $clients->sum(fn($c) => (float) ($c->package_amount ?? 0));
+        $totalReceivedAmount = $clients->sum('received_amount');
+        $totalBalanceAmount = $clients->sum('balance_amount');
+
+        $selectedAgentName = ($selectedAgentId && $selectedAgentId !== 'all')
+            ? optional(AccountUser::find($selectedAgentId))->name
+            : 'All HGOs';
+
+        return compact(
+            'agents',
+            'clients',
+            'selectedAgentId',
+            'selectedAgentName',
+            'totalClients',
+            'totalPackageAmount',
+            'totalReceivedAmount',
+            'totalBalanceAmount'
+        );
+    }
+
+    public function activeClientReport(Request $request)
+    {
+        $data = $this->getActiveClientReportData($request);
+        return view('account.client_reports.active_client_report', $data);
+    }
+
+    public function activeClientReportPdf(Request $request)
+    {
+        ini_set('memory_limit', '2048M');
+        set_time_limit(300);
+
+        $data = $this->getActiveClientReportData($request);
+
+        $logoPath = public_path('assets/images/al_hayyu.png');
+        if (!file_exists($logoPath)) {
+            $logoPath = base_path('assets/images/logo/hayyu.jpeg');
+        }
+        $data['logoBase64'] = file_exists($logoPath)
+            ? 'data:image/' . pathinfo($logoPath, PATHINFO_EXTENSION) . ';base64,' . base64_encode(file_get_contents($logoPath))
+            : null;
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('account.client_reports.active_client_report_pdf', $data)
+            ->setPaper('a4', 'landscape');
+        return $pdf->download('active-client-report-' . now()->format('Y-m-d') . '.pdf');
+    }
+
+    public function activeClientReportExcel(Request $request)
+    {
+        $data = $this->getActiveClientReportData($request);
+        $filename = 'active-client-report-' . now()->format('Y-m-d') . '.xls';
+
+        return response()->streamDownload(function () use ($data) {
+            echo "\xEF\xBB\xBF";
+            echo '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>';
+            echo '<table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:10pt;">';
+            echo '<thead><tr style="background-color:#005087;color:#ffffff;font-weight:bold;">';
+            echo '<th>#</th><th>HGO Name</th><th>Client Name</th><th>Passport No.</th><th>CNIC</th>';
+            echo '<th>Package Amount</th><th>Received Amount</th><th>Balance</th>';
+            echo '</tr></thead><tbody>';
+
+            foreach ($data['clients'] as $index => $client) {
+                $bg = $index % 2 === 1 ? 'background-color:#f8fafc;' : '';
+                echo '<tr style="' . $bg . '">';
+                echo '<td>' . ($index + 1) . '</td>';
+                echo '<td>' . e($client->agent->name ?? 'N/A') . '</td>';
+                echo '<td>' . e($client->name) . '</td>';
+                echo '<td style="mso-number-format:\'\@\';">' . e($client->passport_no ?? '-') . '</td>';
+                echo '<td style="mso-number-format:\'\@\';">' . e($client->cnic ?? '-') . '</td>';
+                echo '<td style="text-align:right;mso-number-format:\'#,##0.00\';">' . number_format((float) ($client->package_amount ?? 0), 2, '.', '') . '</td>';
+                echo '<td style="text-align:right;color:#15803d;mso-number-format:\'#,##0.00\';">' . number_format((float) $client->received_amount, 2, '.', '') . '</td>';
+                echo '<td style="text-align:right;color:#b91c1c;mso-number-format:\'#,##0.00\';">' . number_format((float) $client->balance_amount, 2, '.', '') . '</td>';
+                echo '</tr>';
+            }
+
+            echo '<tr style="background-color:#e2e8f0;font-weight:bold;">';
+            echo '<td colspan="5" style="text-align:right;">Total:</td>';
+            echo '<td style="text-align:right;mso-number-format:\'#,##0.00\';">' . number_format((float) $data['totalPackageAmount'], 2, '.', '') . '</td>';
+            echo '<td style="text-align:right;color:#15803d;mso-number-format:\'#,##0.00\';">' . number_format((float) $data['totalReceivedAmount'], 2, '.', '') . '</td>';
+            echo '<td style="text-align:right;color:#b91c1c;mso-number-format:\'#,##0.00\';">' . number_format((float) $data['totalBalanceAmount'], 2, '.', '') . '</td>';
+            echo '</tr></tbody></table></body></html>';
+        }, $filename, [
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
+        ]);
+    }
 }

@@ -56,12 +56,12 @@
                             <span>HGO</span>
                         </a>
                     </li>
-                    {{-- <li class="mb-1 {{ request()->routeIs('account.clients.*') ? 'mm-active' : '' }}">
+                    <li class="mb-1 {{ request()->routeIs('account.clients.*') ? 'mm-active' : '' }}">
                         <a class="waves-effect {{ request()->routeIs('account.clients.*') ? 'active' : '' }}" href="{{ route('account.clients.index') }}">
                             <i class="bx bx-user-pin"></i>
                             <span>Clients</span>
                         </a>
-                    </li> --}}
+                    </li>
 
                     <li class="mb-1 {{ request()->routeIs('account.hgo_document.*') ? 'mm-active' : '' }}">
                         <a class="waves-effect {{ request()->routeIs('account.hgo_document.*') ? 'active' : '' }}" href="{{ route('account.hgo_document.show') }}">
@@ -105,7 +105,7 @@
                     <li class="mb-1 {{ request()->routeIs('account.request.pap.admin') ? 'mm-active' : '' }}">
                         <a class="waves-effect {{ request()->routeIs('account.request.pap.admin') ? 'active' : '' }}" href="{{ route('account.request.pap.admin') }}">
                             <i class="bx bx-transfer"></i>
-                            <span>Remittance Request</span>
+                            <span>Opap Request</span>
                         </a>
                     </li>
                     <li class="mb-1 {{ request()->routeIs('account.request.wallet.admin') ? 'mm-active' : '' }}">
@@ -118,12 +118,6 @@
                         <a class="waves-effect {{ request()->routeIs('account.wallet_munazzam.request') ? 'active' : '' }}" href="{{ route('account.wallet_munazzam.request') }}">
                             <i class="bx bx-book"></i>
                             <span>E-Wallet To HGO</span>
-                        </a>
-                    </li>
-                    <li class="mb-1 {{ request()->routeIs('account.pkr_munazzam.request') ? 'mm-active' : '' }}">
-                        <a class="waves-effect {{ request()->routeIs('account.pkr_munazzam.request') ? 'active' : '' }}" href="{{ route('account.pkr_munazzam.request') }}">
-                            <i class="bx bx-book"></i>
-                            <span>HGO To HGO (PKR)</span>
                         </a>
                     </li>
                     <li class="mb-1 {{ request()->routeIs('account.transactions.walletrequest') ? 'mm-active' : '' }}">
@@ -140,6 +134,12 @@
                             <span>HGO To Munazzam</span>
                         </a>
                     </li>
+                    <li class="mb-1 {{ request()->routeIs('account.client-transactions.*') ? 'mm-active' : '' }}">
+                        <a class="waves-effect {{ request()->routeIs('account.client-transactions.*') ? 'active' : '' }}" href="{{ route('account.client-transactions.index') }}">
+                            <i class="bx bx-user-check"></i>
+                            <span>HGO To Client</span>
+                        </a>
+                    </li>
                     <li class="mb-1 {{ request()->routeIs('account.munazzam.*') ? 'mm-active' : '' }}">
                         <a class="waves-effect {{ request()->routeIs('account.munazzam.*') ? 'active' : '' }}" href="{{ route('account.munazzam.show') }}">
                             <i class="bx bx-money"></i>
@@ -150,14 +150,14 @@
                     <li class="mb-1 {{ request()->routeIs('account.opap.*') ? 'mm-active' : '' }}">
                         <a class="waves-effect {{ request()->routeIs('account.opap.*') ? 'active' : '' }}" href="{{ route('account.opap.index') }}">
                             <i class="bx bx-transfer-alt"></i>
-                            <span>Munazzam To Remittance</span>
+                            <span>Munazzam To OPAP</span>
                         </a>
                     </li>
 
                     <li class="mb-1 {{ request()->routeIs('account.wallet.*') ? 'mm-active' : '' }}">
                         <a class="waves-effect {{ request()->routeIs('account.wallet.*') ? 'active' : '' }}" href="{{ route('account.wallet.index') }}">
                             <i class="bx bx-wallet"></i>
-                            <span>Remittance To E-Wallet</span>
+                            <span>OPAP To E-Wallet</span>
                         </a>
                     </li>
 
@@ -165,13 +165,6 @@
                         <a class="waves-effect {{ request()->routeIs('account.wallet_munazzam.show', 'account.wallet_munazzam.create', 'account.wallet_munazzam.edit') ? 'active' : '' }}" href="{{ route('account.wallet_munazzam.show') }}">
                             <i class="bx bx-book"></i>
                             <span>E-Wallet To E-Wallet</span>
-                        </a>
-                    </li>
-
-                    <li class="mb-1 {{ request()->routeIs('account.pkr_munazzam.*') ? 'mm-active' : '' }}">
-                        <a class="waves-effect {{ request()->routeIs('account.pkr_munazzam.*') ? 'active' : '' }}" href="{{ route('account.pkr_munazzam.show') }}">
-                            <i class="bx bx-book"></i>
-                            <span>HGO To HGO (PKR)</span>
                         </a>
                     </li>
 
@@ -233,6 +226,12 @@
                         <a class="waves-effect {{ request()->routeIs('account.mora-guarantee-report.*') ? 'active' : '' }}" href="{{ route('account.mora-guarantee-report.index') }}">
                             <i class="bx bx-shield-quarter"></i>
                             <span>Mora 5% Guarantee Report</span>
+                        </a>
+                    </li>
+                    <li class="mb-1 {{ request()->routeIs('account.active-client-report.*') ? 'mm-active' : '' }}">
+                        <a class="waves-effect {{ request()->routeIs('account.active-client-report.*') ? 'active' : '' }}" href="{{ route('account.active-client-report.index') }}">
+                            <i class="bx bx-user-check"></i>
+                            <span>Active Client Report</span>
                         </a>
                     </li>
                     <li class="mb-1 {{ request()->routeIs('account.quota-payments.*') ? 'mm-active' : '' }}">
@@ -298,12 +297,12 @@
                             <span>HGO Documents</span>
                         </a>
                     </li>
-                    {{-- <li class="mb-1 {{ request()->routeIs('account.clients.*') ? 'mm-active' : '' }}">
+                    <li class="mb-1 {{ request()->routeIs('account.clients.*') ? 'mm-active' : '' }}">
                         <a class="waves-effect {{ request()->routeIs('account.clients.*') ? 'active' : '' }}" href="{{ route('account.clients.index') }}">
                             <i class="bx bx-user-pin"></i>
                             <span>Clients</span>
                         </a>
-                    </li> --}}
+                    </li>
 
                     <li class="menu-title">Requests</li>
 
@@ -316,7 +315,7 @@
                     <li class="mb-1 {{ request()->routeIs('account.request.pap') ? 'mm-active' : '' }}">
                         <a class="waves-effect {{ request()->routeIs('account.request.pap') ? 'active' : '' }}" href="{{ route('account.request.pap') }}">
                             <i class="bx bx-transfer"></i>
-                            <span>Remittance Request</span>
+                            <span>Opap Request</span>
                         </a>
                     </li>
                     <li class="mb-1 {{ request()->routeIs('account.request.wallet.admin') ? 'mm-active' : '' }}">
@@ -337,12 +336,6 @@
                             <span>E-Wallet To HGO</span>
                         </a>
                     </li>
-                    <li class="mb-1 {{ request()->routeIs('account.pkr_munazzam.request') ? 'mm-active' : '' }}">
-                        <a class="waves-effect {{ request()->routeIs('account.pkr_munazzam.request') ? 'active' : '' }}" href="{{ route('account.pkr_munazzam.request') }}">
-                            <i class="bx bx-book"></i>
-                            <span>HGO To HGO (PKR)</span>
-                        </a>
-                    </li>
 
                     <li class="menu-title">Transactions</li>
                     <li class="mb-1 {{ request()->routeIs('account.agent-transactions.*') ? 'mm-active' : '' }}">
@@ -351,16 +344,22 @@
                             <span>HGO To Munazzam</span>
                         </a>
                     </li>
+                    <li class="mb-1 {{ request()->routeIs('account.client-transactions.*') ? 'mm-active' : '' }}">
+                        <a class="waves-effect {{ request()->routeIs('account.client-transactions.*') ? 'active' : '' }}" href="{{ route('account.client-transactions.index') }}">
+                            <i class="bx bx-user-check"></i>
+                            <span>HGO To Client</span>
+                        </a>
+                    </li>
                     <li class="mb-1 {{ request()->routeIs('account.opap.*') ? 'mm-active' : '' }}">
                         <a class="waves-effect {{ request()->routeIs('account.opap.*') ? 'active' : '' }}" href="{{ route('account.opap.index') }}">
                             <i class="bx bx-book"></i>
-                            <span>Munazzam To Remittance</span>
+                            <span>Munazzam To OPAP</span>
                         </a>
                     </li>
                     <li class="mb-1 {{ request()->routeIs('account.wallet.*') ? 'mm-active' : '' }}">
                         <a class="waves-effect {{ request()->routeIs('account.wallet.*') ? 'active' : '' }}" href="{{ route('account.wallet.index') }}">
                             <i class="bx bx-book"></i>
-                            <span>Remittance To E-Wallet</span>
+                            <span>OPAP To E-Wallet</span>
                         </a>
                     </li>
                     <li class="mb-1 {{ request()->routeIs('account.wallet_munazzam.show', 'account.wallet_munazzam.create', 'account.wallet_munazzam.edit') ? 'mm-active' : '' }}">
@@ -369,13 +368,6 @@
                             <span>E-Wallet To E-Wallet</span>
                         </a>
                     </li>
-                    <li class="mb-1 {{ request()->routeIs('account.pkr_munazzam.*') ? 'mm-active' : '' }}">
-                        <a class="waves-effect {{ request()->routeIs('account.pkr_munazzam.*') ? 'active' : '' }}" href="{{ route('account.pkr_munazzam.show') }}">
-                            <i class="bx bx-book"></i>
-                            <span>HGO To HGO (PKR)</span>
-                        </a>
-                    </li>
-
                     <li class="mb-1 {{ request()->routeIs('account.vendor_wallet.*') ? 'mm-active' : '' }}">
                         <a class="waves-effect {{ request()->routeIs('account.vendor_wallet.*') ? 'active' : '' }}" href="{{ route('account.vendor_wallet.index') }}">
                             <i class="bx bx-book"></i>
@@ -387,6 +379,12 @@
                         <a class="waves-effect {{ request()->routeIs('account.mora-guarantee-report.*') ? 'active' : '' }}" href="{{ route('account.mora-guarantee-report.index') }}">
                             <i class="bx bx-shield-quarter"></i>
                             <span>Mora 5% Guarantee Report</span>
+                        </a>
+                    </li>
+                    <li class="mb-1 {{ request()->routeIs('account.active-client-report.*') ? 'mm-active' : '' }}">
+                        <a class="waves-effect {{ request()->routeIs('account.active-client-report.*') ? 'active' : '' }}" href="{{ route('account.active-client-report.index') }}">
+                            <i class="bx bx-user-check"></i>
+                            <span>Active Client Report</span>
                         </a>
                     </li>
                     <li class="mb-1 {{ request()->routeIs('account.ledgers.*') ? 'mm-active' : '' }}">

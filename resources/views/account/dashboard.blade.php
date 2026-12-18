@@ -4,7 +4,7 @@
     <div class="row align-items-center mb-3">
         <div class="col-md-6">
             <h3 class="mb-0 fw-semibold font-size-18">
-                <i class="fas fa-kaaba text-primary me-2"></i> Dashboard 
+                <i class="fas fa-kaaba text-primary me-2"></i> Dashboard
                 @if(isset($selectedSeason))
                     <span class="badge bg-primary rounded-pill fs-6 ms-2">{{ $selectedSeason->name }}</span>
                 @endif
@@ -43,11 +43,10 @@
                                 <tr>
                                     <th>S.No</th>
                                     <th>HGO</th>
-                                    <th>Collection Account (PKR)</th>
-                                    <th>Munazzam (USD)</th>
-                                    <th>Remittance (PKR)</th>
-                                    <th>E-Wallet (SAR)</th>
-                                    {{-- <th>Vendor</th> --}}
+                                    <th> Munazzam (PKR)</th>
+                                    <th> Munazzam (USD)</th>
+                                    <th>OPAP</th>
+                                    <th>E Wallet</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -57,18 +56,17 @@
                                         <td>{{ $agent->name }}</td>
                                         <td>PKR {{ number_format($agent->pkr_balance ?? 0, 2) }}</td>
                                         <td>USD {{ number_format($agent->usd_balance ?? 0, 2) }}</td>
-                                        <td>PKR {{ number_format($agent->opap_balance ?? 0, 2) }}</td>
+                                        <td>SAR {{ number_format($agent->opap_balance ?? 0, 2) }}</td>
                                         <td>SAR {{ number_format($agent->ewallet_balance ?? 0, 2) }}</td>
                                     </tr>
                                 @endforeach
-
                             </tbody>
                             <tfoot>
                                 <tr class="">
                                     <th colspan="2">Total</th>
                                     <th>PKR {{ number_format($totalPKR ?? 0, 2) }}</th>
                                     <th>USD {{ number_format($totalUSD ?? 0, 2) }}</th>
-                                    <th>PKR {{ number_format($totalOPAP ?? 0, 2) }}</th>
+                                    <th>SAR {{ number_format($totalOPAP ?? 0, 2) }}</th>
                                     <th>SAR {{ number_format($totalEWallet ?? 0, 2) }}</th>
                                 </tr>
                             </tfoot>

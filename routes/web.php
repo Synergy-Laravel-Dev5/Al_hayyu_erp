@@ -208,6 +208,8 @@ Route::get('/account/get-wallet-balance/{userId}', [\App\Http\Controllers\Accoun
 Route::middleware(['auth:web,company,account,app_user,tsl'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/organizers-summary-pdf', [DashboardController::class, 'downloadOrganizersSummaryPdf'])->name('dashboard.organizers.pdf');
+    Route::get('/dashboard/clients-summary-pdf', [DashboardController::class, 'downloadClientsSummaryPdf'])->name('dashboard.clients.pdf');
     Route::get('/welcome', [DashboardController::class, 'index'])->name('welcome');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/change-password', [AuthController::class, 'changePassword'])->name('change.password');

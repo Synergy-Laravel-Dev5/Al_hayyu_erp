@@ -22,11 +22,15 @@
 
     <style>
         :root {
-            --primary-navy: #0f2544;
-            --secondary-navy: #142132;
-            --accent-emerald: #10b981;
-            --accent-emerald-dark: #059669;
-            --accent-emerald-hover: #047857;
+            --ah-blue-dark: #00264D;
+            --ah-blue: #005293;
+            --ah-green: #5E9E47;
+            --ah-green-light: #76B85C;
+            --primary-navy: #00264D;
+            --secondary-navy: #005293;
+            --accent-emerald: #5E9E47;
+            --accent-emerald-dark: #4B8537;
+            --accent-emerald-hover: #3D6E2C;
             --border-subtle: #e2e8f0;
             --bg-body-light: #f8fafc;
         }
@@ -52,86 +56,116 @@
             text-transform: uppercase;
         }
 
-        /* ══ Topbar Custom Styling matching Screenshot Navy ══ */
+        /* ══ Topbar Custom Styling matching Main ERP Al-Hayyu Brand Theme ══ */
         #page-topbar {
-            background-color: #142132 !important;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-            height: 70px !important;
+            background: linear-gradient(90deg, var(--ah-blue-dark) 0%, var(--ah-blue) 65%, #0062B0 100%) !important;
+            border-bottom: 2px solid var(--ah-green) !important;
+            box-shadow: 0 4px 18px rgba(0, 38, 77, 0.18) !important;
+            height: 76px !important;
         }
         #page-topbar .navbar-header {
-            height: 70px !important;
+            height: 76px !important;
         }
         #page-topbar .navbar-header .navbar-brand-box {
-            background-color: #142132 !important;
+            background-color: var(--ah-blue-dark) !important;
         }
         #page-topbar .header-item {
-            color: #ffffff !important;
+            color: #E2E8F0 !important;
+        }
+        #page-topbar .header-item:hover {
+            color: #FFFFFF !important;
         }
         #page-topbar #vertical-menu-btn i,
         #page-topbar #vertical-menu-btn {
-            color: #ffffff !important;
+            color: #FFFFFF !important;
         }
 
-        /* ══ Sidebar Styling: Pure White Background & Dark Navy Active ══ */
+        /* ══ Sidebar Styling: Al-Hayyu Brand Dark Royal Blue + Brand Green Accent ══ */
+        .vertical-menu,
+        .vertical-menu .sidebar-scroll-wrapper,
+        .vertical-menu .simplebar-wrapper,
+        .vertical-menu .simplebar-content-wrapper {
+            background: linear-gradient(180deg, var(--ah-blue-dark) 0%, #003566 60%, var(--ah-blue-dark) 100%) !important;
+        }
         .vertical-menu {
-            background: #ffffff !important;
-            border-right: 1px solid #e2e8f0 !important;
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.04) !important;
+            border-right: 2px solid var(--ah-green) !important;
+            box-shadow: 4px 0 24px rgba(0, 20, 45, 0.22) !important;
         }
         .vertical-menu .sidebar-logo-box {
-            background: #ffffff !important;
-            border-bottom: 1px solid #e2e8f0 !important;
-            height: 70px !important;
+            background: var(--ah-blue-dark) !important;
+            border-bottom: 2px solid var(--ah-green) !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18) !important;
+            height: 76px !important;
+        }
+        .vertical-menu .sidebar-logo-box img {
+            max-height: 50px !important;
+            width: auto !important;
+            filter: none !important;
+        }
+        .vertical-menu ::-webkit-scrollbar {
+            width: 5px !important;
+        }
+        .vertical-menu ::-webkit-scrollbar-track {
+            background: transparent !important;
+        }
+        .vertical-menu ::-webkit-scrollbar-thumb {
+            background: rgba(94, 158, 71, 0.35) !important;
+            border-radius: 10px !important;
+        }
+        .vertical-menu ::-webkit-scrollbar-thumb:hover {
+            background: rgba(94, 158, 71, 0.75) !important;
         }
         #sidebar-menu {
-            background: #ffffff !important;
+            background: transparent !important;
             padding: 10px 0 !important;
         }
         #sidebar-menu ul li.menu-title {
-            color: #8892a0 !important;
+            color: #93C5FD !important;
             font-size: 11px !important;
             font-weight: 700 !important;
-            letter-spacing: 0.8px !important;
+            letter-spacing: 0.1em !important;
             text-transform: uppercase !important;
             padding: 12px 20px 4px 20px !important;
         }
         #sidebar-menu ul li a {
-            color: #334155 !important;
+            color: #E2E8F0 !important;
             font-size: 13.5px !important;
             font-weight: 500 !important;
             transition: all 0.2s ease !important;
-            border-radius: 8px !important;
-            margin: 2px 12px !important;
-            padding: 9px 14px !important;
+            border-radius: 10px !important;
+            margin: 3px 8px !important;
+            padding: 9px 12px !important;
             display: flex !important;
             align-items: center !important;
             gap: 10px !important;
         }
         #sidebar-menu ul li a i {
-            color: #64748b !important;
+            color: #7DD3FC !important;
             font-size: 18px !important;
             min-width: 20px !important;
             transition: all 0.2s ease !important;
         }
         #sidebar-menu ul li a:hover,
         #sidebar-menu ul li a:focus {
-            color: #1e293b !important;
-            background-color: #f1f5f9 !important;
+            color: #FFFFFF !important;
+            background: linear-gradient(135deg, rgba(94, 158, 71, 0.9) 0%, rgba(0, 82, 147, 0.9) 100%) !important;
+            transform: translateX(4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25) !important;
         }
         #sidebar-menu ul li a:hover i {
-            color: #142132 !important;
+            color: #FFFFFF !important;
         }
         #sidebar-menu ul li.mm-active > a,
         #sidebar-menu ul li a.active {
-            color: #ffffff !important;
-            background-color: #142132 !important;
+            color: #FFFFFF !important;
+            background: linear-gradient(135deg, var(--ah-green) 0%, var(--ah-blue) 100%) !important;
             font-weight: 600 !important;
-            border-radius: 8px !important;
-            box-shadow: 0 4px 10px rgba(20, 33, 50, 0.25) !important;
+            border-radius: 10px !important;
+            box-shadow: 0 6px 18px rgba(94, 158, 71, 0.38) !important;
         }
         #sidebar-menu ul li.mm-active > a i,
         #sidebar-menu ul li a.active i {
-            color: #ffffff !important;
+            color: #FFFFFF !important;
         }
 
         /* ══ Buttons & Theme Colors ══ */

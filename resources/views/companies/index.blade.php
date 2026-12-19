@@ -49,11 +49,11 @@
                                     @foreach ($companies as $company)
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
-                                            <td>{{ $company->company_name ?? 'N/A' }}</td>
-                                            <td><span class="badge bg-light text-dark border">{{ $company->company_code ?? 'N/A' }}</span></td>
-                                            <td><span class="fw-bold text-primary">{{ $company->allocated_quota }}</span></td>
-                                            <td><span class="badge bg-soft-danger text-danger fs-12">{{ $company->booked_pax_count }}</span></td>
-                                            <td><span class="badge bg-soft-success text-success fw-bold fs-12">{{ $company->remaining_quota }}</span></td>
+                                            <td>{{ $company->display_name ?? ($company->company_name ?? 'N/A') }}</td>
+                                            <td><span class="badge bg-light text-dark border">{{ $company->display_code ?? ($company->company_code ?? 'N/A') }}</span></td>
+                                            <td><span class="fw-bold text-primary">{{ $company->display_quota ?? $company->allocated_quota }}</span></td>
+                                            <td><span class="badge bg-soft-danger text-danger fs-12">{{ $company->display_booked ?? $company->booked_pax_count }}</span></td>
+                                            <td><span class="badge bg-soft-success text-success fw-bold fs-12">{{ $company->display_remaining ?? $company->remaining_quota }}</span></td>
                                             <td>{{ $company->established_on ? \Carbon\Carbon::parse($company->established_on)->format('d-M-Y') : 'N/A' }}</td>
                                             <td class="text-center text-center">
                                                 <div class="d-inline-flex gap-2">

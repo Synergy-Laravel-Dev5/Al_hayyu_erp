@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Booking;
-use App\Models\BookingPerson;
-use App\Models\Company;
-use App\Models\Package;
-use App\Models\Transaction;
-use App\Models\ExpenseTransaction;
-use Carbon\Carbon;
+use App\Models\AccountClient;
+use App\Models\AccountClientPayment;
+use App\Models\AccountUser;
+use App\Models\AdditionalFacility;
+use App\Models\AgentTransaction;
+use App\Models\HajjSeason;
+use App\Services\LedgerSyncService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -18,549 +18,453 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        // Strictly set package to hajj
-        $package = 'hajj';
-
-        $year = $request->filled('year') ? (int) $request->get('year') : 2027;
-        $fromDate = $request->input('from_date');
-        $toDate = $request->input('to_date');
-
-        session(['dashboard_package' => $package]);
-        session(['dashboard_year' => $year]);
-        session(['dashboard_company_year' => $year]);
-
         $isCompany = isCompanyUser();
-        $authCompanyId = $isCompany ? getAuthCompanyId() : null;
         $authCompany = $isCompany ? getAuthCompany() : null;
         $user = Auth::guard('company')->user() ?? Auth::guard('web')->user();
 
-        // 1. Available Years
-        $bookingYears = Booking::whereNotNull('package_year')
-            ->selectRaw('package_year as yr')
-            ->distinct()
-            ->pluck('yr')
-            ->toArray();
+        $accountUser = null;
+        if ($isCompany && $authCompany) {
+            $accountUser = $authCompany->accountUser ?? LedgerSyncService::findMatchingAccountUser($authCompany);
+            $roleId = 2;
+            $userId = $accountUser ? $accountUser->id : -1;
+        } else {
+            $accountUser = Auth::guard('account')->user();
+            $roleId = 1;
+            $userId = $accountUser ? $accountUser->id : null;
+        }
 
-        $companyYears = Company::whereNotNull('company_year')
-            ->selectRaw('company_year as yr')
-            ->distinct()
-            ->pluck('yr')
-            ->toArray();
+        // Date Filters
+        $fromDate = $request->input('from_date');
+        $toDate = $request->input('to_date');
 
-        $expenseYears = ExpenseTransaction::whereNotNull('year')
-            ->selectRaw('year as yr')
-            ->distinct()
-            ->pluck('yr')
-            ->toArray();
+        $selectedSeasonId = session('selected_hajj_season_id');
+        $activeSeason = null;
+        if (!$selectedSeasonId) {
+            $activeSeason = HajjSeason::where('is_active', 1)->first();
+            $selectedSeasonId = $activeSeason ? $activeSeason->id : null;
+        } else {
+            $activeSeason = HajjSeason::find($selectedSeasonId);
+        }
 
-        $availableYears = collect(array_merge($bookingYears, $companyYears, $expenseYears, [2027, 2026, 2025]))
-            ->map(fn($y) => (int)$y)
-            ->filter()
-            ->unique()
-            ->sortDesc()
-            ->values()
-            ->toArray();
+        $year = $request->filled('year') ? (int) $request->get('year') : ($activeSeason->year ?? 2027);
+        $totalActiveHgos = AccountUser::where('role_id', 2)
+            ->where('status', 1)
+            ->whereNull('deleted_at')
+            ->count();
+        $totalCompanies = $totalActiveHgos;
 
-        // 2. Base Query for Live Operational Bookings
-        $baseQuery = function () use ($package, $year, $fromDate, $toDate, $isCompany, $authCompanyId) {
-            $q = Booking::query();
-            if ($year) {
-                $q->where(function ($sub) use ($year) {
-                    $sub->where('package_year', $year)
-                        ->orWhereNull('package_year');
-                });
-            }
-            if ($package && $package !== 'all') {
-                $q->where('package_type', $package);
-            }
-            if ($isCompany && $authCompanyId) {
-                $q->where('company_id', $authCompanyId);
-            }
-            if ($fromDate) {
-                $q->whereDate('created_at', '>=', $fromDate);
-            }
-            if ($toDate) {
-                $q->whereDate('created_at', '<=', $toDate);
-            }
-            return $q;
-        };
+        // 1. Total Registered Clients
+        if ($roleId == 2) {
+            $totalRegistered = $userId > 0 ? AccountClient::where('agent_id', $userId)->count() : 0;
+        } else {
+            $totalRegistered = AccountClient::count();
+        }
 
-        // All filtered bookings with relations
-        $allBookings = $baseQuery()
+        // 2. Active Client Transactions (Unique Active Hujjaj, excluding refunded clients/transactions)
+        $trxQuery = $this->activeClientTransactionsQuery($selectedSeasonId, $fromDate, $toDate);
+        if ($roleId == 2) {
+            $trxQuery->where('user_id', $userId);
+        }
+        $activePackages = $trxQuery->distinct('client_id')->count('client_id');
+
+        // 3. Quota calculations
+        if ($roleId == 2) {
+            if ($accountUser) {
+                $totalQuota = (int) (($accountUser->quota ?? 0) ?: ($authCompany ? ($authCompany->allocated_quota ?: ($authCompany->quota ?? 0)) : 0));
+            } else {
+                $totalQuota = (int) ($authCompany ? ($authCompany->allocated_quota ?: ($authCompany->quota ?? 0)) : 0);
+            }
+        } else {
+            $totalQuota = (int) AccountUser::where('role_id', 2)
+                ->where('status', 1)
+                ->whereNull('deleted_at')
+                ->sum('quota');
+        }
+
+        $utilizedQuota = $activePackages;
+        $remainingQuota = max(0, $totalQuota - $activePackages);
+
+        // 4. Clients Eager Loaded for Verified Quota and Gender counts
+        $clientQuery = AccountClient::query()
             ->with([
-                'persons',
-                'company',
-                'client',
-                'package',
-                'transactions' => function ($tq) use ($fromDate, $toDate) {
-                    $tq->where('status', 'confirmed');
+                'additionalFacilities',
+                'transactions' => function ($q) use ($fromDate, $toDate, $selectedSeasonId) {
+                    $q->whereNull('deleted_at')
+                        ->where('pop', 0)
+                        ->where('transaction_type', 'Debit');
+                    if ($selectedSeasonId) {
+                        $q->where('hajj_season_id', $selectedSeasonId);
+                    }
                     if ($fromDate) {
-                        $tq->whereDate('payment_date', '>=', $fromDate);
+                        $q->whereDate('transaction_date', '>=', $fromDate);
                     }
                     if ($toDate) {
-                        $tq->whereDate('payment_date', '<=', $toDate);
+                        $q->whereDate('transaction_date', '<=', $toDate);
+                    }
+                },
+                'payments' => function ($q) use ($fromDate, $toDate, $selectedSeasonId) {
+                    $q->whereNull('deleted_at')
+                        ->where('pop', 0);
+                    if ($selectedSeasonId) {
+                        $q->where('hajj_season_id', $selectedSeasonId);
+                    }
+                    if ($fromDate) {
+                        $q->whereDate('deposit_date', '>=', $fromDate);
+                    }
+                    if ($toDate) {
+                        $q->whereDate('deposit_date', '<=', $toDate);
                     }
                 }
-            ])
-            ->get();
+            ]);
 
-        // 3. Quota Calculations
-        if ($isCompany && $authCompany) {
-            $totalQuota = (int) ($authCompany->allocated_quota ?: ($authCompany->quota ?? 0));
-        } else {
-            $compQuotaQuery = Company::query();
-            if ($year) {
-                $compQuotaQuery->where(function ($q) use ($year) {
-                    $q->where('company_year', $year)->orWhereNull('company_year');
-                });
-            }
-            $companiesForQuota = $compQuotaQuery->get();
-            $totalQuota = (int) $companiesForQuota->sum(function ($c) {
-                return (int) ($c->allocated_quota ?: ($c->quota ?? 0));
-            });
-            if ($totalQuota <= 0) {
-                $totalQuota = (int) Company::get()->sum(function ($c) {
-                    return (int) ($c->allocated_quota ?: ($c->quota ?? 0));
-                });
-            }
+        if ($roleId == 2) {
+            $clientQuery->where('agent_id', $userId);
         }
+        if ($fromDate) {
+            $clientQuery->whereDate('created_at', '>=', $fromDate);
+        }
+        if ($toDate) {
+            $clientQuery->whereDate('created_at', '<=', $toDate);
+        }
+        $clients = $clientQuery->get();
 
         $verifiedCount = 0;
-        $activePackages = 0;
-        $totalRegistered = 0;
         $maleVerified = 0;
         $femaleVerified = 0;
-        $pakistaniCount = 0;
-        $overseasCount = 0;
 
-        $planCounts = [
-            'full_payment' => 0,
-            'first_installment' => 0,
-            'second_installment' => 0,
-            'third_installment' => 0,
-        ];
+        foreach ($clients as $client) {
+            $approvedTxs = $client->transactions ?? collect();
+            $totalPaid = (float) $approvedTxs->sum(function ($t) {
+                return $t->currency === 'USD' ? ($t->amount * $t->roe) : $t->amount;
+            });
+            $balance = max(0, $client->package_amount - $totalPaid);
 
-        $totalMoraGuarantee = 0;
-        $totalCollection = 0;
-        $oneLinkCollection = 0;
-        $cardCollection = 0;
-        $manualCollection = 0;
-
-        $clientsData = [];
-
-        foreach ($allBookings as $booking) {
-            $paxCount = max(1, (int)($booking->no_of_pax ?? 1));
-            $totalRegistered += $paxCount;
-
-            $bookingAmount = (float)($booking->total_amount ?? 0);
-            $directReceived = (float)($booking->total_received ?? 0);
-            $txPaid = (float)$booking->transactions->sum('amount');
-            $totalPaid = $directReceived + $txPaid;
-            $balance = $bookingAmount - $totalPaid;
-
-            // Mora 5% Guarantee
-            $moraAmount = $bookingAmount * 0.05;
-            $totalMoraGuarantee += $moraAmount;
-
-            // Active Hujjaj (Bookings that have started payments or are confirmed/approved)
-            if ($totalPaid > 0 || in_array($booking->status, ['approved', 'confirmed'])) {
-                $activePackages += $paxCount;
+            if ($balance <= 0 && ($client->package_amount > 0 || $totalPaid > 0)) {
+                $verifiedCount++;
             }
 
-            // Verified Count (Full payment made or status confirmed/approved)
-            $isVerified = ($balance <= 0 && $bookingAmount > 0) || in_array($booking->status, ['approved', 'confirmed']);
-            if ($isVerified) {
-                $verifiedCount += $paxCount;
+            $g = strtolower(trim($client->gender ?? ''));
+            if ($g == 'male' || $g == 'm') {
+                $maleVerified++;
+            } elseif ($g == 'female' || $g == 'f') {
+                $femaleVerified++;
             }
-
-            // Payment Channel Breakdown
-            $bOnelink = 0;
-            $bCard = 0;
-            $bManual = 0;
-
-            foreach ($booking->transactions as $tx) {
-                $type = strtolower($tx->payment_type ?? '');
-                $amt = (float)$tx->amount;
-                if (str_contains($type, '1link') || str_contains($type, '1-link') || str_contains($type, 'psid') || str_contains($type, 'online')) {
-                    $bOnelink += $amt;
-                } elseif (str_contains($type, 'card') || str_contains($type, 'credit') || str_contains($type, 'debit')) {
-                    $bCard += $amt;
-                } else {
-                    $bManual += $amt;
-                }
-            }
-
-            if ($directReceived > 0) {
-                $bManual += $directReceived;
-            }
-
-            $totalCollection += $totalPaid;
-            $oneLinkCollection += $bOnelink;
-            $cardCollection += $bCard;
-            $manualCollection += $bManual;
-
-            // Gender & Nationality breakdown from BookingPerson
-            if ($booking->persons->isNotEmpty()) {
-                foreach ($booking->persons as $person) {
-                    $g = strtolower(trim($person->gender ?? ''));
-                    if ($g === 'female' || $g === 'f') {
-                        $femaleVerified++;
-                    } else {
-                        $maleVerified++;
-                    }
-
-                    $nat = strtolower(trim($person->nationality ?? ''));
-                    $ptype = strtolower(trim($person->passport_type ?? ''));
-                    if (in_array($nat, ['pakistani', 'pakistan', 'pk']) || $ptype === 'p' || empty($nat)) {
-                        $pakistaniCount++;
-                    } else {
-                        $overseasCount++;
-                    }
-                }
-            } else {
-                $maleVerified += $paxCount;
-                $pakistaniCount += $paxCount;
-            }
-
-            // Payment Plan Count
-            $mode = strtolower(trim($booking->payment_mode ?? ''));
-            if ($totalPaid <= 0 && !$isVerified) {
-                $planDisplay = 'Pending';
-            } elseif ($isVerified || $mode === 'full payment' || $mode === 'full') {
-                $planCounts['full_payment'] += $paxCount;
-                $planDisplay = 'Full Payment';
-            } elseif ($totalPaid > 0) {
-                $ratio = $bookingAmount > 0 ? ($totalPaid / $bookingAmount) : 0;
-                if ($ratio <= 0.40 || $mode === '1st installment' || $mode === 'first installment') {
-                    $planCounts['first_installment'] += $paxCount;
-                    $planDisplay = '1st Installment';
-                } elseif ($ratio <= 0.75 || $mode === '2nd installment' || $mode === 'second installment') {
-                    $planCounts['second_installment'] += $paxCount;
-                    $planDisplay = '2nd Installment';
-                } else {
-                    $planCounts['third_installment'] += $paxCount;
-                    $planDisplay = '3rd Installment';
-                }
-            } else {
-                $planDisplay = 'Pending';
-            }
-
-            // Client Data for Company view
-            $leadPerson = $booking->persons->first();
-            $statusText = $isVerified ? 'Verified' : ($totalPaid > 0 ? 'Partially Paid' : 'Pending');
-
-            $clientsData[] = [
-                'id' => $booking->id,
-                'name' => $leadPerson->full_name ?? ($booking->client->name ?? ($booking->booking_for === 'company' ? ($booking->company->company_name ?? 'Pilgrim #' . $booking->id) : 'Pilgrim #' . $booking->id)),
-                'cnic' => $leadPerson->cnic ?? ($booking->cnic ?? '-'),
-                'application_no' => $booking->booking_number ?? ($leadPerson->hajj_app_no ?? '-'),
-                'passport_no' => $leadPerson->passport_number ?? ($booking->passport_number ?? '-'),
-                'receipt_no' => $booking->receipt_no ?? '-',
-                'payment_plan' => $planDisplay,
-                'package_amount' => $bookingAmount,
-                'mora_guarantee' => $moraAmount,
-                'total_paid' => $totalPaid,
-                'balance' => $balance,
-                'onelink' => $bOnelink,
-                'card' => $bCard,
-                'manual' => $bManual,
-                'status' => $statusText,
-            ];
         }
 
-        $utilizedQuota = $verifiedCount;
-        $remainingQuota = max(0, $totalQuota - $utilizedQuota);
+        // 5. Collections Calculations
+        $paymentQuery = DB::table('account_client_payments')
+            ->join('account_clients', 'account_client_payments.client_id', '=', 'account_clients.id')
+            ->whereNull('account_client_payments.deleted_at')
+            ->where('account_client_payments.pop', 0);
 
-        // Fallback if no booking persons registered yet
-        if ($maleVerified == 0 && $femaleVerified == 0 && $totalRegistered > 0) {
-            $maleVerified = $totalRegistered;
-            $pakistaniCount = $totalRegistered;
+        if ($selectedSeasonId) {
+            $paymentQuery->where('account_client_payments.hajj_season_id', $selectedSeasonId);
         }
 
-        // 4. Last 9 Days Trends
-        $trendStartDate = Carbon::now()->subDays(8)->format('Y-m-d');
+        $paymentQuery->whereExists(function ($sub) use ($selectedSeasonId) {
+            $sub->select(DB::raw(1))
+                ->from('agent_transactions')
+                ->whereColumn('agent_transactions.client_id', 'account_client_payments.client_id')
+                ->whereNull('agent_transactions.deleted_at')
+                ->where('agent_transactions.pop', 0);
+            if ($selectedSeasonId) {
+                $sub->where('agent_transactions.hajj_season_id', $selectedSeasonId);
+            }
+        });
 
-        $paymentTrends = Transaction::where('status', 'confirmed')
-            ->whereDate('payment_date', '>=', $trendStartDate)
-            ->when($isCompany && $authCompanyId, function ($q) use ($authCompanyId) {
-                $q->where('company_id', $authCompanyId);
-            })
-            ->groupBy(DB::raw('DATE(payment_date)'))
-            ->select(DB::raw('DATE(payment_date) as date_val'), DB::raw('SUM(amount) as total_amount'))
-            ->pluck('total_amount', 'date_val');
+        if ($roleId == 2) {
+            $paymentQuery->where('account_clients.agent_id', $userId);
+        }
+        if ($fromDate) {
+            $paymentQuery->whereDate('account_client_payments.deposit_date', '>=', $fromDate);
+        }
+        if ($toDate) {
+            $paymentQuery->whereDate('account_client_payments.deposit_date', '<=', $toDate);
+        }
 
-        $memberTrends = Booking::whereDate('created_at', '>=', $trendStartDate)
-            ->when($isCompany && $authCompanyId, function ($q) use ($authCompanyId) {
-                $q->where('company_id', $authCompanyId);
-            })
-            ->groupBy(DB::raw('DATE(created_at)'))
-            ->select(DB::raw('DATE(created_at) as date_val'), DB::raw('SUM(COALESCE(no_of_pax, 1)) as total_count'))
-            ->pluck('total_count', 'date_val');
+        $totalCollection = (clone $paymentQuery)->sum('account_client_payments.deposit_amount');
+        $oneLinkCollection = (clone $paymentQuery)->whereIn('account_client_payments.payment_method', ['1-link PSID', '1-link PSID Instructions'])->sum('account_client_payments.deposit_amount');
+        $cardCollection = (clone $paymentQuery)->where('account_client_payments.payment_method', 'Credit / Debit Card')->sum('account_client_payments.deposit_amount');
+        $manualCollection = (clone $paymentQuery)->where('account_client_payments.payment_method', 'Manual Bank Deposit')->sum('account_client_payments.deposit_amount');
 
+        // Mora 5% Guarantee Calculation
+        $moraGuaranteeQuery = AccountClient::query();
+        if ($roleId == 2) {
+            $moraGuaranteeQuery->where('agent_id', $userId);
+        }
+        if ($fromDate) {
+            $moraGuaranteeQuery->whereDate('created_at', '>=', $fromDate);
+        }
+        if ($toDate) {
+            $moraGuaranteeQuery->whereDate('created_at', '<=', $toDate);
+        }
+        $totalMoraGuarantee = (float) (clone $moraGuaranteeQuery)->sum(DB::raw('COALESCE(mora_guarantee, package_amount * 0.05)'));
+
+        // 6. Line Chart Trends Data (Last 9 Days)
         $dates = [];
         $paymentTrendData = [];
         $memberTrendData = [];
-        for ($i = 8; $i >= 0; $i--) {
-            $d = Carbon::now()->subDays($i);
-            $dateStr = $d->format('Y-m-d');
-            $dates[] = $d->format('d M');
-            $paymentTrendData[] = (float)($paymentTrends[$dateStr] ?? 0);
-            $memberTrendData[] = (int)($memberTrends[$dateStr] ?? 0);
+        $startDateStr = now()->subDays(8)->format('Y-m-d');
+        $endDateStr = now()->format('Y-m-d');
+
+        $trendPayments = DB::table('account_client_payments')
+            ->join('account_clients', 'account_client_payments.client_id', '=', 'account_clients.id')
+            ->whereNull('account_client_payments.deleted_at')
+            ->where('account_client_payments.pop', 0);
+
+        if ($selectedSeasonId) {
+            $trendPayments->where('account_client_payments.hajj_season_id', $selectedSeasonId);
         }
 
-        // 5. Packages by Category
-        $categoryCounts = [
-            'economy' => 0,
-            'standard' => 0,
-            'premium' => 0,
-            'luxury' => 0,
+        $trendPayments = $trendPayments->whereExists(function ($sub) use ($selectedSeasonId) {
+                $sub->select(DB::raw(1))
+                    ->from('agent_transactions')
+                    ->whereColumn('agent_transactions.client_id', 'account_client_payments.client_id')
+                    ->whereNull('agent_transactions.deleted_at')
+                    ->where('agent_transactions.pop', 0);
+                if ($selectedSeasonId) {
+                    $sub->where('agent_transactions.hajj_season_id', $selectedSeasonId);
+                }
+            })
+            ->whereBetween('account_client_payments.deposit_date', [$startDateStr, $endDateStr])
+            ->when($roleId == 2, function ($q) use ($userId) {
+                $q->where('account_clients.agent_id', $userId);
+            })
+            ->selectRaw('DATE(account_client_payments.deposit_date) as date, SUM(account_client_payments.deposit_amount) as total')
+            ->groupBy('date')
+            ->pluck('total', 'date')
+            ->toArray();
+
+        $trendMembers = DB::table('account_clients')
+            ->whereNull('deleted_at')
+            ->whereBetween('created_at', [$startDateStr . ' 00:00:00', $endDateStr . ' 23:59:59'])
+            ->when($roleId == 2, function ($q) use ($userId) {
+                $q->where('agent_id', $userId);
+            })
+            ->selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->groupBy('date')
+            ->pluck('count', 'date')
+            ->toArray();
+
+        for ($i = 8; $i >= 0; $i--) {
+            $dateStr = now()->subDays($i)->format('Y-m-d');
+            $displayDate = now()->subDays($i)->format('d M');
+            $dates[] = $displayDate;
+            $paymentTrendData[] = (float) ($trendPayments[$dateStr] ?? 0);
+            $memberTrendData[] = (int) ($trendMembers[$dateStr] ?? 0);
+        }
+
+        // 7. Munazzam Organizers Summary Table Data (Admin) / Clients Data (Company)
+        $organizersData = [];
+        $clientsData = [];
+        $clientTab = $request->input('client_tab', 'regular');
+        $regularClientsCount = 0;
+        $refundedClientsCount = 0;
+
+        if ($roleId == 2) {
+            if ($userId > 0) {
+                $regularClientsCount = AccountClient::where('agent_id', $userId)
+                    ->where(function ($q) {
+                        $q->where('is_refunded', 0)->orWhereNull('is_refunded');
+                    })
+                    ->when($fromDate, fn($q) => $q->whereDate('created_at', '>=', $fromDate))
+                    ->when($toDate, fn($q) => $q->whereDate('created_at', '<=', $toDate))
+                    ->count();
+
+                $refundedClientsCount = AccountClient::where('agent_id', $userId)
+                    ->where('is_refunded', 1)
+                    ->when($fromDate, fn($q) => $q->whereDate('created_at', '>=', $fromDate))
+                    ->when($toDate, fn($q) => $q->whereDate('created_at', '<=', $toDate))
+                    ->count();
+
+                $clientsData = $this->getClientsData($userId, $fromDate, $toDate, $selectedSeasonId, $clientTab);
+            }
+        } else {
+            $organizersData = $this->getOrganizersData($fromDate, $toDate, $selectedSeasonId);
+        }
+
+        // 8. Packages by Category distribution
+        $packagesByCategory = [
+            'economy' => AccountClient::where(function ($q) use ($roleId, $userId) {
+                if ($roleId == 2) $q->where('agent_id', $userId);
+            })->whereRaw('LOWER(package_category) = ?', ['economy'])
+                ->whereNotNull('package_amount')
+                ->where('package_amount', '>', 0)
+                ->when($fromDate, fn($q) => $q->whereDate('created_at', '>=', $fromDate))
+                ->when($toDate, fn($q) => $q->whereDate('created_at', '<=', $toDate))
+                ->count(DB::raw('DISTINCT package_amount')),
+
+            'standard' => AccountClient::where(function ($q) use ($roleId, $userId) {
+                if ($roleId == 2) $q->where('agent_id', $userId);
+            })->whereRaw('LOWER(package_category) = ?', ['standard'])
+                ->whereNotNull('package_amount')
+                ->where('package_amount', '>', 0)
+                ->when($fromDate, fn($q) => $q->whereDate('created_at', '>=', $fromDate))
+                ->when($toDate, fn($q) => $q->whereDate('created_at', '<=', $toDate))
+                ->count(DB::raw('DISTINCT package_amount')),
+
+            'premium' => AccountClient::where(function ($q) use ($roleId, $userId) {
+                if ($roleId == 2) $q->where('agent_id', $userId);
+            })->whereRaw('LOWER(package_category) = ?', ['premium'])
+                ->whereNotNull('package_amount')
+                ->where('package_amount', '>', 0)
+                ->when($fromDate, fn($q) => $q->whereDate('created_at', '>=', $fromDate))
+                ->when($toDate, fn($q) => $q->whereDate('created_at', '<=', $toDate))
+                ->count(DB::raw('DISTINCT package_amount')),
+
+            'luxury' => AccountClient::where(function ($q) use ($roleId, $userId) {
+                if ($roleId == 2) $q->where('agent_id', $userId);
+            })->whereRaw('LOWER(package_category) = ?', ['luxury'])
+                ->whereNotNull('package_amount')
+                ->where('package_amount', '>', 0)
+                ->when($fromDate, fn($q) => $q->whereDate('created_at', '>=', $fromDate))
+                ->when($toDate, fn($q) => $q->whereDate('created_at', '<=', $toDate))
+                ->count(DB::raw('DISTINCT package_amount')),
         ];
 
-        $packageQuery = Package::query()
-            ->when($isCompany && $authCompanyId, function ($q) use ($authCompanyId) {
-                $q->where('company_id', $authCompanyId);
+        // 9. Nationality Distribution (Pakistani vs Overseas)
+        $pakistaniCount = AccountClient::where(function ($q) use ($roleId, $userId) {
+            if ($roleId == 2) $q->where('agent_id', $userId);
+        })->where(function ($q) {
+            $q->whereRaw('LOWER(nationality) = ?', ['pakistani'])
+                ->orWhereRaw('LOWER(nationality) = ?', ['pakistan'])
+                ->orWhereRaw('LOWER(nationality) = ?', ['pk']);
+        })
+            ->when($fromDate, fn($q) => $q->whereDate('created_at', '>=', $fromDate))
+            ->when($toDate, fn($q) => $q->whereDate('created_at', '<=', $toDate))
+            ->count();
+
+        $overseasCount = AccountClient::where(function ($q) use ($roleId, $userId) {
+            if ($roleId == 2) $q->where('agent_id', $userId);
+        })->where(function ($q) {
+            $q->whereRaw('LOWER(nationality) = ?', ['overseas'])
+                ->orWhereRaw('LOWER(nationality) = ?', ['overseas pakistani'])
+                ->orWhereRaw('LOWER(nationality) = ?', ['foreign']);
+        })
+            ->when($fromDate, fn($q) => $q->whereDate('created_at', '>=', $fromDate))
+            ->when($toDate, fn($q) => $q->whereDate('created_at', '<=', $toDate))
+            ->count();
+
+        // 10. Payment Plan Distribution
+        $planCounts = [
+            'full_payment' => 0,
+            'first_half_payment' => 0,
+            'second_half_payment' => 0,
+            'first_installment' => 0,
+            'second_installment' => 0,
+            'third_installment' => 0,
+            'refunded' => 0,
+        ];
+
+        $trxPlanQuery = AgentTransaction::whereNotNull('client_id')
+            ->where('pop', 0)
+            ->where(function ($q) {
+                $q->where('is_refunded', 0)->orWhereNull('is_refunded');
             })
-            ->get();
+            ->with(['client']);
 
-        foreach ($packageQuery as $pkg) {
-            $cat = strtolower(trim($pkg->category ?? ''));
-            if (str_contains($cat, 'econ') || str_contains($cat, 'sharing') || str_contains($cat, '3')) {
-                $categoryCounts['economy']++;
-            } elseif (str_contains($cat, 'stand') || str_contains($cat, 'quad') || str_contains($cat, '4')) {
-                $categoryCounts['standard']++;
-            } elseif (str_contains($cat, 'prem') || str_contains($cat, 'triple') || str_contains($cat, '5')) {
-                $categoryCounts['premium']++;
-            } elseif (str_contains($cat, 'lux') || str_contains($cat, 'exec') || str_contains($cat, 'vip') || str_contains($cat, 'double')) {
-                $categoryCounts['luxury']++;
-            } else {
-                $categoryCounts['economy']++;
+        if ($roleId == 2) {
+            $trxPlanQuery->where('user_id', $userId);
+        }
+        if ($fromDate) {
+            $trxPlanQuery->whereDate('transaction_date', '>=', $fromDate);
+        }
+        if ($toDate) {
+            $trxPlanQuery->whereDate('transaction_date', '<=', $toDate);
+        }
+
+        $allClientTrx = $trxPlanQuery->orderBy('id', 'asc')->get();
+        $trxClientIds = $allClientTrx->pluck('client_id')->unique();
+        $allPayments = AccountClientPayment::whereIn('client_id', $trxClientIds)
+            ->whereNull('deleted_at')
+            ->where('pop', 0)
+            ->orderBy('id', 'asc')
+            ->get()
+            ->groupBy('client_id');
+
+        $allTrxsPerClient = AgentTransaction::whereIn('client_id', $trxClientIds)
+            ->where('pop', 0)
+            ->orderBy('id', 'asc')
+            ->get()
+            ->groupBy('client_id');
+
+        foreach ($allClientTrx as $trx) {
+            $client = $trx->client;
+            if (!$client) continue;
+
+            $clientPayments = ($allPayments[$trx->client_id] ?? collect())->values();
+            $clientTrxs = ($allTrxsPerClient[$trx->client_id] ?? collect())->values();
+
+            $trxIndex = $clientTrxs->search(function ($t) use ($trx) {
+                return $t->id == $trx->id;
+            });
+
+            $payment = false !== $trxIndex ? $clientPayments->get($trxIndex) : null;
+            if (!$payment) {
+                $payment = $clientPayments->where('deposit_date', $trx->transaction_date)->sortByDesc('id')->first();
+            }
+
+            $plan = strtolower(trim($payment->payment_plan ?? $client->payment_plan ?? ''));
+
+            if (str_contains($plan, 'full')) {
+                $planCounts['full_payment']++;
+            } elseif (str_contains($plan, '1st half') || str_contains($plan, 'first half')) {
+                $planCounts['first_half_payment']++;
+            } elseif (str_contains($plan, '2nd half') || str_contains($plan, 'second half')) {
+                $planCounts['second_half_payment']++;
+            } elseif (str_contains($plan, '1st') || str_contains($plan, 'first')) {
+                $planCounts['first_installment']++;
+            } elseif (str_contains($plan, '2nd') || str_contains($plan, 'second')) {
+                $planCounts['second_installment']++;
+            } elseif (str_contains($plan, '3rd') || str_contains($plan, 'third')) {
+                $planCounts['third_installment']++;
             }
         }
 
-        foreach ($allBookings as $b) {
-            if ($b->package) {
-                $cat = strtolower(trim($b->package->category ?? ''));
-                if (str_contains($cat, 'econ')) {
-                    $categoryCounts['economy']++;
-                } elseif (str_contains($cat, 'stand')) {
-                    $categoryCounts['standard']++;
-                } elseif (str_contains($cat, 'prem')) {
-                    $categoryCounts['premium']++;
-                } elseif (str_contains($cat, 'lux') || str_contains($cat, 'exec')) {
-                    $categoryCounts['luxury']++;
-                }
-            }
-        }
+        // Count of Refunded Transactions
+        $refundedQuery = AgentTransaction::whereNotNull('client_id')
+            ->where('pop', 0)
+            ->where('transaction_type', 'Credit')
+            ->where('is_refunded', 1);
 
-        $packagesByCategory = $categoryCounts;
+        if ($roleId == 2) {
+            $refundedQuery->where('user_id', $userId);
+        }
+        if ($fromDate) {
+            $refundedQuery->whereDate('transaction_date', '>=', $fromDate);
+        }
+        if ($toDate) {
+            $refundedQuery->whereDate('transaction_date', '<=', $toDate);
+        }
+        $planCounts['refunded'] = $refundedQuery->count();
+
+        // Additional Facilities Count & Total Amount
+        $facilityQuery = AdditionalFacility::query();
+        if ($roleId == 2) {
+            $facilityQuery->whereHas('client', function ($q) use ($userId) {
+                $q->where('agent_id', $userId);
+            });
+        }
+        if ($fromDate) {
+            $facilityQuery->whereDate('created_at', '>=', $fromDate);
+        }
+        if ($toDate) {
+            $facilityQuery->whereDate('created_at', '<=', $toDate);
+        }
+        $additionalFacilitiesCount = (clone $facilityQuery)->count();
+        $additionalFacilitiesTotal = (float) (clone $facilityQuery)->sum('amount');
+
         $paymentPlanCounts = $planCounts;
 
-        // 6. Admin Munazzam Organizers Summary Table Data
-        $organizersData = [];
-        if (!$isCompany) {
-            $allCompanies = Company::when($year, function ($q) use ($year) {
-                $q->where(function ($sub) use ($year) {
-                    $sub->where('company_year', $year)->orWhereNull('company_year');
-                });
-            })->orderBy('company_name')->get();
-            $compBookingsMap = Booking::with(['transactions' => function ($q) {
-                $q->where('status', 'confirmed');
-            }])
-                ->when($year, function ($q) use ($year) {
-                    $q->where(function ($sub) use ($year) {
-                        $sub->where('package_year', $year)->orWhereNull('package_year');
-                    });
-                })
-                ->when($fromDate, function ($q) use ($fromDate) {
-                    $q->whereDate('created_at', '>=', $fromDate);
-                })
-                ->when($toDate, function ($q) use ($toDate) {
-                    $q->whereDate('created_at', '<=', $toDate);
-                })
-                ->get()
-                ->groupBy('company_id');
-
-            $compPackagesMap = Package::groupBy('company_id')
-                ->select('company_id', DB::raw('COUNT(*) as count'))
-                ->pluck('count', 'company_id');
-
-            foreach ($allCompanies as $comp) {
-                $cBookings = $compBookingsMap->get($comp->id, collect());
-                $cQuota = (int)($comp->allocated_quota ?: ($comp->quota ?? 0));
-                $cPackages = (int)($compPackagesMap[$comp->id] ?? 0);
-
-                $cVerified = 0;
-                $cPayments = 0;
-                $cMora = 0;
-                $cOnelink = 0;
-                $cCard = 0;
-                $cManual = 0;
-
-                foreach ($cBookings as $cb) {
-                    $pax = max(1, (int)($cb->no_of_pax ?? 1));
-                    $bAmt = (float)($cb->total_amount ?? 0);
-                    $dRec = (float)($cb->total_received ?? 0);
-                    $tPaid = $dRec + (float)$cb->transactions->sum('amount');
-                    $bal = $bAmt - $tPaid;
-
-                    if ($bal <= 0 || in_array($cb->status, ['approved', 'confirmed'])) {
-                        $cVerified += $pax;
-                    }
-
-                    $cPayments += $tPaid;
-                    $cMora += ($bAmt * 0.05);
-
-                    foreach ($cb->transactions as $ctx) {
-                        $ctype = strtolower($ctx->payment_type ?? '');
-                        $camt = (float)$ctx->amount;
-                        if (str_contains($ctype, '1link') || str_contains($ctype, '1-link') || str_contains($ctype, 'psid') || str_contains($ctype, 'online')) {
-                            $cOnelink += $camt;
-                        } elseif (str_contains($ctype, 'card') || str_contains($ctype, 'credit') || str_contains($ctype, 'debit')) {
-                            $cCard += $camt;
-                        } else {
-                            $cManual += $camt;
-                        }
-                    }
-                    if ($dRec > 0) {
-                        $cManual += $dRec;
-                    }
-                }
-
-                $cUtil = $cQuota > 0 ? round(($cVerified / $cQuota) * 100, 2) : 0;
-
-                $organizersData[] = [
-                    'id' => $comp->id,
-                    'munazzam_no' => $comp->company_code ?? ($comp->munazzam_no ?? $comp->id),
-                    'company_name' => $comp->company_name ?? ($comp->name ?? 'Company #' . $comp->id),
-                    'quota_allotted' => $cQuota,
-                    'packages' => $cPackages,
-                    'verified_quota' => $cVerified,
-                    'utilization_percentage' => $cUtil,
-                    'total_payments' => $cPayments,
-                    'mora_guarantee' => $cMora,
-                    'onelink' => $cOnelink,
-                    'card' => $cCard,
-                    'manual' => $cManual,
-                ];
-            }
-        }
-
-        // 7. Company Quotas Overview calculation (for interactive dropdown)
-        $companyQuotasQuery = Company::query();
-        if ($year) {
-            $companyQuotasQuery->where(function ($q) use ($year) {
-                $q->where('company_year', $year)->orWhereNull('company_year');
-            });
-        }
-        if ($isCompany && $authCompanyId) {
-            $companyQuotasQuery->where('id', $authCompanyId);
-        }
-
-        $companyQuotas = $companyQuotasQuery->orderBy('company_name')
-            ->get()
-            ->map(function ($comp) use ($year) {
-                $bookingsQuery = Booking::where('company_id', $comp->id);
-                if ($year) {
-                    $bookingsQuery->where(function ($sub) use ($year) {
-                        $sub->where('package_year', $year)->orWhereNull('package_year');
-                    });
-                }
-
-                $activeBookings = (clone $bookingsQuery)->whereNotIn('status', ['rejected', 'cancelled']);
-                $usedPaxCount = (int) (clone $activeBookings)->sum('no_of_pax');
-                $usedBookingsCount = (int) (clone $activeBookings)->count();
-                $totalAmount = (float) (clone $bookingsQuery)->sum('total_amount');
-                $totalReceived = (float) (clone $bookingsQuery)->sum('total_received');
-                $balance = max(0, $totalAmount - $totalReceived);
-
-                $compTotalQuota = (int) ($comp->allocated_quota ?: (($comp->quota ?? 0) + $usedPaxCount));
-                $remainingQuota = max(0, $compTotalQuota - $usedPaxCount);
-
-                return [
-                    'id' => $comp->id,
-                    'name' => $comp->company_name ?? ($comp->name ?? 'Company #' . $comp->id),
-                    'code' => $comp->company_code ?? 'N/A',
-                    'total_quota' => $compTotalQuota,
-                    'total_amount' => $totalAmount,
-                    'total_received' => $totalReceived,
-                    'balance' => $balance,
-                    'used_pax' => (int) $usedPaxCount,
-                    'used_bookings' => (int) $usedBookingsCount,
-                    'remaining_quota' => $remainingQuota,
-                    'usage_percentage' => $compTotalQuota > 0 ? round(($usedPaxCount / $compTotalQuota) * 100) : 0,
-                ];
-            });
-
-        // 8. Retain all legacy ERP metrics
-        $now = Carbon::now();
-        $weekAgo = Carbon::now()->subDays(7);
-        $lastWeekStart = Carbon::now()->subDays(14);
-        $lastWeekEnd = Carbon::now()->subDays(7);
-
-        $totalUsers = User::count();
-        $usersThisWeek = User::where('created_at', '>=', $weekAgo)->count();
-        $usersLastWeek = User::whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])->count();
-        $usersTrend = $usersLastWeek > 0 ? round((($usersThisWeek - $usersLastWeek) / $usersLastWeek) * 100, 1) : 0;
-
-        $totalBookings = $allBookings->count();
-        $bookingsThisWeek = $baseQuery()->where('created_at', '>=', $weekAgo)->count();
-        $bookingsLastWeek = $baseQuery()->whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])->count();
-        $bookingsTrend = $bookingsLastWeek > 0 ? round((($bookingsThisWeek - $bookingsLastWeek) / $bookingsLastWeek) * 100, 1) : 0;
-
-        $totalCompanies = Company::count();
-        $companiesThisWeek = Company::where('created_at', '>=', $weekAgo)->count();
-        $companiesLastWeek = Company::whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])->count();
-        $companiesTrend = $companiesLastWeek > 0 ? round((($companiesThisWeek - $companiesLastWeek) / $companiesLastWeek) * 100, 1) : 0;
-
-        $totalRevenue = $allBookings->sum('total_amount');
-        $revenueThisWeek = $baseQuery()->where('created_at', '>=', $weekAgo)->sum('total_amount');
-        $revenueLastWeek = $baseQuery()->whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])->sum('total_amount');
-        $revenueTrend = $revenueLastWeek > 0 ? round((($revenueThisWeek - $revenueLastWeek) / $revenueLastWeek) * 100, 1) : 0;
-
-        $expQuery = function () use ($package, $year) {
-            $q = ExpenseTransaction::where('year', $year);
-            if ($package !== 'all') {
-                $q->where('hajj_umrah', $package);
-            }
-            return $q;
-        };
-        $totalExpensesPkr = $expQuery()->where('currency', 'PKR')->sum('amount');
-        $totalExpensesSar = $expQuery()->where('currency', 'SAR')->sum('amount');
-        $totalExpensesSarInPkr = $expQuery()->where('currency', 'SAR')->selectRaw('SUM(amount * exchange_rate) as total')->value('total') ?? 0;
-        $totalExpenses = $totalExpensesPkr + $totalExpensesSarInPkr;
-        $expensesThisWeek = $expQuery()->where('date', '>=', $weekAgo->toDateString())->sum('amount');
-        $expensesLastWeek = $expQuery()->whereBetween('date', [$lastWeekStart->toDateString(), $lastWeekEnd->toDateString()])->sum('amount');
-        $expensesTrend = $expensesLastWeek > 0 ? round((($expensesThisWeek - $expensesLastWeek) / $expensesLastWeek) * 100, 1) : 0;
-
-        $recentBookings = $baseQuery()->with(['client', 'company'])->latest()->take(10)->get();
-        $monthlyData = $this->monthlyBookings($year, $package);
-
-        $flightsThisMonth = $baseQuery()->whereMonth('created_at', $now->month)->where('flight_charges', '>', 0)->count();
-        $hotelsThisMonth = $baseQuery()->whereMonth('created_at', $now->month)->whereHas('hotels')->count();
-        $visasApproved = $baseQuery()->where('visa_charges', '>', 0)->count();
-
-        $totalReceived = $totalCollection;
-        $receivedTrend = 0;
-        $profit = $totalRevenue - $totalExpenses;
-        $isProfit = $profit >= 0;
-
-        $pendingBookings = $baseQuery()->where(function ($q) {
-            $q->where('status', 'pending')->orWhereNull('status');
-        })->count();
-        $submittedBookings = $baseQuery()->where('status', 'submitted')->count();
-        $approvedBookings = $baseQuery()->whereIn('status', ['approved', 'confirmed'])->count();
-        $rejectedBookings = $baseQuery()->whereIn('status', ['rejected', 'cancelled'])->count();
-
         return view('dashboard', compact(
-            'package',
-            'year',
-            'availableYears',
-            'fromDate',
-            'toDate',
-            'user',
             'isCompany',
             'authCompany',
-
+            'accountUser',
+            'roleId',
+            'user',
+            'year',
+            'totalActiveHgos',
+            'totalCompanies',
             'totalQuota',
             'utilizedQuota',
             'verifiedCount',
@@ -571,7 +475,6 @@ class DashboardController extends Controller
             'oneLinkCollection',
             'cardCollection',
             'manualCollection',
-            'totalMoraGuarantee',
             'dates',
             'paymentTrendData',
             'memberTrendData',
@@ -583,58 +486,333 @@ class DashboardController extends Controller
             'clientsData',
             'packagesByCategory',
             'paymentPlanCounts',
-
-            // Legacy variables
-            'totalUsers',
-            'usersTrend',
-            'totalExpenses',
-            'expensesTrend',
-            'totalExpensesPkr',
-            'totalExpensesSar',
-            'totalExpensesSarInPkr',
-            'totalBookings',
-            'bookingsTrend',
-            'pendingBookings',
-            'submittedBookings',
-            'approvedBookings',
-            'rejectedBookings',
-            'totalCompanies',
-            'companiesTrend',
-            'companyQuotas',
-            'totalRevenue',
-            'revenueTrend',
-            'recentBookings',
-            'monthlyData',
-            'flightsThisMonth',
-            'hotelsThisMonth',
-            'visasApproved',
-            'totalReceived',
-            'receivedTrend',
-            'profit',
-            'isProfit'
+            'totalMoraGuarantee',
+            'clientTab',
+            'regularClientsCount',
+            'refundedClientsCount',
+            'additionalFacilitiesCount',
+            'additionalFacilitiesTotal'
         ));
     }
 
-    private function monthlyBookings(int $year, string $packageType): array
+    public function getOrganizersData($fromDate = null, $toDate = null, $selectedSeasonId = null)
     {
-        $q = Booking::selectRaw('MONTH(created_at) as month, COUNT(*) as total');
-        if ($year) {
-            $q->where(function ($sub) use ($year) {
-                $sub->where('package_year', $year)->orWhereNull('package_year');
+        $agentPaymentTotals = DB::table('account_client_payments')
+            ->join('account_clients', 'account_client_payments.client_id', '=', 'account_clients.id')
+            ->whereNull('account_client_payments.deleted_at')
+            ->where('account_client_payments.pop', 0)
+            ->whereExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('agent_transactions')
+                    ->whereColumn('agent_transactions.client_id', 'account_client_payments.client_id')
+                    ->whereNull('agent_transactions.deleted_at')
+                    ->where('agent_transactions.pop', 0);
+            })
+            ->when($fromDate, fn($q) => $q->whereDate('account_client_payments.deposit_date', '>=', $fromDate))
+            ->when($toDate, fn($q) => $q->whereDate('account_client_payments.deposit_date', '<=', $toDate))
+            ->select(
+                'account_clients.agent_id',
+                DB::raw('SUM(account_client_payments.deposit_amount) as total_payments'),
+                DB::raw('SUM(CASE WHEN account_client_payments.payment_method IN ("1-link PSID", "1-link PSID Instructions") THEN account_client_payments.deposit_amount ELSE 0 END) as onelink'),
+                DB::raw('SUM(CASE WHEN account_client_payments.payment_method = "Credit / Debit Card" THEN account_client_payments.deposit_amount ELSE 0 END) as card'),
+                DB::raw('SUM(CASE WHEN account_client_payments.payment_method = "Manual Bank Deposit" THEN account_client_payments.deposit_amount ELSE 0 END) as manual')
+            )
+            ->groupBy('account_clients.agent_id')
+            ->get()
+            ->keyBy('agent_id');
+
+        $agentPackagesCounts = AccountClient::whereNotNull('package_amount')
+            ->where('package_amount', '>', 0)
+            ->select('agent_id', DB::raw('COUNT(DISTINCT package_amount) as packages_count'))
+            ->groupBy('agent_id')
+            ->pluck('packages_count', 'agent_id');
+
+        $agentMoraTotals = AccountClient::query()
+            ->when($fromDate, fn($q) => $q->whereDate('created_at', '>=', $fromDate))
+            ->when($toDate, fn($q) => $q->whereDate('created_at', '<=', $toDate))
+            ->select('agent_id', DB::raw('SUM(COALESCE(mora_guarantee, package_amount * 0.05)) as mora_total'))
+            ->groupBy('agent_id')
+            ->pluck('mora_total', 'agent_id');
+
+        $agentTransactionsCounts = $this->activeClientTransactionsQuery($selectedSeasonId, $fromDate, $toDate)
+            ->select('user_id', DB::raw('COUNT(DISTINCT client_id) as total_trx'))
+            ->groupBy('user_id')
+            ->pluck('total_trx', 'user_id');
+
+        $agentsForTable = AccountUser::where('role_id', 2)
+            ->where('status', 1)
+            ->whereNull('deleted_at')
+            ->orderBy('name')
+            ->get();
+
+        $organizersData = [];
+        foreach ($agentsForTable as $agent) {
+            $agentQuota = ($agent->quota ?? 0);
+            $agentPackages = $agentPackagesCounts[$agent->id] ?? 0;
+            $agentVerifiedCount = (int) ($agentTransactionsCounts[$agent->id] ?? 0);
+
+            $utilizationPercentage = $agentQuota > 0 ? round(($agentVerifiedCount / $agentQuota) * 100, 2) : 0;
+            $payTotals = $agentPaymentTotals[$agent->id] ?? null;
+
+            $organizersData[] = [
+                'munazzam_no' => $agent->account_no,
+                'company_name' => $agent->name,
+                'quota_allotted' => $agentQuota,
+                'packages' => $agentPackages,
+                'verified_quota' => $agentVerifiedCount,
+                'utilization_percentage' => $utilizationPercentage,
+                'total_payments' => $payTotals ? (float) $payTotals->total_payments : 0,
+                'mora_guarantee' => (float) ($agentMoraTotals[$agent->id] ?? 0),
+                'onelink' => $payTotals ? (float) $payTotals->onelink : 0,
+                'card' => $payTotals ? (float) $payTotals->card : 0,
+                'manual' => $payTotals ? (float) $payTotals->manual : 0,
+                'status' => $agent->status == 1 ? 'Active' : 'Inactive',
+                'id' => $agent->id,
+            ];
+        }
+
+        return $organizersData;
+    }
+
+    public function getClientsData($userId, $fromDate = null, $toDate = null, $selectedSeasonId = null, $clientTab = 'all')
+    {
+        $clientQuery = AccountClient::query()
+            ->with([
+                'additionalFacilities',
+                'transactions' => function ($q) use ($fromDate, $toDate, $selectedSeasonId) {
+                    $q->whereNull('deleted_at')
+                        ->where('pop', 0);
+                    if ($selectedSeasonId) {
+                        $q->where('hajj_season_id', $selectedSeasonId);
+                    }
+                    if ($fromDate) {
+                        $q->whereDate('transaction_date', '>=', $fromDate);
+                    }
+                    if ($toDate) {
+                        $q->whereDate('transaction_date', '<=', $toDate);
+                    }
+                },
+                'payments' => function ($q) use ($fromDate, $toDate, $selectedSeasonId) {
+                    $q->whereNull('deleted_at')
+                        ->where('pop', 0);
+                    if ($selectedSeasonId) {
+                        $q->where('hajj_season_id', $selectedSeasonId);
+                    }
+                    if ($fromDate) {
+                        $q->whereDate('deposit_date', '>=', $fromDate);
+                    }
+                    if ($toDate) {
+                        $q->whereDate('deposit_date', '<=', $toDate);
+                    }
+                }
+            ])
+            ->where('agent_id', $userId);
+
+        if ($clientTab === 'refunded') {
+            $clientQuery->where('is_refunded', 1);
+        } elseif ($clientTab === 'regular') {
+            $clientQuery->where(function ($q) {
+                $q->where('is_refunded', 0)->orWhereNull('is_refunded');
             });
         }
-        if ($packageType !== 'all') {
-            $q->where('package_type', $packageType);
+
+        if ($fromDate) {
+            $clientQuery->whereDate('created_at', '>=', $fromDate);
         }
-        if (isCompanyUser()) {
-            $q->where('company_id', getAuthCompanyId());
+        if ($toDate) {
+            $clientQuery->whereDate('created_at', '<=', $toDate);
         }
 
-        $rows = $q->groupBy('month')->pluck('total', 'month');
+        $clients = $clientQuery->get();
+        $clientsData = [];
 
-        return collect(range(1, 12))
-            ->map(fn($m) => $rows[$m] ?? 0)
-            ->values()
-            ->toArray();
+        foreach ($clients as $client) {
+            $allTxs = $client->transactions ?? collect();
+            $debitTxs = $allTxs->where('transaction_type', 'Debit');
+            $creditRefundTxs = $allTxs->where('transaction_type', 'Credit')->where('is_refunded', 1);
+
+            $debitPaid = (float) $debitTxs->sum(function ($t) {
+                return $t->currency === 'USD' ? ($t->amount * $t->roe) : $t->amount;
+            });
+            $refundedAmount = (float) $creditRefundTxs->sum(function ($t) {
+                return $t->currency === 'USD' ? ($t->amount * $t->roe) : $t->amount;
+            });
+            if ($refundedAmount <= 0 && $client->is_refunded == 1 && $client->refund_amount > 0) {
+                $refundedAmount = (float) $client->refund_amount;
+            }
+
+            $activeTxCount = $debitTxs->count();
+            $totalPaid = max(0, $debitPaid - $refundedAmount);
+
+            $validPayments = ($client->payments ?? collect())->take($activeTxCount);
+            $oneLink = $validPayments->whereIn('payment_method', ['1-link PSID', '1-link PSID Instructions'])->sum('deposit_amount');
+            $card = $validPayments->where('payment_method', 'Credit / Debit Card')->sum('deposit_amount');
+            $manual = $validPayments->where('payment_method', 'Manual Bank Deposit')->sum('deposit_amount');
+
+            $otherPayments = $debitPaid - ($oneLink + $card + $manual);
+            if ($otherPayments > 0 && $manual == 0) {
+                $manual += $otherPayments;
+            }
+
+            $packageAmount = (float) ($client->package_amount ?? 0);
+            $facility = $client->additionalFacilities ? $client->additionalFacilities->sortByDesc('id')->first() : null;
+            $facilityTitle = $facility ? $facility->title : '';
+            $facilityAmount = $facility ? (float) $facility->amount : 0.0;
+            $totalPackageAmount = $packageAmount + $facilityAmount;
+
+            $moraGuaranteeAmount = (float) ($client->mora_guarantee ?? ($packageAmount * 0.05));
+            $balance = max(0, $totalPackageAmount - $totalPaid);
+
+            $status = 'Pending';
+            if ($client->is_refunded == 1) {
+                $status = 'Refunded';
+            } elseif ($balance <= 0 && ($totalPackageAmount > 0 || $totalPaid > 0)) {
+                $status = 'Verified';
+            } elseif ($totalPaid > 0) {
+                $status = 'Partially Paid';
+            }
+
+            $latestPayment = $validPayments->sortByDesc('id')->first();
+            $paymentPlan = $latestPayment->payment_plan ?? $client->payment_plan ?? '-';
+
+            $clientsData[] = [
+                'id' => $client->id,
+                'name' => $client->name,
+                'cnic' => $client->cnic ?? '-',
+                'application_no' => $client->application_no ?? '-',
+                'passport_no' => $client->passport_no ?? '-',
+                'receipt_no' => $client->receipt_no ?? '-',
+                'payment_plan' => $paymentPlan,
+                'package_amount' => $packageAmount,
+                'facility_title' => $facilityTitle,
+                'facility_amount' => $facilityAmount,
+                'total_package_amount' => $totalPackageAmount,
+                'mora_guarantee' => $moraGuaranteeAmount,
+                'total_paid' => $totalPaid,
+                'balance' => $balance,
+                'onelink' => $oneLink,
+                'card' => $card,
+                'manual' => $manual,
+                'status' => $status,
+                'is_refunded' => (int) ($client->is_refunded ?? 0),
+                'refund_amount' => $refundedAmount,
+            ];
+        }
+
+        return $clientsData;
+    }
+
+    public function downloadOrganizersSummaryPdf(Request $request)
+    {
+        $fromDate = $request->input('from_date');
+        $toDate = $request->input('to_date');
+
+        $selectedSeasonId = session('selected_hajj_season_id');
+        if (!$selectedSeasonId) {
+            $activeSeason = HajjSeason::where('is_active', 1)->first();
+            $selectedSeasonId = $activeSeason ? $activeSeason->id : null;
+        }
+        $selectedSeason = $selectedSeasonId ? HajjSeason::find($selectedSeasonId) : null;
+
+        $organizersData = $this->getOrganizersData($fromDate, $toDate, $selectedSeasonId);
+
+        $logoPath = public_path('assets/images/al_hayyu.png');
+        if (!file_exists($logoPath)) {
+            $logoPath = base_path('assets/images/logo/hayyu.jpeg');
+        }
+        $logoBase64 = file_exists($logoPath)
+            ? 'data:image/' . pathinfo($logoPath, PATHINFO_EXTENSION) . ';base64,' . base64_encode(file_get_contents($logoPath))
+            : null;
+
+        $pdf = Pdf::loadView('account.pdf.organizers_summary', [
+            'organizersData' => $organizersData,
+            'fromDate' => $fromDate,
+            'toDate' => $toDate,
+            'selectedSeason' => $selectedSeason,
+            'logoBase64' => $logoBase64,
+            'companyName' => 'AL-Hayyu Munnazzam PVT LTD',
+        ])->setPaper('a4', 'landscape');
+
+        $fileName = 'Munazzam_Organizers_Summary_' . now()->format('Ymd_His') . '.pdf';
+        return $pdf->download($fileName);
+    }
+
+    public function downloadClientsSummaryPdf(Request $request)
+    {
+        $isCompany = isCompanyUser();
+        $authCompany = $isCompany ? getAuthCompany() : null;
+        $accountUser = ($isCompany && $authCompany)
+            ? ($authCompany->accountUser ?? LedgerSyncService::findMatchingAccountUser($authCompany))
+            : Auth::guard('account')->user();
+
+        $userId = $request->input('agent_id', $accountUser ? $accountUser->id : null);
+        $hgoUser = $userId ? (AccountUser::find($userId) ?? $accountUser) : $accountUser;
+
+        if (!$hgoUser) {
+            return back()->with('error', 'HGO account not found.');
+        }
+
+        $fromDate = $request->input('from_date');
+        $toDate = $request->input('to_date');
+
+        $selectedSeasonId = session('selected_hajj_season_id');
+        if (!$selectedSeasonId) {
+            $activeSeason = HajjSeason::where('is_active', 1)->first();
+            $selectedSeasonId = $activeSeason ? $activeSeason->id : null;
+        }
+        $selectedSeason = $selectedSeasonId ? HajjSeason::find($selectedSeasonId) : null;
+
+        $clientTab = $request->input('client_tab', 'all');
+        $clientsData = $this->getClientsData($hgoUser->id, $fromDate, $toDate, $selectedSeasonId, $clientTab);
+
+        $logoPath = public_path('assets/images/al_hayyu.png');
+        if (!file_exists($logoPath)) {
+            $logoPath = base_path('assets/images/logo/hayyu.jpeg');
+        }
+        $logoBase64 = file_exists($logoPath)
+            ? 'data:image/' . pathinfo($logoPath, PATHINFO_EXTENSION) . ';base64,' . base64_encode(file_get_contents($logoPath))
+            : null;
+
+        $pdf = Pdf::loadView('account.pdf.clients_summary', [
+            'clientsData' => $clientsData,
+            'hgoUser' => $hgoUser,
+            'fromDate' => $fromDate,
+            'toDate' => $toDate,
+            'selectedSeason' => $selectedSeason,
+            'logoBase64' => $logoBase64,
+            'companyName' => 'AL-Hayyu Munnazzam PVT LTD',
+        ])->setPaper('a4', 'landscape');
+
+        $cleanHgoName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $hgoUser->name);
+        $fileName = 'Munazzam_Clients_' . $cleanHgoName . '_' . now()->format('Ymd_His') . '.pdf';
+        return $pdf->download($fileName);
+    }
+
+    /**
+     * Base query for active (non-refunded) approved client transactions.
+     */
+    private function activeClientTransactionsQuery($selectedSeasonId = null, $fromDate = null, $toDate = null)
+    {
+        return AgentTransaction::whereNotNull('client_id')
+            ->where('pop', 0)
+            ->where(function ($q) {
+                $q->where('is_refunded', 0)->orWhereNull('is_refunded');
+            })
+            ->whereHas('client', function ($q) {
+                $q->where(function ($sub) {
+                    $sub->where('is_refunded', 0)->orWhereNull('is_refunded');
+                })->where(function ($sub) {
+                    $sub->whereNull('payment_plan')->orWhere('payment_plan', '!=', 'Refunded');
+                });
+            })
+            ->when($selectedSeasonId, function ($q) use ($selectedSeasonId) {
+                $q->where('hajj_season_id', $selectedSeasonId);
+            })
+            ->when($fromDate, function ($q) use ($fromDate) {
+                $q->whereDate('transaction_date', '>=', $fromDate);
+            })
+            ->when($toDate, function ($q) use ($toDate) {
+                $q->whereDate('transaction_date', '<=', $toDate);
+            });
     }
 }

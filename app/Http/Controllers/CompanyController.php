@@ -22,20 +22,71 @@ class CompanyController extends Controller
     {
         $year = (int) session('dashboard_year', 2027);
 
+        $selectedSeasonId = session('selected_hajj_season_id');
+        if (!$selectedSeasonId) {
+            $activeSeason = \App\Models\HajjSeason::where('is_active', 1)->first();
+            $selectedSeasonId = $activeSeason ? $activeSeason->id : null;
+        }
+
+        $agentBookedCounts = \App\Models\AgentTransaction::whereNotNull('client_id')
+            ->where('pop', 0)
+            ->where(function ($q) {
+                $q->where('is_refunded', 0)->orWhereNull('is_refunded');
+            })
+            ->whereHas('client', function ($q) {
+                $q->where(function ($sub) {
+                    $sub->where('is_refunded', 0)->orWhereNull('is_refunded');
+                })->where(function ($sub) {
+                    $sub->whereNull('payment_plan')->orWhere('payment_plan', '!=', 'Refunded');
+                });
+            })
+            ->when($selectedSeasonId, fn($q) => $q->where('hajj_season_id', $selectedSeasonId))
+            ->select('user_id', DB::raw('COUNT(DISTINCT client_id) as total_trx'))
+            ->groupBy('user_id')
+            ->pluck('total_trx', 'user_id');
+
         if (isCompanyUser()) {
             $companyId = getAuthCompanyId();
-            $companies = Company::with('login')
+            $companies = Company::with(['login', 'accountUser'])
                 ->where('id', $companyId)
                 ->get();
+
+            foreach ($companies as $comp) {
+                $accUser = $comp->accountUser ?? \App\Services\LedgerSyncService::findMatchingAccountUser($comp);
+                if ($accUser) {
+                    $quota = (int) ($accUser->quota ?? 0);
+                    $booked = (int) ($agentBookedCounts[$accUser->id] ?? 0);
+                    $comp->display_name = $accUser->name;
+                    $comp->display_code = $accUser->account_no ?: $comp->company_code;
+                    $comp->display_quota = $quota;
+                    $comp->display_booked = $booked;
+                    $comp->display_remaining = max(0, $quota - $booked);
+                }
+            }
+
             $trashcount = 0;
         } else {
-            $companies = Company::with('login')
-                ->where(function ($q) use ($year) {
-                    $q->where('company_year', $year)
-                      ->orWhereNull('company_year');
-                })
-                ->latest()
+            $activeAgents = \App\Models\AccountUser::where('role_id', 2)
+                ->where('status', 1)
+                ->whereNull('deleted_at')
+                ->orderBy('name')
                 ->get();
+
+            $companies = collect();
+            foreach ($activeAgents as $agent) {
+                $comp = \App\Services\LedgerSyncService::findOrCreateCompanyForAccountUser($agent);
+                if ($comp) {
+                    $comp->loadMissing('login');
+                    $quota = (int) ($agent->quota ?? 0);
+                    $booked = (int) ($agentBookedCounts[$agent->id] ?? 0);
+                    $comp->display_name = $agent->name;
+                    $comp->display_code = $agent->account_no ?: $comp->company_code;
+                    $comp->display_quota = $quota;
+                    $comp->display_booked = $booked;
+                    $comp->display_remaining = max(0, $quota - $booked);
+                    $companies->push($comp);
+                }
+            }
 
             $trashcount = Company::onlyTrashed()->count();
         }

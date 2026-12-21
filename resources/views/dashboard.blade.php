@@ -1,6 +1,7 @@
 @extends('layout.master')
 
 @section('content')
+    <link href="{{ asset('assets/al_hayyu/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
     <style>
         /* Styling for the custom dashboard layout */
         .dashboard-container {

@@ -534,7 +534,7 @@ class AgentTransactionController extends Controller
             $agents = AccountUser::where('id', Auth::guard('account')->id())->get();
         }
 
-        $accounts = Account::orderBy('name')->get();
+        $accounts = Account::whereIn('id', [1, 2])->orderBy('name')->get();
         $seasons = \App\Models\HajjSeason::where('id', session('selected_hajj_season_id'))->get();
         if ($seasons->isEmpty()) {
             $seasons = \App\Models\HajjSeason::where('is_active', true)->get();
@@ -672,7 +672,7 @@ class AgentTransactionController extends Controller
             $agents = AccountUser::where('id', Auth::guard('account')->id())->get();
         }
 
-        $accounts = Account::orderBy('name')->get();
+        $accounts = Account::whereIn('id', [1, 2])->orderBy('name')->get();
         $seasons = \App\Models\HajjSeason::orderBy('year', 'desc')->get();
         $selectedSeasonId = $transaction->hajj_season_id ?? session('selected_hajj_season_id');
 

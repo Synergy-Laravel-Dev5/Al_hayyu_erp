@@ -64,7 +64,7 @@
                                                     </button>
 
                                                     <!-- Delete form -->
-                                                    <form action="{{ route('munazzam-expense-heads.destroy', $head->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this expense head?')">
+                                                    <form action="{{ route('account.munazzam-expense-heads.destroy', $head->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this expense head?')">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Expense Head">
@@ -141,11 +141,12 @@
             let id = $(this).data('id');
             let name = $(this).data('name');
 
-                let actionUrl = "{{ url('munazzam-expense-heads') }}/" + id;
+                let actionUrl = "{{ url('account/munazzam-expense-heads') }}/" + id;
                 $('#editHeadForm').attr('action', actionUrl);
                 $('#edit_name').val(name);
             });
         });
     </script>
+@endpush
 
 @endsection

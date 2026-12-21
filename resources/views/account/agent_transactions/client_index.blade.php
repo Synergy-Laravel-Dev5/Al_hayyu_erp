@@ -223,7 +223,7 @@
 
                                     // Refund proof slip (uploaded on refund approval/creation)
                                     $refundSlipUrl = $transaction->image
-                                        ? asset('public/assets/agent_transactions/' . $transaction->image)
+                                        ? asset('assets/agent_transactions/' . $transaction->image)
                                         : null;
 
                                     // Original proof of payment from regular deposits
@@ -238,12 +238,12 @@
                                     $popFile = $transaction->image ?? ($trxPayment->file ?? null);
                                     $filePath = null;
                                     if ($transaction->image) {
-                                        $filePath = asset('public/assets/agent_transactions/' . $transaction->image);
+                                        $filePath = asset('assets/agent_transactions/' . $transaction->image);
                                     } elseif (isset($trxPayment) && $trxPayment->file) {
                                         if (file_exists(public_path('assets/client_detail/' . $trxPayment->file))) {
                                             $filePath = asset('assets/client_detail/' . $trxPayment->file);
                                         } else {
-                                            $filePath = asset('public/assets/agent_transactions/' . $trxPayment->file);
+                                            $filePath = asset('assets/agent_transactions/' . $trxPayment->file);
                                         }
                                     }
                                 @endphp
@@ -348,7 +348,7 @@
                                                     $origFiles->push([
                                                         'name' => 'Trx #' . $dTrx->id,
                                                         'url' => asset(
-                                                            'public/assets/agent_transactions/' . $dTrx->image,
+                                                            'assets/agent_transactions/' . $dTrx->image,
                                                         ),
                                                     ]);
                                                 }
@@ -357,7 +357,7 @@
                                                         public_path('assets/client_detail/' . $dPay->file),
                                                     )
                                                         ? asset('assets/client_detail/' . $dPay->file)
-                                                        : asset('public/assets/agent_transactions/' . $dPay->file);
+                                                        : asset('assets/agent_transactions/' . $dPay->file);
                                                     $origFiles->push([
                                                         'name' => 'Pay #' . $dPay->id,
                                                         'url' => $pPath,

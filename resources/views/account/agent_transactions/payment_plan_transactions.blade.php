@@ -191,12 +191,12 @@
 
                                     $filePath = null;
                                     if ($transaction->image) {
-                                        $filePath = asset('public/assets/agent_transactions/' . $transaction->image);
+                                        $filePath = asset('assets/agent_transactions/' . $transaction->image);
                                     } elseif (isset($trxPayment) && $trxPayment->file) {
                                         if (file_exists(public_path('assets/client_detail/' . $trxPayment->file))) {
                                             $filePath = asset('assets/client_detail/' . $trxPayment->file);
                                         } else {
-                                            $filePath = asset('public/assets/agent_transactions/' . $trxPayment->file);
+                                            $filePath = asset('assets/agent_transactions/' . $trxPayment->file);
                                         }
                                     }
                                 @endphp

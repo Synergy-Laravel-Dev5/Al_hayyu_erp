@@ -24,3 +24,13 @@ Homestead.yaml
 Thumbs.db
 *.zip
 public.zip
+/public/assets/agent_transactions/
+/public/assets/accommodation_document/
+/public/assets/client_detail/
+/public/assets/client_files/
+/public/assets/food_document/
+/public/assets/munazzam_expenses/
+/public/assets/other_documents/
+/public/assets/transportation_document/
+/public/assets/zone_documents/
+/public/assets/expense/

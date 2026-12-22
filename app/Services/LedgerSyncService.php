@@ -594,4 +594,132 @@ class LedgerSyncService
             $mTxn->delete();
         }
     }
+
+    /**
+     * Sync an Account Panel Client (AccountClient) into Main ERP Client (clients).
+     */
+    public static function syncAccountClientToMainClient(AccountClient $ac): ?\App\Models\Client
+    {
+        $agent = AccountUser::find($ac->agent_id);
+        $company = $agent ? self::findOrCreateCompanyForAccountUser($agent) : null;
+
+        $mainClient = \App\Models\Client::withTrashed()
+            ->where('account_client_id', $ac->id)
+            ->first();
+
+        $cnic = !empty($ac->cnic) ? formatCnic($ac->cnic) : null;
+        if ($cnic) {
+            $cnicExists = \App\Models\Client::withTrashed()
+                ->where('cnic', $cnic)
+                ->when($mainClient, fn($q) => $q->where('id', '!=', $mainClient->id))
+                ->exists();
+            if ($cnicExists) {
+                $cnic = null;
+            }
+        }
+
+        $passport = !empty($ac->passport_no) ? mb_strtoupper(trim($ac->passport_no)) : null;
+        if ($passport) {
+            $passportExists = \App\Models\Client::withTrashed()
+                ->where('passport_number', $passport)
+                ->when($mainClient, fn($q) => $q->where('id', '!=', $mainClient->id))
+                ->exists();
+            if ($passportExists) {
+                $passport = null;
+            }
+        }
+
+        $payload = [
+            'name'              => $ac->name,
+            'company_id'        => $company ? $company->id : ($mainClient->company_id ?? null),
+            'company_name'      => $company ? $company->company_name : ($mainClient->company_name ?? null),
+            'account_client_id' => $ac->id,
+            'passport_number'   => $passport,
+            'cnic'              => $cnic,
+            'phone'             => $ac->phone_number,
+            'type'              => 'client',
+            'status'            => 'active',
+        ];
+
+        if ($mainClient) {
+            if ($mainClient->trashed() && !$ac->trashed()) {
+                $mainClient->restore();
+            }
+            $mainClient->update($payload);
+            return $mainClient;
+        }
+
+        return \App\Models\Client::create($payload);
+    }
+
+    /**
+     * Sync a Main ERP Client (clients) into Account Panel Client (AccountClient).
+     */
+    public static function syncMainClientToAccountClient(\App\Models\Client $client): ?AccountClient
+    {
+        $company = $client->company_id ? Company::find($client->company_id) : null;
+        if (!$company) {
+            return null;
+        }
+
+        $accountUser = self::findOrCreateAccountUserForCompany($company);
+        if (!$accountUser) {
+            return null;
+        }
+
+        $ac = $client->account_client_id
+            ? AccountClient::withTrashed()->find($client->account_client_id)
+            : null;
+
+        $packageAmount = 0;
+        $packageName = null;
+        $packageCategory = null;
+        if ($client->package_id) {
+            $pkg = \App\Models\Package::find($client->package_id);
+            if ($pkg) {
+                $packageAmount = (float) ($pkg->total_price ?? $pkg->price ?? 0);
+                $packageName = $pkg->name ?? null;
+                $packageCategory = $pkg->category ?? null;
+            }
+        }
+
+        if ($ac) {
+            if ($ac->trashed() && !$client->trashed()) {
+                $ac->restore();
+            }
+            $ac->update([
+                'agent_id'     => $accountUser->id,
+                'name'         => $client->name,
+                'cnic'         => $client->cnic,
+                'passport_no'  => $client->passport_number,
+                'phone_number' => $client->phone,
+            ]);
+            return $ac;
+        }
+
+        $moraPercentage = (float) ($accountUser->mora_percentage ?? 5.00);
+        $moraGuarantee = round(($packageAmount * $moraPercentage) / 100, 2);
+
+        $ac = AccountClient::create([
+            'agent_id'         => $accountUser->id,
+            'name'             => $client->name,
+            'cnic'             => $client->cnic,
+            'application_no'   => 'APP-' . str_pad($client->id, 5, '0', STR_PAD_LEFT),
+            'passport_no'      => $client->passport_number ?? '',
+            'package_amount'   => $packageAmount,
+            'mora_percentage'  => $moraPercentage,
+            'mora_guarantee'   => $moraGuarantee,
+            'refund_amount'    => 0,
+            'balance'          => $packageAmount,
+            'phone_number'     => $client->phone,
+            'package_name'     => $packageName,
+            'package_category' => $packageCategory,
+            'payment_plan'     => 'full payment',
+        ]);
+
+        $client->account_client_id = $ac->id;
+        $client->saveQuietly();
+
+        return $ac;
+    }
 }

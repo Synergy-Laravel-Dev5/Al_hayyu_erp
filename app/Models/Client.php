@@ -11,7 +11,9 @@ class Client extends Model
 
     protected $fillable = [
         'name',
+        'company_id',
         'company_name',
+        'account_client_id',
         'passport_number',
         'cnic',
         'phone',
@@ -19,6 +21,16 @@ class Client extends Model
         'status',
         'package_id'
     ];
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function accountClient()
+    {
+        return $this->belongsTo(AccountClient::class, 'account_client_id');
+    }
 
     public function bookings()
     {

@@ -117,6 +117,8 @@ class ClientController extends Controller
 
         UserActivityController::log('Create', "Created client '{$client->name}' (ID: {$client->id}, App No: {$client->application_no})");
 
+        \App\Services\LedgerSyncService::syncAccountClientToMainClient($client);
+
         return redirect()->route('account.clients.index')->with('success', 'Client created successfully!');
     }
 
@@ -206,6 +208,8 @@ class ClientController extends Controller
 
         UserActivityController::log('Update', "Updated client '{$client->name}' (ID: {$client->id})");
 
+        \App\Services\LedgerSyncService::syncAccountClientToMainClient($client);
+
         return redirect()->route('account.clients.index')->with('success', 'Client updated successfully!');
     }
 
@@ -216,6 +220,7 @@ class ClientController extends Controller
     {
         $client = AccountClient::findOrFail($id);
         $name = $client->name;
+        \App\Models\Client::where('account_client_id', $client->id)->delete();
         $client->delete();
 
         UserActivityController::log('Delete', "Soft-deleted client '{$name}' (ID: {$id})");
@@ -246,6 +251,7 @@ class ClientController extends Controller
     {
         $client = AccountClient::onlyTrashed()->findOrFail($id);
         $client->restore();
+        \App\Models\Client::onlyTrashed()->where('account_client_id', $client->id)->restore();
 
         UserActivityController::log('Restore', "Restored client '{$client->name}' (ID: {$id})");
 

@@ -319,18 +319,22 @@
     @php
         $company = $booking->company;
         $companyName = $company ? ($company->company_name ?? $company->name) : 'Al-Hayyu Munazzam (Pvt) Ltd';
-        $logoUrl = asset('assets/images/al_hayyu.png');
+        $logoUrl = ($company && !empty($company->company_logo))
+            ? getMediaUrl($company->company_logo, 'assets/images/al_hayyu.png')
+            : asset('assets/images/al_hayyu.png');
         $hajjYear = $booking->package_year ?? date('Y');
         $campLabel = $booking->camp ?: ($booking->package->camp_category ?? 'Standard');
         $maktabNo = $booking->package->maktab_number ?? null;
         $maktabAddress = $booking->package?->maktabAddress?->maktab_address ?? null;
+        $companyPrefix = \App\Models\BookingPerson::getCompanyPrefix($booking->id, $booking->company_id);
+        $yearSuffix = substr((string) $hajjYear, -2);
 
         $personsList = $booking->persons->count() > 0
             ? $booking->persons
             : collect([(object) [
                 'full_name' => $booking->client->name ?? $booking->given_name ?? 'Pilgrim',
                 'father_name' => null,
-                'hajj_id' => 'PW' . str_pad($booking->id, 5, '0', STR_PAD_LEFT),
+                'hajj_id' => $companyPrefix . $yearSuffix . str_pad($booking->id, 3, '0', STR_PAD_LEFT),
                 'hb_number' => 'HB0001',
                 'passport_number' => $booking->passport_number ?? $booking->client->passport_number ?? '—',
                 'cnic' => $booking->cnic ?? $booking->client->cnic ?? '—',
@@ -441,7 +445,7 @@
                             {{ $campLabel }}{{ $maktabNo ? ' (Maktab #' . $maktabNo . ')' : '' }}
                         </div>
                         <div class="card-footer">
-                            Cluster: Al-Hayyu Munazzam (Pvt) Ltd
+                            {{ $companyName }}
                         </div>
                     </div>
                 </div>

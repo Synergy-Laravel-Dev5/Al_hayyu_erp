@@ -2,44 +2,49 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AccountClient;
 use App\Models\Client;
+use App\Models\Company;
 use App\Models\Package;
+use App\Services\LedgerSyncService;
 use Illuminate\Http\Request;
-use Carbon\Carbon;
 use Illuminate\Validation\Rule;
 
 class ClientController extends Controller
 {
     public function index()
     {
-        $package = session('dashboard_package', 'hajj');
-        $year    = (int) session('dashboard_year', Carbon::now()->year);
-
-        $clientsQuery = Client::query();
+        $clientsQuery = Client::with(['package', 'company']);
         if (isCompanyUser()) {
-            $clientsQuery->whereHas('bookings', function ($q) {
-                $q->where('company_id', getAuthCompanyId());
+            $companyId = getAuthCompanyId();
+            $clientsQuery->where(function ($q) use ($companyId) {
+                $q->where('company_id', $companyId)
+                    ->orWhereHas('bookings', function ($bq) use ($companyId) {
+                        $bq->where('company_id', $companyId);
+                    });
             });
+            $trashCount = Client::onlyTrashed()->where('company_id', $companyId)->count();
         } else {
-            $clientsQuery->where(function ($query) use ($package, $year) {
-                $query->whereHas('bookings', function ($q) use ($package, $year) {
-                    $q->where('package_type', $package)
-                        ->where('package_year', $year);
-                })->orWhereDoesntHave('bookings');
-            });
+            $trashCount = Client::onlyTrashed()->count();
         }
 
         $clients = $clientsQuery->latest()->get();
-
-        $trashCount = Client::onlyTrashed()->count();
 
         return view('client.index', compact('clients', 'trashCount'));
     }
 
     public function create()
     {
-        $packages = Package::all();
-        return view('client.create', compact('packages'));
+        if (isCompanyUser()) {
+            $packages = Package::where('company_id', getAuthCompanyId())
+                ->orWhereHas('companies', fn($q) => $q->where('companies.id', getAuthCompanyId()))
+                ->get();
+            $companies = Company::where('id', getAuthCompanyId())->get();
+        } else {
+            $packages = Package::all();
+            $companies = Company::orderBy('company_name')->get();
+        }
+        return view('client.create', compact('packages', 'companies'));
     }
 
     public function store(Request $request)
@@ -47,21 +52,24 @@ class ClientController extends Controller
         $request->validate([
             'name'            => 'required|string|max:255',
             'type'            => 'required|in:client,vendor,customer',
+            'company_id'      => 'nullable|exists:companies,id',
             'company_name'    => 'nullable|string|max:255',
-            'package_id'      => 'required|exists:packages,id',
+            'package_id'      => 'nullable|exists:packages,id',
             'phone'           => 'nullable|string|max:20',
             'cnic'            => 'nullable|string|unique:clients,cnic',
             'passport_number' => 'nullable|string|unique:clients,passport_number',
         ], [
             'name.required'           => 'Client name is required.',
             'type.required'           => 'Please select a client type.',
-            'package_id.required'     => 'Please select a package.',
             'package_id.exists'       => 'Selected package is invalid.',
             'cnic.unique'             => 'This CNIC is already registered with another client.',
             'passport_number.unique'  => 'This Passport Number is already registered with another client.',
         ]);
 
-        $client = Client::create($request->only([
+        $companyId = isCompanyUser() ? getAuthCompanyId() : $request->input('company_id');
+        $company = $companyId ? Company::find($companyId) : null;
+
+        $data = $request->only([
             'name',
             'company_name',
             'passport_number',
@@ -69,8 +77,17 @@ class ClientController extends Controller
             'phone',
             'type',
             'package_id',
-            'status'
-        ]));
+            'status',
+        ]);
+        $data['company_id'] = $companyId;
+        if ($company && empty($data['company_name'])) {
+            $data['company_name'] = $company->company_name;
+        }
+        $data['status'] = $data['status'] ?? 'active';
+
+        $client = Client::create($data);
+
+        LedgerSyncService::syncMainClientToAccountClient($client);
 
         logUserActivity('Client Created', 'Name: ' . $client->name . ' | Type: ' . $client->type, $client->id, 'Client');
 
@@ -81,7 +98,8 @@ class ClientController extends Controller
     {
         if (isCompanyUser()) {
             $companyId = getAuthCompanyId();
-            $hasAccess = $client->bookings()->where('company_id', $companyId)->exists();
+            $hasAccess = ((int) $client->company_id === (int) $companyId)
+                || $client->bookings()->where('company_id', $companyId)->exists();
             if (!$hasAccess) {
                 abort(403, 'Unauthorized access to this client.');
             }
@@ -92,8 +110,17 @@ class ClientController extends Controller
     {
         $client = Client::findOrFail($id);
         $this->authorizeClientAccess($client);
-        $packages = Package::all();
-        return view('client.edit', compact('client', 'packages'));
+
+        if (isCompanyUser()) {
+            $packages = Package::where('company_id', getAuthCompanyId())
+                ->orWhereHas('companies', fn($q) => $q->where('companies.id', getAuthCompanyId()))
+                ->get();
+            $companies = Company::where('id', getAuthCompanyId())->get();
+        } else {
+            $packages = Package::all();
+            $companies = Company::orderBy('company_name')->get();
+        }
+        return view('client.edit', compact('client', 'packages', 'companies'));
     }
 
     public function update(Request $request, $id)
@@ -104,7 +131,8 @@ class ClientController extends Controller
         $request->validate([
             'name'            => 'required|string|max:255',
             'type'            => 'required|in:client,vendor,customer',
-            'package_id'      => 'required|exists:packages,id',
+            'company_id'      => 'nullable|exists:companies,id',
+            'package_id'      => 'nullable|exists:packages,id',
             'company_name'    => 'nullable|string|max:255',
             'phone'           => 'nullable|string|max:20',
             'cnic'            => ['nullable', 'string', Rule::unique('clients', 'cnic')->ignore($client->id)],
@@ -112,13 +140,15 @@ class ClientController extends Controller
         ], [
             'name.required'           => 'Client name is required.',
             'type.required'           => 'Please select a client type.',
-            'package_id.required'     => 'Please select a package.',
             'package_id.exists'       => 'Selected package is invalid.',
             'cnic.unique'             => 'This CNIC is already registered with another client.',
             'passport_number.unique'  => 'This Passport Number is already registered with another client.',
         ]);
 
-        $client->update($request->only([
+        $companyId = isCompanyUser() ? getAuthCompanyId() : ($request->input('company_id') ?? $client->company_id);
+        $company = $companyId ? Company::find($companyId) : null;
+
+        $data = $request->only([
             'name',
             'company_name',
             'passport_number',
@@ -126,8 +156,16 @@ class ClientController extends Controller
             'phone',
             'type',
             'package_id',
-            'status'
-        ]));
+            'status',
+        ]);
+        $data['company_id'] = $companyId;
+        if ($company && empty($data['company_name'])) {
+            $data['company_name'] = $company->company_name;
+        }
+
+        $client->update($data);
+
+        LedgerSyncService::syncMainClientToAccountClient($client);
 
         logUserActivity('Client Updated', 'Name: ' . $client->name . ' | Type: ' . $client->type, $client->id, 'Client');
 
@@ -141,6 +179,9 @@ class ClientController extends Controller
 
         logUserActivity('Client Deleted', 'Name: ' . $client->name . ' | Type: ' . $client->type, $client->id, 'Client');
 
+        if ($client->account_client_id) {
+            AccountClient::where('id', $client->account_client_id)->delete();
+        }
         $client->delete();
 
         return redirect()->route('client.index')->with('success', 'Moved to trash.');
@@ -148,14 +189,22 @@ class ClientController extends Controller
 
     public function trash()
     {
-        $clients = Client::onlyTrashed()->latest()->get();
+        $query = Client::onlyTrashed();
+        if (isCompanyUser()) {
+            $query->where('company_id', getAuthCompanyId());
+        }
+        $clients = $query->latest()->get();
         return view('client.trash', compact('clients'));
     }
 
     public function restore($id)
     {
         $client = Client::onlyTrashed()->findOrFail($id);
+        $this->authorizeClientAccess($client);
         $client->restore();
+        if ($client->account_client_id) {
+            AccountClient::onlyTrashed()->where('id', $client->account_client_id)->restore();
+        }
 
         logUserActivity('Client Restored', 'Name: ' . $client->name . ' | Type: ' . $client->type, $client->id, 'Client');
 

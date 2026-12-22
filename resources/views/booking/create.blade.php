@@ -110,10 +110,10 @@
 
                                 {{-- BOOKING FOR TOGGLE --}}
                                 @php
-                                    $defaultBookingFor = old('booking_for', isCompanyUser() ? 'company' : 'client');
+                                    $defaultBookingFor = old('booking_for', 'both');
                                     $authCompanyId = isCompanyUser() ? getAuthCompanyId() : null;
                                 @endphp
-                                <div class="col-md-12 mb-2">
+                                <div class="col-md-12 mb-2 {{ isCompanyUser() ? 'd-none' : '' }}">
                                     <label class="form-label d-block">Booking For <span
                                             class="text-danger">*</span></label>
                                     <div class="d-flex flex-wrap gap-3">
@@ -135,26 +135,26 @@
                                     </div>
                                 </div>
 
-                                {{-- CLIENT BLOCK --}}
-                                <div class="col-md-6 {{ $defaultBookingFor === 'company' ? 'd-none' : '' }}" id="clientBlock">
-                                    <label class="form-label">Client <span class="text-danger">*</span></label>
-                                    <select name="client_id" id="clientSelect" class="form-select" data-placeholder="-- Search & Select Client --" {{ in_array($defaultBookingFor, ['client', 'both']) ? 'required' : '' }}>
-                                        <option value="">-- Search & Select Client --</option>
-                                        @foreach ($clients as $c)
-                                            <option value="{{ $c->id }}" {{ old('client_id') == $c->id ? 'selected' : '' }}>
-                                                {{ $c->name }}{{ $c->company_name ? ' (' . $c->company_name . ')' : '' }}{{ $c->phone ? ' - ' . $c->phone : '' }}
-                                            </option>
+                                {{-- COMPANY BLOCK --}}
+                                <div class="col-md-6 {{ (isCompanyUser() || $defaultBookingFor === 'client') ? 'd-none' : '' }}" id="companyBlock">
+                                    <label class="form-label">Company <span class="text-danger">*</span></label>
+                                    <select name="company_id" id="companySelect" class="form-select" data-placeholder="-- Search & Select Company --" {{ in_array($defaultBookingFor, ['company', 'both']) ? 'required' : '' }}>
+                                        <option value="">-- Search &amp; Select Company --</option>
+                                        @foreach ($companies as $co)
+                                            <option value="{{ $co->id }}" {{ old('company_id', $authCompanyId) == $co->id ? 'selected' : '' }}>{{ $co->company_name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
 
-                                {{-- COMPANY BLOCK --}}
-                                <div class="col-md-6 {{ $defaultBookingFor === 'client' ? 'd-none' : '' }}" id="companyBlock">
-                                    <label class="form-label">Company <span class="text-danger">*</span></label>
-                                    <select name="company_id" id="companySelect" class="form-select" data-placeholder="-- Search & Select Company --" {{ in_array($defaultBookingFor, ['company', 'both']) ? 'required' : '' }}>
-                                        <option value="">-- Search & Select Company --</option>
-                                        @foreach ($companies as $co)
-                                            <option value="{{ $co->id }}" {{ old('company_id', $authCompanyId) == $co->id ? 'selected' : '' }}>{{ $co->company_name }}</option>
+                                {{-- CLIENT BLOCK --}}
+                                <div class="{{ isCompanyUser() ? 'col-md-12' : 'col-md-6' }} {{ $defaultBookingFor === 'company' ? 'd-none' : '' }}" id="clientBlock">
+                                    <label class="form-label">Client <span class="text-danger">*</span></label>
+                                    <select name="client_id" id="clientSelect" class="form-select" data-placeholder="-- Search & Select Client --" {{ in_array($defaultBookingFor, ['client', 'both']) ? 'required' : '' }}>
+                                        <option value="">-- Search &amp; Select Client --</option>
+                                        @foreach ($clients as $c)
+                                            <option value="{{ $c->id }}" {{ old('client_id') == $c->id ? 'selected' : '' }}>
+                                                {{ $c->name }}{{ $c->company_name ? ' (' . $c->company_name . ')' : '' }}{{ $c->phone ? ' - ' . $c->phone : '' }}
+                                            </option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -1236,10 +1236,52 @@
             return forCompany.checked;
         }
 
+        function getFilteredClients() {
+            const selectedCompId = companySelect ? companySelect.value : '';
+            if (selectedCompId) {
+                return clientsData.filter(c => String(c.company_id) === String(selectedCompId));
+            }
+            if (defaultAuthCompanyId) {
+                return clientsData.filter(c => String(c.company_id) === String(defaultAuthCompanyId));
+            }
+            return clientsData;
+        }
+
+        function refreshClientDropdowns() {
+            const filtered = getFilteredClients();
+            const currentMainVal = clientSelect.value;
+            let mainOpts = '<option value="">-- Search &amp; Select Client --</option>';
+            let stillValid = false;
+            filtered.forEach(c => {
+                const label = c.name + (c.company_name ? ` (${c.company_name})` : '') + (c.phone ? ` - ${c.phone}` : '');
+                const sel = String(currentMainVal) === String(c.id);
+                if (sel) stillValid = true;
+                mainOpts += `<option value="${c.id}" ${sel ? 'selected' : ''}>${label}</option>`;
+            });
+            clientSelect.innerHTML = mainOpts;
+            if (!stillValid) {
+                clientSelect.value = '';
+            }
+            if ($(clientSelect).hasClass('select2-hidden-accessible')) {
+                $(clientSelect).val(clientSelect.value).trigger('change.select2');
+            }
+            handleClientChange();
+
+            document.querySelectorAll('.person-client-select').forEach(sel => {
+                const prev = sel.value;
+                sel.innerHTML = buildClientOptions(prev);
+                if ($(sel).hasClass('select2-hidden-accessible')) {
+                    $(sel).val(sel.value).trigger('change.select2');
+                }
+            });
+        }
+
         function toggleBookingFor() {
             if (forBoth && forBoth.checked) {
                 clientBlock.classList.remove('d-none');
-                companyBlock.classList.remove('d-none');
+                if (!defaultAuthCompanyId) {
+                    companyBlock.classList.remove('d-none');
+                }
                 clientSelect.setAttribute('required', 'required');
                 companySelect.setAttribute('required', 'required');
                 if (defaultAuthCompanyId && !companySelect.value) {
@@ -1271,12 +1313,17 @@
                 document.getElementById('fill_phone').value = '';
                 personsNote.classList.remove('d-none');
             }
+            refreshClientDropdowns();
             rebuildPersons();
         }
 
         forClient.addEventListener('change', toggleBookingFor);
         forCompany.addEventListener('change', toggleBookingFor);
         if (forBoth) forBoth.addEventListener('change', toggleBookingFor);
+        if (companySelect) {
+            companySelect.addEventListener('change', refreshClientDropdowns);
+            $(companySelect).on('select2:select select2:clear change', refreshClientDropdowns);
+        }
 
         // ═══════════════════════════════════════
         // TAB NAVIGATION
@@ -2152,8 +2199,8 @@
         // ═══════════════════════════════════════
         function buildClientOptions(selectedVal = '') {
             let opts = `<option value="">-- Manual Entry --</option>`;
-            clientsData.forEach(c => {
-                const name = c.name + (c.company_name ? ` (${c.company_name})` : '');
+            getFilteredClients().forEach(c => {
+                const name = c.name + (c.company_name ? ` (${c.company_name})` : '') + (c.phone ? ` - ${c.phone}` : '');
                 opts += `<option value="${c.id}"
                     data-passport="${c.passport_number || ''}"
                     data-cnic="${c.cnic || ''}"
@@ -2162,24 +2209,24 @@
                     data-given-name="${c.given_name || c.name || ''}"
                     data-dob="${c.dob || ''}"
                     data-passport-exp="${c.passport_expiry_date || ''}"
-                    ${selectedVal == c.id ? 'selected' : ''}>${name}</option>`;
+                    ${String(selectedVal) === String(c.id) ? 'selected' : ''}>${name}</option>`;
             });
             return opts;
         }
 
         function buildPersonRow(idx, isFirst = false) {
-            const companyMode = isCompanyMode();
-            const label = isFirst ?
-                (companyMode ? 'Main Passenger' : 'Main Passenger (Client)') :
-                `Passenger ${idx + 1}`;
+            const label = isFirst ? 'Main Passenger (Client)' : `Passenger ${idx + 1}`;
+            const selectLabel = isFirst
+                ? 'Main Passenger Client (Auto-filled from Client above, or change)'
+                : 'Select Existing Client (Optional — or enter manually below)';
 
-            const clientDropdown = (isFirst && !companyMode) ? `
+            const clientDropdown = `
                 <div class="col-md-12 mb-2">
-                    <label class="form-label" style="font-size:12px;">Select Client to auto-fill</label>
+                    <label class="form-label" style="font-size:12px;">${selectLabel}</label>
                     <select class="form-select form-select-sm person-client-select" data-idx="${idx}" onchange="fillPersonFromClient(this, ${idx})">
-                        ${buildClientOptions(clientSelect.value)}
+                        ${buildClientOptions(isFirst ? clientSelect.value : '')}
                     </select>
-                </div>` : '';
+                </div>`;
 
             return `
             <div class="person-card" id="person_card_${idx}">
@@ -2377,6 +2424,11 @@
             initSearchableSelects('#personsList');
             calcTotal();
         }
+
+        $(document).on('select2:select', '.person-client-select', function() {
+            const idx = $(this).data('idx');
+            fillPersonFromClient(this, idx);
+        });
 
         // ═══════════════════════════════════════
         // REMOVE & ADD PERSON FUNCTIONS

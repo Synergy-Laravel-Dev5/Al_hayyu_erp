@@ -270,6 +270,16 @@
                     </li>
                 @endif
 
+                @if ($canMenu('client_view', true))
+                    <li class="{{ request()->routeIs('client.*') ? 'menuitem-active' : '' }}">
+                        <a href="{{ route('client.index') }}"
+                            class="{{ request()->routeIs('client.*') ? 'active' : '' }}">
+                            <i data-feather="user-check"></i>
+                            <span>Clients</span>
+                        </a>
+                    </li>
+                @endif
+
                 @php
                     $showPkgMgmt = $canMenu('package_view')
                         || $canMenu('hotel_view')

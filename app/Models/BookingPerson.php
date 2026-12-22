@@ -55,11 +55,11 @@ class BookingPerson extends Model
                 $person->hb_number = self::formatHbNumber($person->hb_number);
             }
 
-            // Auto-generate Hajj ID (PW27001, PW27002, ...) if empty
+            // Auto-generate Hajj ID ({COMPANY_PREFIX}27001, ...) if empty
             if (empty($person->hajj_id)) {
-                $person->hajj_id = self::generateNextHajjId();
+                $person->hajj_id = self::generateNextHajjId($person->booking_id);
             } else {
-                $person->hajj_id = self::formatHajjId($person->hajj_id);
+                $person->hajj_id = self::formatHajjId($person->hajj_id, $person->booking_id);
             }
         });
 
@@ -75,24 +75,75 @@ class BookingPerson extends Model
                 $person->hb_number = self::formatHbNumber($person->hb_number);
             }
             if (!empty($person->hajj_id)) {
-                $person->hajj_id = self::formatHajjId($person->hajj_id);
+                $person->hajj_id = self::formatHajjId($person->hajj_id, $person->booking_id);
             }
         });
     }
 
     /**
-     * Standardize Hajj ID to strict format: PW27001, PW27002, ...
+     * Build a short uppercase prefix from a company's name (e.g. "Mina Al Arfat Travels" -> "MAAT").
      */
-    public static function formatHajjId(?string $value): ?string
+    public static function getCompanyPrefix(?int $bookingId = null, ?int $companyId = null): string
+    {
+        $company = null;
+        if ($companyId) {
+            $company = Company::find($companyId);
+        } elseif ($bookingId) {
+            $booking = Booking::with('company')->find($bookingId);
+            $company = $booking?->company;
+        }
+        if (!$company && function_exists('isCompanyUser') && isCompanyUser() && function_exists('getAuthCompany')) {
+            $company = getAuthCompany();
+        }
+
+        $rawName = $company ? ($company->company_name ?? $company->name ?? '') : 'Al-Hayyu Munazzam';
+        $clean = preg_replace('/\b(pvt\.?|private|ltd\.?|limited|inc\.?|llc|co\.?|company|and)\b/i', ' ', $rawName);
+        $clean = str_replace(['(', ')', '&', '-', '_', '.', ','], ' ', $clean);
+        $words = preg_split('/\s+/', trim($clean), -1, PREG_SPLIT_NO_EMPTY);
+
+        $initials = '';
+        foreach ($words as $w) {
+            $ch = preg_replace('/[^A-Za-z0-9]/', '', $w);
+            if ($ch !== '') {
+                $initials .= strtoupper($ch[0]);
+            }
+            if (strlen($initials) >= 4) {
+                break;
+            }
+        }
+
+        if (strlen($initials) < 2) {
+            $alpha = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $rawName));
+            $initials = substr($alpha ?: 'AHM', 0, 3);
+        }
+
+        return $initials ?: 'AHM';
+    }
+
+    /**
+     * Standardize Hajj ID to company prefix + year + sequence: e.g. MAAT27001, AHM27001.
+     */
+    public static function formatHajjId(?string $value, ?int $bookingId = null, ?int $companyId = null): ?string
     {
         if (empty($value)) {
             return null;
         }
         $trimmed = strtoupper(trim($value));
-        if (preg_match('/^(?:PW)?(?:27)?(\d+)$/i', $trimmed, $matches)) {
-            $num = (int) $matches[1];
-            return 'PW27' . str_pad($num, 3, '0', STR_PAD_LEFT);
+        $prefix = self::getCompanyPrefix($bookingId, $companyId);
+        $yearSuffix = substr((string) (session('dashboard_year', 2027) ?: 2027), -2);
+        if ($bookingId) {
+            $booking = Booking::find($bookingId);
+            if ($booking && $booking->package_year) {
+                $yearSuffix = substr((string) $booking->package_year, -2);
+            }
         }
+
+        // If purely digits or legacy PW27NNN, convert to current company prefix
+        if (preg_match('/^(?:PW)?(?:2\d)?(\d+)$/i', $trimmed, $matches)) {
+            $num = (int) $matches[1];
+            return $prefix . $yearSuffix . str_pad($num, 3, '0', STR_PAD_LEFT);
+        }
+
         return $trimmed;
     }
 
@@ -101,22 +152,35 @@ class BookingPerson extends Model
      */
     public function setHajjIdAttribute($value)
     {
-        $this->attributes['hajj_id'] = self::formatHajjId($value);
+        $this->attributes['hajj_id'] = self::formatHajjId($value, $this->booking_id ?? null);
     }
 
     /**
-     * Auto-generate sequential Hajj ID (PW27001, PW27002, ...)
+     * Auto-generate sequential Hajj ID per company (e.g. MAAT27001, MAAT27002, ...)
      */
-    public static function generateNextHajjId(): string
+    public static function generateNextHajjId(?int $bookingId = null, ?int $companyId = null): string
     {
+        $booking = $bookingId ? Booking::find($bookingId) : null;
+        $resolvedCompanyId = $companyId ?? ($booking?->company_id);
+        $prefix = self::getCompanyPrefix($bookingId, $resolvedCompanyId);
+        $yearSuffix = substr((string) ($booking?->package_year ?? session('dashboard_year', 2027) ?: 2027), -2);
+        $fullPrefix = $prefix . $yearSuffix;
+
         $maxNum = 0;
-        $all = self::whereNotNull('hajj_id')
+        $query = self::whereNotNull('hajj_id')
             ->where('hajj_id', '!=', '')
-            ->whereHas('booking')
-            ->pluck('hajj_id');
+            ->where('hajj_id', 'LIKE', $fullPrefix . '%');
+
+        if ($resolvedCompanyId) {
+            $query->whereHas('booking', fn($q) => $q->where('company_id', $resolvedCompanyId));
+        } else {
+            $query->whereHas('booking');
+        }
+
+        $all = $query->pluck('hajj_id');
 
         foreach ($all as $hid) {
-            if (preg_match('/PW27(\d+)/i', $hid, $matches)) {
+            if (preg_match('/^' . preg_quote($fullPrefix, '/') . '(\d+)$/i', $hid, $matches)) {
                 $val = (int) $matches[1];
                 if ($val > $maxNum) {
                     $maxNum = $val;
@@ -126,7 +190,7 @@ class BookingPerson extends Model
 
         $next = $maxNum > 0 ? ($maxNum + 1) : 1;
 
-        return 'PW27' . str_pad($next, 3, '0', STR_PAD_LEFT);
+        return $fullPrefix . str_pad($next, 3, '0', STR_PAD_LEFT);
     }
 
     /**

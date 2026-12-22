@@ -9,16 +9,16 @@
                 <div class="py-3 d-flex align-items-center justify-content-between">
                     <h4 class="fs-18 fw-semibold m-0">Clients / Vendors</h4>
                     <div class="d-flex gap-2">
-                        @can('client_create')
+                        @if ((isCompanyUser() && companyCan('client_create')) || (!isCompanyUser() && auth('web')->check() && auth('web')->user()->can('client_create')))
                             <a href="{{ route('client.create') }}" class="btn btn-primary btn-sm">
                                 + Add Client
                             </a>
-                        @endcan
-                        @can('client_trash_view')
+                        @endif
+                        @if ((isCompanyUser() && companyCan('client_trash_view')) || (!isCompanyUser() && auth('web')->check() && auth('web')->user()->can('client_trash_view')))
                             <a href="{{ route('client.trash') }}" class="btn btn-danger btn-sm">
                                 🗑 Trash <span class="badge bg-white text-danger ms-1">{{ $trashCount }}</span>
                             </a>
-                        @endcan
+                        @endif
                     </div>
                 </div>
 
@@ -80,13 +80,13 @@
                                             </td>
                                             <td>
                                                 <div class="d-flex gap-1">
-                                                    @can('client_edit')
+                                                    @if ((isCompanyUser() && companyCan('client_edit')) || (!isCompanyUser() && auth('web')->check() && auth('web')->user()->can('client_edit')))
                                                         <a href="{{ route('client.edit', $client->id) }}"
                                                             class="btn btn-sm btn-outline-success" title="Edit">
                                                             <i class="mdi mdi-pencil"></i>
                                                         </a>
-                                                    @endcan
-                                                    @can('client_trash')
+                                                    @endif
+                                                    @if ((isCompanyUser() && companyCan('client_trash')) || (!isCompanyUser() && auth('web')->check() && auth('web')->user()->can('client_trash')))
                                                         <form action="{{ route('client.delete', $client->id) }}" method="POST"
                                                             onsubmit="return confirm('Move to trash?')">
                                                             @csrf @method('DELETE')
@@ -94,7 +94,7 @@
                                                                 <i class="mdi mdi-delete"></i>
                                                             </button>
                                                         </form>
-                                                    @endcan
+                                                    @endif
                                                 </div>
                                             </td>
                                         </tr>

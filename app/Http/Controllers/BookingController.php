@@ -667,7 +667,7 @@ class BookingController extends Controller
         if (isCompanyUser()) {
             $authCompanyId = getAuthCompanyId();
             $request->merge(['company_id' => $authCompanyId]);
-            $clients   = Client::where('status', 'active')->get();
+            $clients   = Client::where('status', 'active')->where('company_id', $authCompanyId)->get();
             $companies = Company::where('id', $authCompanyId)->get();
             $packages  = Package::with(['accommodations', 'transportFlights', 'transports', 'transportTrains'])
                 ->where(function ($q) use ($authCompanyId) {
@@ -867,9 +867,9 @@ class BookingController extends Controller
                         $personData['surname'] = !empty($person['surname']) ? trim($person['surname']) : null;
                         $personData['hb_number'] = $bookingHbNumber;
                         if (!empty($person['hajj_id'])) {
-                            $personData['hajj_id'] = \App\Models\BookingPerson::formatHajjId($person['hajj_id']);
+                            $personData['hajj_id'] = \App\Models\BookingPerson::formatHajjId($person['hajj_id'], $booking->id, $booking->company_id);
                         } else {
-                            $personData['hajj_id'] = \App\Models\BookingPerson::generateNextHajjId();
+                            $personData['hajj_id'] = \App\Models\BookingPerson::generateNextHajjId($booking->id, $booking->company_id);
                         }
                         $issueDate = !empty($person['date_of_issue']) ? $person['date_of_issue'] : (!empty($person['passport_issue_date']) ? $person['passport_issue_date'] : null);
                         $personData['date_of_issue'] = $issueDate;
@@ -999,7 +999,7 @@ class BookingController extends Controller
         }
         if (isCompanyUser()) {
             $authCompanyId = getAuthCompanyId();
-            $clients   = Client::where('status', 'active')->get();
+            $clients   = Client::where('status', 'active')->where('company_id', $authCompanyId)->get();
             $companies = Company::where('id', $authCompanyId)->get();
             $packages  = Package::with(['accommodations', 'transportFlights', 'transports', 'transportTrains'])
                 ->where(function ($q) use ($authCompanyId) {
@@ -1287,9 +1287,9 @@ class BookingController extends Controller
                         $pData['surname'] = !empty($p['surname']) ? trim($p['surname']) : null;
                         $pData['hb_number'] = $bookingHbNumber;
                         if (!empty($p['hajj_id'])) {
-                            $pData['hajj_id'] = \App\Models\BookingPerson::formatHajjId($p['hajj_id']);
+                            $pData['hajj_id'] = \App\Models\BookingPerson::formatHajjId($p['hajj_id'], $booking->id, $booking->company_id);
                         } else {
-                            $pData['hajj_id'] = \App\Models\BookingPerson::generateNextHajjId();
+                            $pData['hajj_id'] = \App\Models\BookingPerson::generateNextHajjId($booking->id, $booking->company_id);
                         }
                         $issueDate = !empty($p['date_of_issue']) ? $p['date_of_issue'] : (!empty($p['passport_issue_date']) ? $p['passport_issue_date'] : null);
                         $pData['date_of_issue'] = $issueDate;

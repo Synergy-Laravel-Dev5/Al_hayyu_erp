@@ -1327,14 +1327,68 @@ class AgentTransactionController extends Controller
             return response()->json(['error' => 'Client not found'], 404);
         }
 
-        $clientPayment = \App\Models\AccountClientPayment::where('client_id', $clientId)->orderBy('created_at', 'desc')->first();
+        $payments = \App\Models\AccountClientPayment::where('client_id', $clientId)
+            ->whereNull('deleted_at')
+            ->where('pop', 0)
+            ->orderBy('id', 'desc')
+            ->get();
+        $clientPayment = $payments->first();
+
+        $debitTxs = AgentTransaction::where('client_id', $clientId)
+            ->whereNull('deleted_at')
+            ->where('pop', 0)
+            ->where('transaction_type', 'Debit')
+            ->get();
+
+        $creditRefundTxs = AgentTransaction::where('client_id', $clientId)
+            ->whereNull('deleted_at')
+            ->where('pop', 0)
+            ->where('transaction_type', 'Credit')
+            ->where('is_refunded', 1)
+            ->get();
+
+        $debitPaid = (float) $debitTxs->sum(function ($t) {
+            return $t->currency === 'USD' ? ((float) $t->amount * (float) ($t->roe ?: 1)) : (float) $t->amount;
+        });
+        $refundedAmount = (float) $creditRefundTxs->sum(function ($t) {
+            return $t->currency === 'USD' ? ((float) $t->amount * (float) ($t->roe ?: 1)) : (float) $t->amount;
+        });
+
+        $totalDeposits = $debitTxs->isNotEmpty()
+            ? max(0, $debitPaid - $refundedAmount)
+            : (float) $payments->sum('deposit_amount');
+
+        $facility = \App\Models\AdditionalFacility::where('client_id', $clientId)
+            ->orderByDesc('id')
+            ->first();
+        $facilityAmount = $facility ? (float) $facility->amount : 0.0;
+        $facilityTitle = $facility ? ($facility->title ?? '') : '';
+
+        $packageAmount = (float) ($client->package_amount ?? 0);
+        $totalPackageAmount = $packageAmount + $facilityAmount;
+        $remainingBalance = max(0, $totalPackageAmount - $totalDeposits);
+        $isFullyPaid = $totalPackageAmount > 0 && $remainingBalance <= 0;
+
+        $existingPlans = $payments
+            ->pluck('payment_plan')
+            ->filter()
+            ->map(fn($p) => strtolower(trim($p)))
+            ->unique()
+            ->values()
+            ->toArray();
 
         $data = [
             'cnic' => $client->cnic ?? '',
             'hgomis_app_no' => $client->hgomis_app_no ?? '',
             'passport_no' => $client->passport_no ?? '',
-            'package_amount' => $client->package_amount ?? 0,
-            'balance' => $clientPayment ? number_format($clientPayment->balance, 2, '.', '') : $client->package_amount,
+            'package_amount' => $packageAmount,
+            'facility_amount' => $facilityAmount,
+            'facility_title' => $facilityTitle,
+            'total_package_amount' => $totalPackageAmount,
+            'total_deposits' => round($totalDeposits, 2),
+            'balance' => number_format($remainingBalance, 2, '.', ''),
+            'is_fully_paid' => $isFullyPaid,
+            'existing_plans' => $existingPlans,
             'application_no' => $client->application_no ?? '',
             'receipt_no' => $clientPayment->receipt_no ?? $client->receipt_no ?? '',
             'order_id' => $clientPayment->order_id ?? '',

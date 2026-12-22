@@ -201,6 +201,7 @@ class LedgerSyncService
             'quota'                           => $user->quota ?? 0,
             'current_company_status'          => 'Active',
             'company_status_on_establishment' => 'Active',
+            'permissions'                     => \Spatie\Permission\Models\Permission::pluck('name')->toArray(),
             'created_at'                      => $user->created_at ?: now(),
             'updated_at'                      => $user->updated_at ?: now(),
         ]);

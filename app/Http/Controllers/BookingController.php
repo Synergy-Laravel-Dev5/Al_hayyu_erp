@@ -667,7 +667,7 @@ class BookingController extends Controller
         if (isCompanyUser()) {
             $authCompanyId = getAuthCompanyId();
             $request->merge(['company_id' => $authCompanyId]);
-            $clients   = Client::where('status', 'active')->where('company_id', $authCompanyId)->get();
+            $clients   = Client::where('status', 'active')->get();
             $companies = Company::where('id', $authCompanyId)->get();
             $packages  = Package::with(['accommodations', 'transportFlights', 'transports', 'transportTrains'])
                 ->where(function ($q) use ($authCompanyId) {
@@ -999,7 +999,7 @@ class BookingController extends Controller
         }
         if (isCompanyUser()) {
             $authCompanyId = getAuthCompanyId();
-            $clients   = Client::where('status', 'active')->where('company_id', $authCompanyId)->get();
+            $clients   = Client::where('status', 'active')->get();
             $companies = Company::where('id', $authCompanyId)->get();
             $packages  = Package::with(['accommodations', 'transportFlights', 'transports', 'transportTrains'])
                 ->where(function ($q) use ($authCompanyId) {

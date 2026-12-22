@@ -627,9 +627,47 @@ class AgentTransactionController extends Controller
             }
 
             $agentTransaction->save();
+
+            if ($request->filled('client_id')) {
+                $client = AccountClient::find($request->client_id);
+                if ($client) {
+                    $depositAmt = (float) str_replace(',', '', $request->input('deposit_amount', $agentTransaction->amount));
+                    $balanceAmt = (float) str_replace(',', '', $request->input('balance', 0));
+                    $pkgAmt = (float) str_replace(',', '', $request->input('total_package_amount', $client->package_amount ?? 0));
+
+                    \App\Models\AccountClientPayment::create([
+                        'account_id'         => $agentTransaction->account_id,
+                        'client_id'          => $client->id,
+                        'hajj_season_id'     => $seasonId,
+                        'application_no'     => $request->input('client_application_no', $client->application_no),
+                        'package_amount'     => $pkgAmt,
+                        'deposit_amount'     => $depositAmt,
+                        'balance'            => $balanceAmt,
+                        'balance_percentage' => $request->input('balance_percentage'),
+                        'deposit_date'       => $agentTransaction->transaction_date,
+                        'cnic'               => $request->input('client_cnic', $client->cnic),
+                        'passport_no'        => $request->input('client_passport', $client->passport_no),
+                        'order_id'           => $request->input('order_id'),
+                        'payment_method'     => $request->input('payment_method'),
+                        'payment_plan'       => $request->input('payment_plan'),
+                        'pop'                => $agentTransaction->pop,
+                        'file'               => $agentTransaction->image,
+                    ]);
+
+                    $client->balance = $balanceAmt;
+                    if ($request->filled('payment_plan')) {
+                        $client->payment_plan = $request->input('payment_plan');
+                    }
+                    $client->save();
+                }
+            }
+
             UserActivityController::log('Create', "Created new agent transaction | Reference: {$agentTransaction->reference_no}, Type: {$agentTransaction->transaction_type}, Amount: {$agentTransaction->amount} {$agentTransaction->currency}, Agent ID: {$agentTransaction->user_id}");
 
             DB::commit();
+            if ($request->filled('client_id')) {
+                return to_route('account.client-transactions.index')->with('success', 'Client transaction created successfully!');
+            }
             return to_route('account.agent-transactions.index')->with('success', 'Transaction created successfully!');
         } catch (\Exception $e) {
             DB::rollBack();

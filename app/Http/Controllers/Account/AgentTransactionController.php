@@ -591,12 +591,12 @@ class AgentTransactionController extends Controller
             $agentTransaction->currency = $validated['currency'];
             $agentTransaction->tax = $validated['tax'] ?? 0;
             $agentTransaction->amount = $validated['amount'];
-            $agentTransaction->reference_no = $validated['refrence'];
+            $agentTransaction->reference_no = $validated['refrence'] ?? $request->input('order_id') ?? ('REF-' . strtoupper(uniqid()));
             $agentTransaction->remittance_tax = $validated['remittence_tax'] ?? 0;
             $agentTransaction->third_party = $validated['third_tax'] ?? 0;
             $agentTransaction->transaction_type = $validated['transaction_type'];
             $agentTransaction->transaction_date = $validated['transaction_date'] ?? now()->format('Y-m-d');
-            $agentTransaction->reason = $validated['reason'];
+            $agentTransaction->reason = $validated['reason'] ?? $request->input('description');
             $agentTransaction->roe = $validated['roe'] ?? 1;
             $agentTransaction->pop = Auth::guard('account')->user()->role_id == 2 ? 1 : 0;
             $agentTransaction->hajj_season_id = $seasonId;

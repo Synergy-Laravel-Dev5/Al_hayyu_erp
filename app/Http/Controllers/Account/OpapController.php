@@ -97,8 +97,9 @@ class OpapController extends Controller
     public function create()
     {
         $agents = AccountUser::where('role_id', 2)->get();
-        $accounts = Account::orderBy('name')->get();
-        $data = Account::where('id', 2)->first();
+        $accounts = Account::where('id', 1)->get();
+        $data = Account::where('id', 3)->first();
+        $banks = \App\Models\Bank::orderBy('name')->get();
         $selectedSeasonId = session('selected_hajj_season_id');
         $seasons = \App\Models\HajjSeason::where('id', $selectedSeasonId)->get();
         if ($seasons->isEmpty()) {
@@ -119,7 +120,7 @@ class OpapController extends Controller
 
         $newReference = 'AG-OP-' . str_pad($nextNumber, 5, '0', STR_PAD_LEFT);
 
-        return view('account.opap.create', compact('agents', 'accounts', 'data', 'newReference', 'seasons', 'selectedSeasonId'));
+        return view('account.opap.create', compact('agents', 'accounts', 'data', 'banks', 'newReference', 'seasons', 'selectedSeasonId'));
     }
 
 
@@ -316,13 +317,33 @@ class OpapController extends Controller
 
     public function edit($id)
     {
-        $opap = AgentTransaction::find($id);
-        $agent = AccountUser::find($id);
-        $accounts = Account::orderBy('name')->get();
+        $opap = AgentTransaction::findOrFail($id);
+        $agents = AccountUser::where('role_id', 2)->get();
+        $accounts = Account::where('id', 1)->get();
         $data = Account::find(3);
+        $banks = \App\Models\Bank::orderBy('name')->get();
+
+        $transactions = AgentTransaction::where('reference_no', $opap->reference_no)
+            ->where('transaction_type', 'Debit')
+            ->where('from_account', 3)
+            ->get();
+        if ($transactions->isEmpty()) {
+            $transactions = collect([$opap]);
+        }
+
+        $totalTax = $transactions->sum('tax') + 0;
+        $totalRemittence = $transactions->sum('remittance_tax') + 0;
+        $totalThirdParty = $transactions->sum('third_party') + 0;
+        $totalOpapTax = $transactions->sum('opap_tax') + 0;
+
         $selectedSeasonId = $opap->hajj_season_id ?? session('selected_hajj_season_id');
         $seasons = \App\Models\HajjSeason::orderBy('year', 'desc')->get();
-        return view('account.opap.edit', compact('opap', 'accounts', 'agent', 'data', 'seasons', 'selectedSeasonId'));
+
+        return view('account.opap.edit', compact(
+            'opap', 'transactions', 'agents', 'accounts', 'data', 'banks',
+            'totalTax', 'totalRemittence', 'totalThirdParty', 'totalOpapTax',
+            'seasons', 'selectedSeasonId'
+        ));
     }
 
     public function destroy($id)

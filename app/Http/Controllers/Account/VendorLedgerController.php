@@ -137,29 +137,47 @@ class VendorLedgerController extends Controller
 
 
 
-    public function request()
+    public function request(Request $request)
     {
-        $seasonId = session('selected_hajj_season_id');
-        $selectedSeason = $seasonId ? \App\Models\HajjSeason::find($seasonId) : \App\Models\HajjSeason::getActiveSeason();
-
         $query = AgentTransaction::where('pop', 1)
             ->whereNull('transaction_id')
             ->whereNull('from_account')
-            ->with(['agent', 'account', 'client'])
-            ->latest();
+            ->with(['agent', 'account', 'client', 'bank'])
+            ->orderBy('transaction_date', 'desc');
 
-        if ($selectedSeason) {
-            $query->where(function($q) use ($selectedSeason) {
-                $q->where('hajj_season_id', $selectedSeason->id)
-                  ->orWhere(function($sub) use ($selectedSeason) {
-                      $sub->whereNull('hajj_season_id')
-                          ->whereYear('transaction_date', $selectedSeason->year);
-                  });
-            });
+        if ($request->filled('reference_no')) {
+            $query->where('reference_no', 'like', '%' . $request->reference_no . '%');
         }
 
-        $request = $query->get();
-        return view('account.vendor_ledger.request', compact('request'));
+        if ($request->filled('from_date') && $request->filled('to_date')) {
+            $query->whereBetween('transaction_date', [$request->from_date, $request->to_date]);
+        }
+
+        if ($request->filled('agent_id')) {
+            $query->where('user_id', $request->agent_id);
+        }
+
+        if ($request->filled('bank_id')) {
+            $query->where('bank_id', $request->bank_id);
+        }
+
+        $uniqueAgents = AgentTransaction::where('pop', 1)
+            ->whereNull('transaction_id')
+            ->whereNull('from_account')
+            ->with('agent')
+            ->whereNotNull('user_id')
+            ->select('user_id')
+            ->distinct()
+            ->get();
+
+        $banks = \App\Models\Bank::all();
+        $requestData = $query->get();
+
+        return view('account.vendor_ledger.request', [
+            'request' => $requestData,
+            'uniqueAgents' => $uniqueAgents,
+            'banks' => $banks
+        ]);
     }
 
     // public function reject($id)
@@ -247,11 +265,154 @@ public function reject(Request $request, $id)
 {
     $transaction = AgentTransaction::findOrFail($id);
 
-    // Save remarks, no delete
+    $transaction->pop = 1;
     $transaction->remarks = '❌ Rejected: ' . $request->remarks;
+    if ($transaction->is_refunded == 1 && $transaction->transaction_type == 'Credit') {
+        $transaction->refund_status = 'Rejected';
+    }
     $transaction->save();
 
+    if ($transaction->client_id && !($transaction->is_refunded == 1 && $transaction->transaction_type == 'Credit')) {
+        $amountInPKR = $transaction->currency === 'USD' ? ($transaction->amount * $transaction->roe) : $transaction->amount;
+        $payment = AccountClientPayment::where('client_id', $transaction->client_id)
+            ->where(function ($q) use ($transaction, $amountInPKR) {
+                $q->where('deposit_amount', $transaction->amount)
+                  ->orWhere('deposit_amount', $amountInPKR)
+                  ->orWhere('deposit_amount', abs($transaction->amount));
+            })
+            ->whereDate('deposit_date', $transaction->transaction_date)
+            ->first();
+
+        if ($payment) {
+            $payment->update(['pop' => 1]);
+            $payment->delete();
+        }
+    }
+
     return redirect()->back()->with('success', 'Transaction rejected successfully with remarks.');
+}
+
+public function processing(Request $request, $id)
+{
+    $transaction = AgentTransaction::findOrFail($id);
+
+    if (!($transaction->is_refunded == 1 && $transaction->transaction_type == 'Credit')) {
+        return back()->with('error', 'Only refund requests can be set to processing.');
+    }
+
+    $transaction->refund_status = 'Processing';
+    if ($request->filled('remarks')) {
+        $transaction->remarks = $request->remarks;
+    }
+    $transaction->save();
+
+    if ($transaction->client_id) {
+        UserActivityController::log(
+            'Refund Processing',
+            "Refund request #{$transaction->id} for client ID {$transaction->client_id} moved to Processing by Admin"
+        );
+    }
+
+    return redirect()->back()->with('success', 'Refund request status updated to Processing.');
+}
+
+public function approveRefund(Request $request, $id)
+{
+    $request->validate([
+        'reason' => 'required|string|max:1000',
+        'remarks' => 'nullable|string|max:1000',
+        'file' => 'required|file|mimes:jpg,png,pdf,jpeg|max:5120',
+    ], [
+        'file.required' => 'Proof of refund / slip is required to approve the refund.',
+        'reason.required' => 'Refund approval reason is required.',
+    ]);
+
+    $transaction = AgentTransaction::with('client')->findOrFail($id);
+
+    if (!($transaction->is_refunded == 1 && $transaction->transaction_type == 'Credit')) {
+        return back()->with('error', 'Invalid refund transaction.');
+    }
+
+    $client = $transaction->client;
+    if (!$client) {
+        return back()->with('error', 'Associated client not found.');
+    }
+
+    if ((int)$client->is_refunded === 1) {
+        return back()->with('error', 'This client has already been marked as refunded.');
+    }
+
+    DB::beginTransaction();
+    try {
+        if ($request->hasFile('file')) {
+            $file = $request->file('file');
+            $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $targetDir = public_path('assets/agent_transactions');
+            if (!file_exists($targetDir)) {
+                @mkdir($targetDir, 0777, true);
+            }
+            $file->move($targetDir, $fileName);
+            $transaction->image = $fileName;
+        }
+
+        $transaction->pop = 0;
+        $transaction->refund_status = 'Approved';
+        $transaction->reason = $request->reason;
+        if ($request->filled('remarks')) {
+            $transaction->remarks = $request->remarks;
+        }
+        $transaction->save();
+
+        $totalDeposits = (float) (AgentTransaction::where('client_id', $client->id)
+            ->whereNull('deleted_at')
+            ->where('pop', 0)
+            ->where('transaction_type', 'Debit')
+            ->sum(DB::raw('amount * roe')) ?? 0);
+
+        $refundAmount = abs((float) $transaction->amount);
+        $roe = (float) ($transaction->roe ?? 1);
+        $refundInPkr = $transaction->currency === 'USD' ? ($refundAmount * $roe) : $refundAmount;
+
+        AccountClientPayment::where('client_id', $client->id)
+            ->whereNull('deleted_at')
+            ->where('pop', 0)
+            ->update(['is_refunded' => 1]);
+
+        AgentTransaction::where('client_id', $client->id)
+            ->whereNull('deleted_at')
+            ->where('pop', 0)
+            ->where('transaction_type', 'Debit')
+            ->update(['is_refunded' => 1]);
+
+        $currentRefund = (float) ($client->refund_amount ?? 0);
+        $newRefundTotal = $currentRefund + $refundInPkr;
+
+        $packageAmount = (float) ($client->package_amount ?? 0);
+        $facility = \App\Models\AdditionalFacility::where('client_id', $client->id)->orderBy('id', 'desc')->first();
+        $facilityAmount = $facility ? (float) $facility->amount : 0.0;
+        $totalPackageAmount = $packageAmount + $facilityAmount;
+
+        $remainingDeposits = max(0, $totalDeposits - $refundInPkr);
+        $newBalance = max(0, $totalPackageAmount - $remainingDeposits);
+
+        $client->update([
+            'refund_amount' => $newRefundTotal,
+            'balance' => $newBalance,
+            'payment_plan' => 'Refunded',
+            'is_refunded' => 1,
+        ]);
+
+        UserActivityController::log(
+            'Refund Approved',
+            "Approved refund for client '{$client->name}' (ID: {$client->id}) | Amount: {$refundAmount} {$transaction->currency} | Reason: {$request->reason}"
+        );
+
+        DB::commit();
+        return redirect()->back()->with('success', "Refund of {$transaction->currency} " . number_format($refundAmount, 2) . " approved successfully for {$client->name}!");
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return back()->with('error', 'Refund approval failed: ' . $e->getMessage());
+    }
 }
 
 
@@ -326,7 +487,95 @@ public function accept(Request $request, $id)
     AgentTransaction::where('transaction_id', $transaction->id)
         ->update(['pop' => 0]);
 
+    if ($transaction->client_id) {
+        $amountInPKR = $transaction->currency === 'USD' ? ($transaction->amount * $transaction->roe) : $transaction->amount;
+        $payment = AccountClientPayment::where('client_id', $transaction->client_id)
+            ->where(function ($q) use ($transaction, $amountInPKR) {
+                $q->where('deposit_amount', $transaction->amount)
+                  ->orWhere('deposit_amount', $amountInPKR)
+                  ->orWhere('deposit_amount', abs($transaction->amount));
+            })
+            ->whereDate('deposit_date', $transaction->transaction_date)
+            ->where('pop', 1)
+            ->first();
+
+        if (!$payment) {
+            $payment = AccountClientPayment::where('client_id', $transaction->client_id)
+                ->whereDate('deposit_date', $transaction->transaction_date)
+                ->latest()
+                ->first();
+        }
+
+        if ($payment) {
+            $payment->update(['pop' => 0]);
+        }
+    }
+
     return redirect()->back()->with('success', 'Transaction accepted successfully with remarks.');
+}
+
+public function updateTransactionDate(Request $request, $id)
+{
+    if ((int) Auth::guard('account')->user()->role_id !== 1) {
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized action.'], 403);
+        }
+        abort(403, 'Unauthorized action.');
+    }
+
+    $validated = $request->validate([
+        'transaction_date' => 'required|date',
+    ]);
+
+    $transaction = AgentTransaction::findOrFail($id);
+
+    if ((int) $transaction->pop !== 1 || !empty($transaction->remarks)) {
+        $message = 'Only pending or refund requests can have their date updated.';
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => false, 'message' => $message], 422);
+        }
+        return back()->with('error', $message);
+    }
+
+    $oldDate = $transaction->transaction_date
+        ? \Carbon\Carbon::parse($transaction->transaction_date)->format('Y-m-d')
+        : null;
+    $newDate = \Carbon\Carbon::parse($validated['transaction_date'])->format('Y-m-d');
+
+    $transaction->transaction_date = $newDate;
+    $transaction->save();
+
+    AgentTransaction::where('transaction_id', $transaction->id)
+        ->update(['transaction_date' => $newDate]);
+
+    if ($transaction->client_id && $oldDate) {
+        $amountInPKR = $transaction->currency === 'USD'
+            ? ($transaction->amount * $transaction->roe)
+            : $transaction->amount;
+
+        $payment = AccountClientPayment::where('client_id', $transaction->client_id)
+            ->where(function ($q) use ($transaction, $amountInPKR) {
+                $q->where('deposit_amount', $transaction->amount)
+                  ->orWhere('deposit_amount', $amountInPKR)
+                  ->orWhere('deposit_amount', abs($transaction->amount));
+            })
+            ->whereDate('deposit_date', $oldDate)
+            ->first();
+
+        if ($payment) {
+            $payment->update(['deposit_date' => $newDate]);
+        }
+    }
+
+    if ($request->expectsJson() || $request->ajax()) {
+        return response()->json([
+            'success' => true,
+            'message' => 'Transaction date updated successfully.',
+            'transaction_date' => $newDate,
+        ]);
+    }
+
+    return redirect()->back()->with('success', 'Transaction date updated successfully.');
 }
 
 

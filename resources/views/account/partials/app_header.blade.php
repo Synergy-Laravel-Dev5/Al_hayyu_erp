@@ -73,10 +73,16 @@
                 <i class="bx bx-bot" style="font-size: 16px;"></i> Chat & Bot
             </a>
 
-            {{-- HGO Request Badge (if pending) --}}
-            @if($accUser && $accUser->role_id == 1 && $pendingHgoRequestsCount > 0)
-                <a href="{{ route('account.hgo-requests.index') }}" class="btn btn-sm btn-outline-light text-white px-2 py-1 rounded-pill d-none d-md-inline-flex align-items-center gap-1" style="font-size: 12px; border-color: rgba(255,255,255,0.3);">
-                    <i class="bx bx-paper-plane"></i> Requests <span class="badge bg-danger rounded-pill">{{ $pendingHgoRequestsCount }}</span>
+            {{-- View HGO Request Button --}}
+            @if($accUser)
+                <a href="{{ route('account.hgo-requests.index') }}"
+                    class="btn btn-sm text-white fw-bold px-3 py-1 rounded-pill shadow-sm d-none d-sm-inline-flex align-items-center gap-1"
+                    style="background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); border: none; font-size: 13px;">
+                    <i class="bx bx-paper-plane" style="font-size: 14px;"></i>
+                    {{ $accUser->role_id == 1 ? 'View HGO Request' : 'HGO Request' }}
+                    @if($accUser->role_id == 1 && $pendingHgoRequestsCount > 0)
+                        <span class="badge bg-danger rounded-pill ms-1">{{ $pendingHgoRequestsCount }} New</span>
+                    @endif
                 </a>
             @endif
 

@@ -231,7 +231,10 @@ Route::post('/quota-payments/update/{id}', 'updateQuotaPayment')->name('quota-pa
             Route::get('vendor/ledger', 'index')->name('vendor_ledger.index');
             Route::get('transactions/request', 'request')->name('transactions.request');
             Route::post('transactions/request/reject/{id}', 'reject')->name('transactions.reject');
+            Route::post('transactions/request/processing/{id}', 'processing')->name('transactions.processing');
+            Route::post('transactions/request/approve-refund/{id}', 'approveRefund')->name('transactions.approveRefund');
             Route::post('transactions/request/accept/{id}', 'accept')->name('transactions.accept');
+            Route::post('transactions/request/update-date/{id}', 'updateTransactionDate')->name('transactions.updateDate');
             Route::get('wallet/request', 'walletrequest')->name('transactions.walletrequest');
             Route::post('walletrequest/request/reject/{id}', 'walletreject')->name('walletrequest.reject');
             Route::post('walletrequest/request/accept/{id}', 'walletaccept')->name('walletrequest.accept');

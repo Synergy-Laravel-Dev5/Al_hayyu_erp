@@ -110,7 +110,7 @@
 
                                 {{-- BOOKING FOR TOGGLE --}}
                                 @php
-                                    $defaultBookingFor = old('booking_for', 'both');
+                                    $defaultBookingFor = old('booking_for', 'company');
                                     $authCompanyId = isCompanyUser() ? getAuthCompanyId() : null;
                                 @endphp
                                 <div class="col-md-12 mb-2 {{ isCompanyUser() ? 'd-none' : '' }}">
@@ -120,17 +120,12 @@
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="booking_for"
                                                 id="for_client" value="client" {{ $defaultBookingFor === 'client' ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="for_client">Client</label>
+                                            <label class="form-check-label" for="for_client">Direct Client</label>
                                         </div>
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="booking_for"
                                                 id="for_company" value="company" {{ $defaultBookingFor === 'company' ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="for_company">Company</label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="booking_for"
-                                                id="for_both" value="both" {{ $defaultBookingFor === 'both' ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="for_both">Both (Client &amp; Company)</label>
+                                            <label class="form-check-label" for="for_company">Company Wise</label>
                                         </div>
                                     </div>
                                 </div>
@@ -138,7 +133,7 @@
                                 {{-- COMPANY BLOCK --}}
                                 <div class="col-md-6 {{ (isCompanyUser() || $defaultBookingFor === 'client') ? 'd-none' : '' }}" id="companyBlock">
                                     <label class="form-label">Company <span class="text-danger">*</span></label>
-                                    <select name="company_id" id="companySelect" class="form-select" data-placeholder="-- Search & Select Company --" {{ in_array($defaultBookingFor, ['company', 'both']) ? 'required' : '' }}>
+                                    <select name="company_id" id="companySelect" class="form-select" data-placeholder="-- Search & Select Company --" {{ $defaultBookingFor === 'company' ? 'required' : '' }}>
                                         <option value="">-- Search &amp; Select Company --</option>
                                         @foreach ($companies as $co)
                                             <option value="{{ $co->id }}" {{ old('company_id', $authCompanyId) == $co->id ? 'selected' : '' }}>{{ $co->company_name }}</option>
@@ -147,9 +142,9 @@
                                 </div>
 
                                 {{-- CLIENT BLOCK --}}
-                                <div class="{{ isCompanyUser() ? 'col-md-12' : 'col-md-6' }} {{ $defaultBookingFor === 'company' ? 'd-none' : '' }}" id="clientBlock">
+                                <div class="{{ isCompanyUser() ? 'col-md-12' : ($defaultBookingFor === 'client' ? 'col-md-12' : 'col-md-6') }}" id="clientBlock">
                                     <label class="form-label">Client <span class="text-danger">*</span></label>
-                                    <select name="client_id" id="clientSelect" class="form-select" data-placeholder="-- Search & Select Client --" {{ in_array($defaultBookingFor, ['client', 'both']) ? 'required' : '' }}>
+                                    <select name="client_id" id="clientSelect" class="form-select" data-placeholder="-- Search & Select Client --" required>
                                         <option value="">-- Search &amp; Select Client --</option>
                                         @foreach ($clients as $c)
                                             <option value="{{ $c->id }}" {{ old('client_id') == $c->id ? 'selected' : '' }}>
@@ -1233,7 +1228,7 @@
         const personsNote = document.getElementById('personsBookingForNote');
 
         function isCompanyMode() {
-            return forCompany.checked;
+            return false;
         }
 
         function getFilteredClients() {
@@ -1277,41 +1272,28 @@
         }
 
         function toggleBookingFor() {
-            if (forBoth && forBoth.checked) {
-                clientBlock.classList.remove('d-none');
-                if (!defaultAuthCompanyId) {
-                    companyBlock.classList.remove('d-none');
-                }
-                clientSelect.setAttribute('required', 'required');
-                companySelect.setAttribute('required', 'required');
-                if (defaultAuthCompanyId && !companySelect.value) {
-                    companySelect.value = String(defaultAuthCompanyId);
-                    $(companySelect).val(String(defaultAuthCompanyId)).trigger('change.select2');
-                }
-                personsNote.classList.add('d-none');
-            } else if (forClient.checked) {
-                clientBlock.classList.remove('d-none');
+            clientBlock.classList.remove('d-none');
+            clientSelect.setAttribute('required', 'required');
+            personsNote.classList.add('d-none');
+
+            if (forClient.checked) {
                 companyBlock.classList.add('d-none');
-                clientSelect.setAttribute('required', 'required');
+                clientBlock.classList.remove('col-md-6');
+                clientBlock.classList.add('col-md-12');
                 companySelect.removeAttribute('required');
                 companySelect.value = '';
                 $(companySelect).val('').trigger('change.select2');
-                personsNote.classList.add('d-none');
             } else {
-                companyBlock.classList.remove('d-none');
-                clientBlock.classList.add('d-none');
+                if (!defaultAuthCompanyId) {
+                    companyBlock.classList.remove('d-none');
+                    clientBlock.classList.remove('col-md-12');
+                    clientBlock.classList.add('col-md-6');
+                }
                 companySelect.setAttribute('required', 'required');
-                clientSelect.removeAttribute('required');
-                clientSelect.value = '';
-                $(clientSelect).val('').trigger('change.select2');
                 if (defaultAuthCompanyId && !companySelect.value) {
                     companySelect.value = String(defaultAuthCompanyId);
                     $(companySelect).val(String(defaultAuthCompanyId)).trigger('change.select2');
                 }
-                document.getElementById('fill_passport').value = '';
-                document.getElementById('fill_cnic').value = '';
-                document.getElementById('fill_phone').value = '';
-                personsNote.classList.remove('d-none');
             }
             refreshClientDropdowns();
             rebuildPersons();

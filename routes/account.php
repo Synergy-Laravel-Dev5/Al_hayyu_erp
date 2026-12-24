@@ -73,27 +73,28 @@ Route::prefix('account')->name('account.')->group(function () {
         Route::put('/munazzam-expenses/{id}/update', [MunazzamExpenseController::class, 'update'])->name('munazzam-expenses.update');
         Route::delete('/munazzam-expenses/{id}', [MunazzamExpenseController::class, 'destroy'])->name('munazzam-expenses.destroy');
         Route::get('/munazzam-expense-report', [MunazzamExpenseController::class, 'report'])->name('munazzam-expenses.report');
-     // Munazzam Expense Head — Manual Routes
-Route::get('munazzam-expense-heads', [MunazzamExpenseHeadController::class, 'index'])->name('munazzam-expense-heads.index');
-Route::get('munazzam-expense-heads/create', [MunazzamExpenseHeadController::class, 'create'])->name('munazzam-expense-heads.create');
-Route::post('munazzam-expense-heads', [MunazzamExpenseHeadController::class, 'store'])->name('munazzam-expense-heads.store');
-Route::get('munazzam-expense-heads/{id}', [MunazzamExpenseHeadController::class, 'show'])->name('munazzam-expense-heads.show');
-Route::get('munazzam-expense-heads/{id}/edit', [MunazzamExpenseHeadController::class, 'edit'])->name('munazzam-expense-heads.edit');
-Route::put('munazzam-expense-heads/{id}', [MunazzamExpenseHeadController::class, 'update'])->name('munazzam-expense-heads.update');
-Route::delete('munazzam-expense-heads/{id}', [MunazzamExpenseHeadController::class, 'destroy'])->name('munazzam-expense-heads.destroy');
+        // Munazzam Expense Head — Manual Routes
+        Route::get('munazzam-expense-heads', [MunazzamExpenseHeadController::class, 'index'])->name('munazzam-expense-heads.index');
+        Route::get('munazzam-expense-heads/create', [MunazzamExpenseHeadController::class, 'create'])->name('munazzam-expense-heads.create');
+        Route::post('munazzam-expense-heads', [MunazzamExpenseHeadController::class, 'store'])->name('munazzam-expense-heads.store');
+        Route::get('munazzam-expense-heads/{id}', [MunazzamExpenseHeadController::class, 'show'])->name('munazzam-expense-heads.show');
+        Route::get('munazzam-expense-heads/{id}/edit', [MunazzamExpenseHeadController::class, 'edit'])->name('munazzam-expense-heads.edit');
+        Route::put('munazzam-expense-heads/{id}', [MunazzamExpenseHeadController::class, 'update'])->name('munazzam-expense-heads.update');
+        Route::delete('munazzam-expense-heads/{id}', [MunazzamExpenseHeadController::class, 'destroy'])->name('munazzam-expense-heads.destroy');
         // Bank Routes
         Route::get('/bank-report', [BankController::class, 'report'])->name('banks.report');
+        Route::get('/bank-report/{id}/statement', [BankController::class, 'statement'])->name('banks.statement');
         Route::get('/bank-transfers', [BankController::class, 'transferIndex'])->name('banks.transfer.index');
         Route::get('/bank-transfers/create', [BankController::class, 'transferCreate'])->name('banks.transfer.create');
         Route::post('/bank-transfers/store', [BankController::class, 'transferStore'])->name('banks.transfer.store');
         Route::delete('/bank-transfers/{reference_no}', [BankController::class, 'transferDestroy'])->name('banks.transfer.destroy');
         // Bank management routes
         Route::get('/banks', [BankController::class, 'index'])->name('banks.index');
-Route::post('/banks/store', [BankController::class, 'store'])->name('banks.store');
-Route::put('/banks/update/{id}', [BankController::class, 'update'])->name('banks.update');
-Route::delete('/banks/destroy/{id}', [BankController::class, 'destroy'])->name('banks.destroy');
+        Route::post('/banks/store', [BankController::class, 'store'])->name('banks.store');
+        Route::put('/banks/update/{id}', [BankController::class, 'update'])->name('banks.update');
+        Route::delete('/banks/destroy/{id}', [BankController::class, 'destroy'])->name('banks.destroy');
 
-       
+
 
         // Clients
         Route::prefix('clients')->name('clients.')->group(function () {
@@ -124,31 +125,32 @@ Route::delete('/banks/destroy/{id}', [BankController::class, 'destroy'])->name('
         Route::post('wallet/request/reject/{id}', [OpapRequestController::class, 'requestReject'])->name('request.wallet.reject');
         Route::post('wallet/request/accept/{id}', [OpapRequestController::class, 'requestAccept'])->name('request.wallet.accept');
 
-     // Agent Controller extra routes
-Route::controller(AgentController::class)->group(function () {
-    Route::get('user/balance/{id}', 'balanceedit')->name('balance.edit');
-    Route::post('user/update', 'balanceupdate')->name('balance.update');
-    Route::get('user/show', 'showuser')->name('show.user');
-    Route::get('user/trash', 'trash')->name('trash');
-    Route::get('user/restore/{id}', 'restore')->name('restore.user');
-    Route::get('agent/trash', 'agenttrash')->name('agent.trash');
-    Route::get('/agent/restore/{id}', 'agentrestore')->name('restore.agent');
-    Route::get('/agents/edit/{agent}', 'edit')->name('agents.edit');
-    Route::delete('/agents/{agent}', 'destroy')->name('agents.destroy');
-    Route::post('/agents', 'store')->name('agents.store');
-     Route::get('agent/list', 'index')->name('agent.list');   // ← YAHAN FIX
-Route::put('/agents/update/{id}', 'update')->name('agents.update');
+        // Agent Controller extra routes
+        Route::controller(AgentController::class)->group(function () {
+            Route::get('user/balance/{id}', 'balanceedit')->name('balance.edit');
+            Route::post('user/update', 'balanceupdate')->name('balance.update');
+            Route::get('user/show', 'showuser')->name('show.user');
+            Route::get('user/trash', 'trash')->name('trash');
+            Route::get('user/restore/{id}', 'restore')->name('restore.user');
+            Route::get('agent/trash', 'agenttrash')->name('agent.trash');
+            Route::get('/agent/restore/{id}', 'agentrestore')->name('restore.agent');
+            Route::get('/agents/edit/{agent}', 'edit')->name('agents.edit');
+            Route::delete('/agents/{agent}', 'destroy')->name('agents.destroy');
+            Route::post('/agents', 'store')->name('agents.store');
+            Route::get('agent/list', 'index')->name('agent.list');   // ← YAHAN FIX
+            Route::put('/agents/update/{id}', 'update')->name('agents.update');
 
-    Route::delete('/agent/force-delete/{id}', 'forceDeleteAgent')->name('force.delete.agent');
-    Route::post('/agents/toggle-status/{id}', 'toggleStatus')->name('agents.toggle-status');
-    Route::post('/agents/update-mora/{id}', 'updateMoraPercentage')->name('agents.update-mora');
-    Route::get('/revenue-management', 'revenueManagement')->name('revenue.management');
-    Route::post('/revenue-management/store-payment', 'storeQuotaPayment')->name('revenue.store-payment');
-    Route::delete('/revenue-management/delete-payment/{id}', 'destroyQuotaPayment')->name('revenue.delete-payment');
-    Route::get('/quota-ledger', 'quotaLedgerIndex')->name('quota-ledger.index');
-    Route::post('/quota-ledger/report', 'quotaLedgerReport')->name('quota-ledger.report');
-    Route::get('/quota-payments', 'quotaPaymentsIndex')->name('quota-payments.index');
-Route::post('/quota-payments/update/{id}', 'updateQuotaPayment')->name('quota-payments.update');});
+            Route::delete('/agent/force-delete/{id}', 'forceDeleteAgent')->name('force.delete.agent');
+            Route::post('/agents/toggle-status/{id}', 'toggleStatus')->name('agents.toggle-status');
+            Route::post('/agents/update-mora/{id}', 'updateMoraPercentage')->name('agents.update-mora');
+            Route::get('/revenue-management', 'revenueManagement')->name('revenue.management');
+            Route::post('/revenue-management/store-payment', 'storeQuotaPayment')->name('revenue.store-payment');
+            Route::delete('/revenue-management/delete-payment/{id}', 'destroyQuotaPayment')->name('revenue.delete-payment');
+            Route::get('/quota-ledger', 'quotaLedgerIndex')->name('quota-ledger.index');
+            Route::post('/quota-ledger/report', 'quotaLedgerReport')->name('quota-ledger.report');
+            Route::get('/quota-payments', 'quotaPaymentsIndex')->name('quota-payments.index');
+            Route::post('/quota-payments/update/{id}', 'updateQuotaPayment')->name('quota-payments.update');
+        });
         // Agent Transactions
         Route::controller(AgentTransactionController::class)->group(function () {
             Route::get('agent-transactions', 'index')->name('agent-transactions.index');
@@ -222,7 +224,7 @@ Route::post('/quota-payments/update/{id}', 'updateQuotaPayment')->name('quota-pa
                 Route::get('edit/{id}', 'edit')->name('vendor_wallet.edit');
                 Route::put('update/{id}', 'update')->name('vendor_wallet.update');
                 Route::delete('delete/{id}', 'delete')->name('vendor_wallet.destroy');
-                
+
                 Route::get('/agent-transactions/filter', 'getFilteredRecords')->name('agent-transactions.filter');
             });
         });
@@ -238,7 +240,7 @@ Route::post('/quota-payments/update/{id}', 'updateQuotaPayment')->name('quota-pa
             Route::get('wallet/request', 'walletrequest')->name('transactions.walletrequest');
             Route::post('walletrequest/request/reject/{id}', 'walletreject')->name('walletrequest.reject');
             Route::post('walletrequest/request/accept/{id}', 'walletaccept')->name('walletrequest.accept');
-                Route::get('/agent-transactions/filter', 'getFilteredRecords')->name('agent-transactions.filter');
+            Route::get('/agent-transactions/filter', 'getFilteredRecords')->name('agent-transactions.filter');
         });
         Route::get('/vendors/{typeId}', [VendorWalletController::class, 'getVendorsByType'])->name('vendors.by-type');
 
@@ -332,7 +334,7 @@ Route::post('/quota-payments/update/{id}', 'updateQuotaPayment')->name('quota-pa
                 Route::get('edit/{user_id}/{hajj_season_id}', 'edit')->name('hgo_document.edit');
                 Route::put('update/{user_id}/{hajj_season_id}', 'update')->name('hgo_document.update');
                 Route::delete('hgo_document/delete/{user_id}/{hajj_season_id}', [HGODocumentController::class, 'destroy'])
-                ->name('hgo_document.destroy');
+                    ->name('hgo_document.destroy');
                 Route::get('show', 'show')->name('hgo_document.show');
             });
         });

@@ -68,33 +68,140 @@ class BankController extends Controller
         $seasons = \App\Models\HajjSeason::orderBy('year', 'desc')->get();
         $banks = Bank::orderBy('name', 'asc')->get();
 
-        // Selected Season (defaults to session or active season)
-        $defaultSeasonId = session('selected_hajj_season_id') ?? (\App\Models\HajjSeason::where('is_active', 1)->value('id') ?? ($seasons->first()->id ?? null));
-        $selectedSeasonId = $request->filled('hajj_season_id') ? $request->input('hajj_season_id') : $defaultSeasonId;
+        $selectedSeasonId = $this->resolveSeasonId($request, $seasons);
         $selectedBankId = $request->input('bank_id', 'all');
         $startDate = $request->input('start_date');
         $endDate = $request->input('end_date');
 
         $selectedSeason = $selectedSeasonId ? \App\Models\HajjSeason::find($selectedSeasonId) : null;
+        $selectedBank = ($selectedBankId && $selectedBankId !== 'all') ? $banks->firstWhere('id', (int)$selectedBankId) : null;
 
-        // Query transactions - PKR only, with bank assigned, with agent, bank, season, client relations
+        $statementData = $this->buildBankStatementData(
+            $selectedBank?->id,
+            $selectedSeason,
+            $startDate,
+            $endDate
+        );
+
+        $transactions = $statementData['transactions'];
+        $openingBalance = $statementData['openingBalance'];
+        $cardDebit = $statementData['totalDebit'];
+        $cardCredit = $statementData['totalCredit'];
+        $cardNetBalance = $statementData['closingBalance'];
+
+        // Calculate season transactions for ALL banks for the summary table
+        $seasonAllQuery = \App\Models\AgentTransaction::whereNotNull('bank_id')
+            ->where('currency', 'PKR')
+            ->where('pop', 0);
+        $this->applySeasonFilter($seasonAllQuery, $selectedSeason);
+        $seasonAllTransactions = $seasonAllQuery->get();
+
+        $bankSummary = [];
+        $totalDebitAll = 0;
+        $totalCreditAll = 0;
+
+        foreach ($banks as $bank) {
+            $bankTxns = $seasonAllTransactions->where('bank_id', $bank->id);
+            $debit = $bankTxns->where('transaction_type', 'Debit')->sum('amount');
+            $credit = $bankTxns->where('transaction_type', 'Credit')->sum('amount');
+            $netBalance = $debit - $credit;
+
+            $totalDebitAll += $debit;
+            $totalCreditAll += $credit;
+
+            $bankSummary[] = [
+                'bank_id' => $bank->id,
+                'bank_name' => $bank->name,
+                'account_no' => $bank->account_no ?? '-',
+                'iban_no' => $bank->iban_no ?? '-',
+                'count' => $bankTxns->count(),
+                'total_debit' => $debit,
+                'total_credit' => $credit,
+                'net_balance' => $netBalance,
+            ];
+        }
+
+        $totalNetBalance = $totalDebitAll - $totalCreditAll;
+
+        return view('account.banks.report', compact(
+            'banks',
+            'seasons',
+            'selectedSeasonId',
+            'selectedSeason',
+            'selectedBankId',
+            'selectedBank',
+            'startDate',
+            'endDate',
+            'transactions',
+            'openingBalance',
+            'bankSummary',
+            'cardDebit',
+            'cardCredit',
+            'cardNetBalance',
+            'totalDebitAll',
+            'totalCreditAll',
+            'totalNetBalance'
+        ));
+    }
+
+    public function statement(Request $request, $id)
+    {
+        $bank = Bank::findOrFail($id);
+        $seasons = \App\Models\HajjSeason::orderBy('year', 'desc')->get();
+        $selectedSeasonId = $this->resolveSeasonId($request, $seasons);
+        $selectedSeason = $selectedSeasonId ? \App\Models\HajjSeason::find($selectedSeasonId) : null;
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+
+        $statementData = $this->buildBankStatementData($bank->id, $selectedSeason, $startDate, $endDate);
+
+        return view('account.banks.statement', [
+            'bank' => $bank,
+            'seasons' => $seasons,
+            'selectedSeasonId' => $selectedSeasonId,
+            'selectedSeason' => $selectedSeason,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'transactions' => $statementData['transactions'],
+            'openingBalance' => $statementData['openingBalance'],
+            'totalDebit' => $statementData['totalDebit'],
+            'totalCredit' => $statementData['totalCredit'],
+            'closingBalance' => $statementData['closingBalance'],
+        ]);
+    }
+
+    private function resolveSeasonId(Request $request, $seasons)
+    {
+        $defaultSeasonId = session('selected_hajj_season_id')
+            ?? (\App\Models\HajjSeason::where('is_active', 1)->value('id') ?? ($seasons->first()->id ?? null));
+
+        return $request->filled('hajj_season_id') ? $request->input('hajj_season_id') : $defaultSeasonId;
+    }
+
+    private function applySeasonFilter($query, $selectedSeason): void
+    {
+        if ($selectedSeason) {
+            $query->where(function ($sub) use ($selectedSeason) {
+                $sub->where('hajj_season_id', $selectedSeason->id)
+                    ->orWhere(function ($s2) use ($selectedSeason) {
+                        $s2->whereNull('hajj_season_id')
+                            ->whereYear('transaction_date', $selectedSeason->year);
+                    });
+            });
+        }
+    }
+
+    private function buildBankStatementData(?int $bankId, $selectedSeason, ?string $startDate, ?string $endDate): array
+    {
         $query = \App\Models\AgentTransaction::with(['agent', 'bank', 'hajjSeason', 'client', 'account'])
             ->whereNotNull('bank_id')
             ->where('currency', 'PKR')
             ->where('pop', 0);
 
-        if ($selectedSeason) {
-            $query->where(function ($q) use ($selectedSeason) {
-                $q->where('hajj_season_id', $selectedSeason->id)
-                  ->orWhere(function ($sub) use ($selectedSeason) {
-                      $sub->whereNull('hajj_season_id')
-                          ->whereYear('transaction_date', $selectedSeason->year);
-                  });
-            });
-        }
+        $this->applySeasonFilter($query, $selectedSeason);
 
-        if ($selectedBankId && $selectedBankId !== 'all') {
-            $query->where('bank_id', $selectedBankId);
+        if ($bankId) {
+            $query->where('bank_id', $bankId);
         }
 
         if ($startDate && $endDate) {
@@ -105,84 +212,33 @@ class BankController extends Controller
             $query->whereDate('transaction_date', '<=', $endDate);
         }
 
-        $transactions = $query->orderBy('transaction_date', 'desc')->get();
+        $transactions = $query->orderBy('transaction_date', 'asc')
+            ->orderBy('id', 'asc')
+            ->get();
 
-        // If user selected a specific bank, summary cards should show that bank's figures
-        // If 'all', summary cards show the grand total
-        if ($selectedBankId && $selectedBankId !== 'all') {
-            $filteredTxns = $transactions->where('bank_id', (int)$selectedBankId);
-            $cardDebit = $filteredTxns->where('transaction_type', 'Debit')->sum('amount');
-            $cardCredit = $filteredTxns->where('transaction_type', 'Credit')->sum('amount');
-            $cardNetBalance = $cardDebit - $cardCredit;
-        } else {
-            $cardDebit = $transactions->where('transaction_type', 'Debit')->sum('amount');
-            $cardCredit = $transactions->where('transaction_type', 'Credit')->sum('amount');
-            $cardNetBalance = $cardDebit - $cardCredit;
+        $openingBalance = 0;
+        if ($bankId && $startDate) {
+            $openQuery = \App\Models\AgentTransaction::where('bank_id', $bankId)
+                ->where('currency', 'PKR')
+                ->where('pop', 0)
+                ->whereDate('transaction_date', '<', $startDate);
+            $this->applySeasonFilter($openQuery, $selectedSeason);
+            $openTxns = $openQuery->get();
+            $openingBalance = $openTxns->where('transaction_type', 'Debit')->sum('amount')
+                - $openTxns->where('transaction_type', 'Credit')->sum('amount');
         }
 
-        // Now calculate season transactions for ALL banks for the summary table
-        $seasonAllQuery = \App\Models\AgentTransaction::whereNotNull('bank_id')->where('currency', 'PKR')->where('pop', 0);
-        if ($selectedSeason) {
-            $seasonAllQuery->where(function ($q) use ($selectedSeason) {
-                $q->where('hajj_season_id', $selectedSeason->id)
-                  ->orWhere(function ($sub) use ($selectedSeason) {
-                      $sub->whereNull('hajj_season_id')
-                          ->whereYear('transaction_date', $selectedSeason->year);
-                  });
-            });
-        }
-        $seasonAllTransactions = $seasonAllQuery->get();
+        $totalDebit = $transactions->where('transaction_type', 'Debit')->sum('amount');
+        $totalCredit = $transactions->where('transaction_type', 'Credit')->sum('amount');
+        $closingBalance = $openingBalance + $totalDebit - $totalCredit;
 
-     $bankSummary = [];
-$totalDebitAll = 0;
-$totalCreditAll = 0;
-
-foreach ($banks as $bank) {
-    // Skip if specific bank filter is active and does not match
-    if ($selectedBankId && $selectedBankId !== 'all' && (int)$selectedBankId !== $bank->id) {
-        continue;
-    }
-
-    $bankTxns = $seasonAllTransactions->where('bank_id', $bank->id);
-    $debit = $bankTxns->where('transaction_type', 'Debit')->sum('amount');
-    $credit = $bankTxns->where('transaction_type', 'Credit')->sum('amount');
-    $netBalance = $debit - $credit;
-
-    $totalDebitAll += $debit;
-    $totalCreditAll += $credit;
-
-    $bankSummary[] = [
-        'bank_id' => $bank->id,
-        'bank_name' => $bank->name,
-        'account_no' => $bank->account_no ?? '-',
-        'iban_no' => $bank->iban_no ?? '-',
-        'count' => $bankTxns->count(),
-        'total_debit' => $debit,
-        'total_credit' => $credit,
-        'net_balance' => $netBalance,
-    ];
-}
-
-$totalNetBalance = $totalDebitAll - $totalCreditAll;
-        $totalNetBalance = $totalDebitAll - $totalCreditAll;
-
-        return view('account.banks.report', compact(
-            'banks',
-            'seasons',
-            'selectedSeasonId',
-            'selectedSeason',
-            'selectedBankId',
-            'startDate',
-            'endDate',
-            'transactions',
-            'bankSummary',
-            'cardDebit',
-            'cardCredit',
-            'cardNetBalance',
-            'totalDebitAll',
-            'totalCreditAll',
-            'totalNetBalance'
-        ));
+        return [
+            'transactions' => $transactions,
+            'openingBalance' => $openingBalance,
+            'totalDebit' => $totalDebit,
+            'totalCredit' => $totalCredit,
+            'closingBalance' => $closingBalance,
+        ];
     }
 
     public function transferIndex()

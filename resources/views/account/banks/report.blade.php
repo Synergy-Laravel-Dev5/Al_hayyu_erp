@@ -1,8 +1,20 @@
-@extends('account.layout.master')
+﻿@extends('account.layout.master')
 
 @section('page_title', 'Bank Report')
 
 @section('main_section')
+    <style>
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #dee2e6 !important;
+            }
+        }
+    </style>
+
     <div class="container-fluid py-2">
 
         {{-- Top Header Section --}}
@@ -11,20 +23,17 @@
                 <h3 class="fw-bold text-dark mb-1">
                     <i class="bx bx-building-house text-primary me-2"></i> Bank Report (PKR)
                 </h3>
-                <p class="text-muted small mb-0">Hajj Season & Bank-wise PKR balance summary.</p>
+                <p class="text-muted small mb-0">Hajj Season & Bank-wise PKR balance summary and full bank statement.</p>
             </div>
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 no-print">
                 <button onclick="window.print()" class="btn btn-outline-secondary rounded-pill px-3">
                     <i class="bx bx-printer me-1"></i> Print
                 </button>
-                {{-- <a href="{{ route('account.banks.index') }}" class="btn btn-outline-primary rounded-pill px-3">
-                    <i class="bx bx-list-ul me-1"></i> Add Bank
-                </a> --}}
             </div>
         </div>
 
         {{-- Filter Card --}}
-        <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card shadow-sm border-0 rounded-4 mb-4 no-print">
             <div class="card-header bg-white p-3 border-bottom">
                 <h5 class="card-title mb-0 fs-6 fw-bold text-dark">
                     <i class="bx bx-filter-alt text-primary me-2"></i> Filter Bank Report
@@ -35,7 +44,7 @@
                     <div class="row g-3 align-items-end">
 
                         {{-- Hajj Season Filter --}}
-                        <div class="col-md-5">
+                        <div class="col-md-3">
                             <label for="hajj_season_id" class="form-label fw-semibold text-secondary">Hajj Season</label>
                             <select name="hajj_season_id" id="hajj_season_id" class="form-select rounded-3">
                                 @foreach ($seasons as $s)
@@ -48,7 +57,7 @@
                         </div>
 
                         {{-- Bank Filter --}}
-                        <div class="col-md-5">
+                        <div class="col-md-3">
                             <label for="bank_id" class="form-label fw-semibold text-secondary">Bank</label>
                             <select name="bank_id" id="bank_id" class="form-select rounded-3">
                                 <option value="all" {{ $selectedBankId === 'all' || empty($selectedBankId) ? 'selected' : '' }}>
@@ -61,6 +70,18 @@
                                     </option>
                                 @endforeach
                             </select>
+                        </div>
+
+                        {{-- Start Date --}}
+                        <div class="col-md-2">
+                            <label for="start_date" class="form-label fw-semibold text-secondary">From Date</label>
+                            <input type="date" name="start_date" id="start_date" class="form-control rounded-3" value="{{ $startDate }}">
+                        </div>
+
+                        {{-- End Date --}}
+                        <div class="col-md-2">
+                            <label for="end_date" class="form-label fw-semibold text-secondary">To Date</label>
+                            <input type="date" name="end_date" id="end_date" class="form-control rounded-3" value="{{ $endDate }}">
                         </div>
 
                         {{-- Action Buttons --}}
@@ -150,7 +171,7 @@
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table id="datatable" class="table table-hover table-striped table-bordered mb-0 align-middle">
+                    <table class="table table-hover table-striped mb-0 align-middle">
                         <thead class="table-light">
                             <tr>
                                 <th>#</th>
@@ -186,22 +207,24 @@
                                         PKR {{ number_format($bs['net_balance'], 2) }}
                                     </td>
                                     <td class="text-center">
-                                        <a href="{{ route('account.banks.report', ['bank_id' => $bs['bank_id'], 'hajj_season_id' => $selectedSeasonId]) }}"
-                                           class="btn btn-sm btn-outline-primary rounded-pill px-3" title="View this bank">
-                                            <i class="bx bx-filter"></i> View
+                                        @php
+                                            $isCurrentBank = (string)$selectedBankId === (string)$bs['bank_id'];
+                                        @endphp
+                                        <a href="{{ route('account.banks.statement', array_filter(['id' => $bs['bank_id'], 'hajj_season_id' => $selectedSeasonId, 'start_date' => $startDate, 'end_date' => $endDate])) }}"
+                                           class="btn btn-sm {{ $isCurrentBank ? 'btn-primary' : 'btn-outline-primary' }} rounded-pill px-3" title="View full bank statement">
+                                            <i class="bx bx-receipt me-1"></i> View
                                         </a>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="9" class="text-center text-muted py-4">No banks registered.</td>
+                                    <td colspan="8" class="text-center text-muted py-4">No banks registered.</td>
                                 </tr>
                             @endforelse
                         </tbody>
                         <tfoot class="table-dark">
                             <tr class="fw-bold align-middle">
-                                <th colspan="3" class="text-end text-white">GRAND TOTAL:</th>
-                                <th class="text-center text-white">{{ collect($bankSummary)->sum('count') }}</th>
+                                <th colspan="4" class="text-end text-white">GRAND TOTAL:</th>
                                 <th class="text-end text-white">PKR {{ number_format(collect($bankSummary)->sum('total_debit'), 2) }}</th>
                                 <th class="text-end text-white">PKR {{ number_format(collect($bankSummary)->sum('total_credit'), 2) }}</th>
                                 <th class="text-end text-white">PKR {{ number_format(collect($bankSummary)->sum('net_balance'), 2) }}</th>
@@ -213,6 +236,12 @@
             </div>
         </div>
 
+        <div class="alert alert-info border-0 shadow-sm rounded-4 d-flex align-items-center gap-2 no-print">
+            <i class="bx bx-info-circle fs-4 text-primary"></i>
+            <span>Click the <strong>View</strong> button on any bank above to view its full bank statement and closing balance.</span>
+        </div>
+
     </div>
 @endsection
+
 

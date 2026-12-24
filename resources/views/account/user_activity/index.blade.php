@@ -40,7 +40,7 @@
                     </form>
 
                     <div class="table-responsive">
-                        <table id="datatable" class="table table-striped table-bordered mb-0" style="width: 100% !important">
+                        <table class="table table-striped table-bordered mb-0 no-datatable" style="width: 100% !important">
                             <thead class="table-dark">
                                 <tr>
                                     <th>S.No</th>
@@ -86,6 +86,16 @@
                                 @endforeach
                             </tbody>
                         </table>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+                        <div class="text-muted small">
+                            @if ($activities->total() > 0)
+                                Showing {{ $activities->firstItem() }} to {{ $activities->lastItem() }} of {{ $activities->total() }} entries
+                            @else
+                                Showing 0 entries
+                            @endif
+                        </div>
+                        <div>{{ $activities->links('pagination::bootstrap-5') }}</div>
                     </div>
                 </div>
             </div>

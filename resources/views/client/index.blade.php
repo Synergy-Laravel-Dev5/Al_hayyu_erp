@@ -31,8 +31,31 @@
 
                 <div class="card">
                     <div class="card-body">
+                        <form method="GET" action="{{ route('client.index') }}" class="row g-2 align-items-center justify-content-between mb-3">
+                            <div class="col-auto d-flex align-items-center gap-2">
+                                <label for="per_page" class="mb-0 text-muted small">Show</label>
+                                <select name="per_page" id="per_page" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                                    @foreach ([25, 50, 100, 200] as $size)
+                                        <option value="{{ $size }}" {{ (int) request('per_page', 50) === $size ? 'selected' : '' }}>{{ $size }}</option>
+                                    @endforeach
+                                </select>
+                                <span class="text-muted small">entries</span>
+                            </div>
+                            <div class="col-md-4 col-sm-6">
+                                <div class="input-group input-group-sm">
+                                    <input type="text" name="search" class="form-control"
+                                        placeholder="Search name, CNIC, passport, phone, company..."
+                                        value="{{ request('search') }}">
+                                    <button class="btn btn-primary" type="submit">Search</button>
+                                    @if (request('search'))
+                                        <a href="{{ route('client.index') }}" class="btn btn-outline-secondary">Clear</a>
+                                    @endif
+                                </div>
+                            </div>
+                        </form>
+
                         <div class="table-responsive">
-                            <table id="datatable" class="table table-bordered dt-responsive nowrap align-middle">
+                            <table class="table table-bordered nowrap align-middle no-datatable">
                                 <thead class="table-light">
                                     <tr>
                                         <th>#</th>
@@ -102,6 +125,16 @@
                                     @endforelse
                                 </tbody>
                             </table>
+                        </div>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+                            <div class="text-muted small">
+                                @if ($clients->total() > 0)
+                                    Showing {{ $clients->firstItem() }} to {{ $clients->lastItem() }} of {{ $clients->total() }} entries
+                                @else
+                                    Showing 0 entries
+                                @endif
+                            </div>
+                            <div>{{ $clients->links('pagination::bootstrap-5') }}</div>
                         </div>
                     </div>
                 </div>

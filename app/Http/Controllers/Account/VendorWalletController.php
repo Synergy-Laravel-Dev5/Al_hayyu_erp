@@ -32,7 +32,7 @@ class VendorWalletController extends Controller
         $user = Auth::guard('account')->user();
         $userId = $user->id;
         $roleId = $user->role_id;
-        $query = VendorWallet::where('pop', 0)->with(['vendorType', 'vendors', 'account', 'agent', 'hajjSeason']);
+        $query = VendorWallet::where('pop', 0)->with(['vendorType', 'vendors', 'account', 'agent', 'user', 'hajjSeason']);
 
         if ($roleId == 2) {
             $query->where('agent_id', $userId);

@@ -101,7 +101,7 @@
     </div>
 
     <!-- CREATE TRAIN MODAL -->
-    @can('train_create')
+    @if(isCompanyUser() || (auth('web')->check() && auth('web')->user()->can('train_create')))
     <div class="modal fade" id="createTrainModal" tabindex="-1" aria-labelledby="createTrainModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -136,10 +136,10 @@
             </div>
         </div>
     </div>
-    @endcan
+    @endif
 
     <!-- EDIT TRAIN MODAL -->
-    @can('train_edit')
+    @if(isCompanyUser() || (auth('web')->check() && auth('web')->user()->can('train_edit')))
     <div class="modal fade" id="editTrainModal" tabindex="-1" aria-labelledby="editTrainModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -175,7 +175,7 @@
             </div>
         </div>
     </div>
-    @endcan
+    @endif
 
      <script>
         const trainUpdateBaseUrl = "{{ route('train.update', ':id') }}";

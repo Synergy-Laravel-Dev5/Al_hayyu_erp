@@ -50,13 +50,9 @@ class PkrMunazzamController extends Controller
             $query->where('user_id', $request->agent_id);
         }
 
-        $transactions = $query->get();
+        $hgoNames = $uniqueAgents->pluck('name')->filter()->unique()->sort()->values();
 
-        $hgoNames = $transactions->map(fn($item) => $item->agent->name ?? null)
-            ->unique()
-            ->filter()
-            ->sort()
-            ->values();
+        $transactions = $query->paginate(50)->withQueryString();
 
         return view('account.pkr_munazzam.index', compact('transactions', 'hgoNames', 'uniqueAgents'));
     }

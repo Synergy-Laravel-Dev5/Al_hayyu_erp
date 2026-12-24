@@ -16,17 +16,39 @@ class ClientController extends Controller
     /**
      * Display a listing of clients.
      */
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::guard('account')->user();
 
+        $query = AccountClient::with('agent')->orderBy('id', 'desc');
         if ($user->role_id == 2) {
-            $clients = AccountClient::with('agent')->where('agent_id', $user->id)->orderBy('id', 'desc')->get();
+            $query->where('agent_id', $user->id);
             $agents = AccountUser::where('id', $user->id)->get();
         } else {
-            $clients = AccountClient::with('agent')->orderBy('id', 'desc')->get();
             $agents = AccountUser::where('role_id', 2)->orderBy('name')->get();
         }
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('cnic', 'like', '%' . $search . '%')
+                    ->orWhere('passport_no', 'like', '%' . $search . '%')
+                    ->orWhere('application_no', 'like', '%' . $search . '%')
+                    ->orWhere('receipt_no', 'like', '%' . $search . '%')
+                    ->orWhere('phone_number', 'like', '%' . $search . '%')
+                    ->orWhereHas('agent', function ($aq) use ($search) {
+                        $aq->where('name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        $perPage = (int) $request->input('per_page', 50);
+        if (!in_array($perPage, [25, 50, 100, 200], true)) {
+            $perPage = 50;
+        }
+
+        $clients = $query->paginate($perPage)->withQueryString();
 
         return view('account.client.index', compact('clients', 'agents'));
     }

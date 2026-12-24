@@ -97,7 +97,7 @@ class ClientReportController extends Controller
             $query->where('id', $request->client_id);
         }
 
-        $clients = $query->get()->map(function ($client) use ($request) {
+        $mapClient = function ($client) use ($request) {
             // 1. Non-deleted payments
             $paymentEntries = $client->payments->map(function ($p) use ($client) {
                 return (object) [
@@ -184,12 +184,24 @@ class ClientReportController extends Controller
             $client->current_balance = max(0, (float)$client->package_amount - $client->total_paid);
 
             return $client;
-        });
+        };
 
+        $perPage = 50;
         if ($request->account_id || $request->start_date || $request->end_date || $request->hajj_season_id) {
-            $clients = $clients->filter(function ($client) {
+            $filteredClients = $query->get()->map($mapClient)->filter(function ($client) {
                 return $client->report_entries->isNotEmpty();
             })->values();
+            $currentPage = \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPage();
+            $clients = new \Illuminate\Pagination\LengthAwarePaginator(
+                $filteredClients->forPage($currentPage, $perPage)->values(),
+                $filteredClients->count(),
+                $perPage,
+                $currentPage,
+                ['path' => $request->url(), 'query' => $request->query()]
+            );
+        } else {
+            $clients = $query->paginate($perPage)->withQueryString();
+            $clients->getCollection()->transform($mapClient);
         }
 
         $agentName = $targetAgentId ? optional(AccountUser::find($targetAgentId))->name : null;
@@ -446,32 +458,32 @@ class ClientReportController extends Controller
             $query->whereDate('created_at', '<=', $endDate);
         }
 
-        $clients = $query->orderBy('agent_id')->orderBy('id', 'desc')->get();
+        $aggregates = (clone $query)
+            ->selectRaw('agent_id, COUNT(*) as clients_count, COALESCE(SUM(package_amount), 0) as total_pkg, COALESCE(SUM(COALESCE(mora_guarantee, package_amount * 0.05)), 0) as total_mora')
+            ->groupBy('agent_id')
+            ->get();
 
-        $totalClients = $clients->count();
-        $totalPackageAmount = $clients->sum('package_amount');
-        $totalMoraGuarantee = $clients->sum(function ($c) {
-            return $c->mora_guarantee ?? ($c->package_amount * 0.05);
-        });
+        $totalClients = (int) $aggregates->sum('clients_count');
+        $totalPackageAmount = (float) $aggregates->sum('total_pkg');
+        $totalMoraGuarantee = (float) $aggregates->sum('total_mora');
 
         // HGO wise summary when all HGOs are viewed
         $hgoSummary = [];
         if ($restrictedAgentId === null && ($selectedAgentId === 'all' || empty($selectedAgentId))) {
-            $groupedByAgent = $clients->groupBy('agent_id');
-            foreach ($groupedByAgent as $agentId => $agentClients) {
-                $agent = $agents->firstWhere('id', $agentId);
+            foreach ($aggregates as $agg) {
+                $agent = $agents->firstWhere('id', $agg->agent_id);
                 $hgoSummary[] = [
-                    'agent_id' => $agentId,
+                    'agent_id' => $agg->agent_id,
                     'agent_name' => $agent ? $agent->name : 'Unknown HGO',
                     'agent_account_no' => $agent ? $agent->account_no : '-',
-                    'clients_count' => $agentClients->count(),
-                    'total_package_amount' => $agentClients->sum('package_amount'),
-                    'total_mora_guarantee' => $agentClients->sum(function ($c) {
-                        return $c->mora_guarantee ?? ($c->package_amount * 0.05);
-                    }),
+                    'clients_count' => (int) $agg->clients_count,
+                    'total_package_amount' => (float) $agg->total_pkg,
+                    'total_mora_guarantee' => (float) $agg->total_mora,
                 ];
             }
         }
+
+        $clients = $query->orderBy('agent_id')->orderBy('id', 'desc')->paginate(50)->withQueryString();
 
         $selectedAgentName = ($selectedAgentId && $selectedAgentId !== 'all') 
             ? optional(AccountUser::find($selectedAgentId))->name 

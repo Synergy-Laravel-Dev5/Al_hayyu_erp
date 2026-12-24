@@ -39,7 +39,7 @@ class UserActivityController extends Controller
             $query->where('activity_type', $request->activity_type);
         }
 
-        $activities = $query->get();
+        $activities = $query->paginate(50)->withQueryString();
 
         return view('account.user_activity.index', compact('activities'));
     }

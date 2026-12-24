@@ -30,7 +30,8 @@ class OpapController extends Controller
             ->distinct()
             ->get();
 
-        $query = AgentTransaction::where('from_account', 3)
+        $query = AgentTransaction::with(['account', 'bank', 'agent', 'hajjSeason'])
+            ->where('from_account', 3)
             ->where('pop', 0)
             ->orderBy('transaction_date', 'desc')
             ->where('transaction_type', 'Debit');
@@ -290,6 +291,10 @@ class OpapController extends Controller
 
     public function search(Request $request)
     {
+        if (!$request->filled('reference_no')) {
+            return back()->with('error', 'Please enter a reference number.');
+        }
+
         $reference_id = $request->input('reference_no');
 
         $agents = AccountUser::where('role_id', 2)->get();

@@ -44,7 +44,7 @@
                 <div class="alert alert-info d-flex justify-content-between align-items-center mb-3 py-2 px-3">
                     <div class="d-flex align-items-center gap-2">
                         <i class="fas fa-filter text-primary"></i>
-                        <span>Filtered by Payment Plan: <strong>{{ $currentPlanLabel }}</strong> ({{ count($transactions) }}
+                        <span>Filtered by Payment Plan: <strong>{{ $currentPlanLabel }}</strong> ({{ $transactions->total() }}
                             Transactions found)</span>
                     </div>
                     <a href="{{ route('account.client-transactions.index') }}" class="btn btn-sm btn-outline-dark bg-white">
@@ -114,8 +114,9 @@
                                     request('from_date') ||
                                     request('agent_id') ||
                                     request('bank_id') ||
-                                    request('payment_plan'))
-                                <a href="{{ route('account.client-transactions.index') }}" class="btn btn-outline-danger">
+                                    request('payment_plan') ||
+                                    request('search'))
+                                <a href="{{ route('account.client-transactions.index', request('tab') ? ['tab' => request('tab')] : []) }}" class="btn btn-outline-danger">
                                     Clear Filters
                                 </a>
                             @endif
@@ -135,7 +136,41 @@
 
                     <hr>
 
-                    <table id="datatable" class="table table-bordered dt-responsive nowrap w-100">
+                    <form method="GET" action="{{ route('account.client-transactions.index') }}" class="row g-2 align-items-center justify-content-between mb-3">
+                        @foreach (request()->except(['search', 'per_page', 'page']) as $key => $val)
+                            @if (!is_array($val))
+                                <input type="hidden" name="{{ $key }}" value="{{ $val }}">
+                            @endif
+                        @endforeach
+                        <div class="col-auto d-flex align-items-center gap-2">
+                            <label for="per_page" class="mb-0 text-muted small">Show</label>
+                            <select name="per_page" id="per_page" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                                @foreach ([25, 50, 100, 200] as $size)
+                                    <option value="{{ $size }}" {{ (int) request('per_page', 50) === $size ? 'selected' : '' }}>{{ $size }}</option>
+                                @endforeach
+                            </select>
+                            <span class="text-muted small">entries</span>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="search" class="form-control"
+                                    placeholder="Search client, CNIC, passport, app #, ref #, HGO..."
+                                    value="{{ request('search') }}">
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                                @if (request('search'))
+                                    <a href="{{ route('account.client-transactions.index', request()->except(['search', 'page'])) }}"
+                                        class="btn btn-outline-secondary" title="Clear Search">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                    <table class="table table-bordered table-hover nowrap w-100 no-datatable">
                         <thead>
                             <tr>
                                 <th>S.No</th>
@@ -164,17 +199,21 @@
                         <tbody>
                             @php
                                 $allClientIds = $transactions->pluck('client_id')->unique()->filter();
-                                $allClientPaymentsMap = \App\Models\AccountClientPayment::whereIn('client_id', $allClientIds)
+                                $allClientPaymentsMap = \App\Models\AccountClientPayment::select(['id', 'client_id', 'payment_plan', 'deposit_date', 'file'])
+                                    ->whereIn('client_id', $allClientIds)
                                     ->whereNull('deleted_at')
                                     ->where('pop', 0)
                                     ->orderBy('id', 'asc')
                                     ->get()
                                     ->groupBy('client_id');
-                                $allClientTrxsMap = \App\Models\AgentTransaction::whereIn('client_id', $allClientIds)
+                                $allClientTrxsMap = \App\Models\AgentTransaction::select(['id', 'client_id', 'transaction_date', 'transaction_type', 'image'])
+                                    ->whereIn('client_id', $allClientIds)
                                     ->where('pop', 0)
                                     ->orderBy('id', 'asc')
                                     ->get()
                                     ->groupBy('client_id');
+                                $clientDetailDir = public_path('assets/client_detail');
+                                $clientDetailFiles = is_dir($clientDetailDir) ? array_flip(scandir($clientDetailDir) ?: []) : [];
                             @endphp
                             @foreach ($transactions as $transaction)
                                 @php
@@ -240,7 +279,7 @@
                                     if ($transaction->image) {
                                         $filePath = asset('assets/agent_transactions/' . $transaction->image);
                                     } elseif (isset($trxPayment) && $trxPayment->file) {
-                                        if (file_exists(public_path('assets/client_detail/' . $trxPayment->file))) {
+                                        if (isset($clientDetailFiles[$trxPayment->file])) {
                                             $filePath = asset('assets/client_detail/' . $trxPayment->file);
                                         } else {
                                             $filePath = asset('assets/agent_transactions/' . $trxPayment->file);
@@ -353,9 +392,7 @@
                                                     ]);
                                                 }
                                                 foreach ($depositPayments as $dPay) {
-                                                    $pPath = file_exists(
-                                                        public_path('assets/client_detail/' . $dPay->file),
-                                                    )
+                                                    $pPath = isset($clientDetailFiles[$dPay->file])
                                                         ? asset('assets/client_detail/' . $dPay->file)
                                                         : asset('assets/agent_transactions/' . $dPay->file);
                                                     $origFiles->push([
@@ -438,6 +475,20 @@
                             @endforeach
                         </tbody>
                     </table>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+                        <div class="text-muted small">
+                            @if ($transactions->total() > 0)
+                                Showing {{ $transactions->firstItem() }} to {{ $transactions->lastItem() }} of {{ $transactions->total() }} entries
+                            @else
+                                Showing 0 entries
+                            @endif
+                        </div>
+                        <div>
+                            {{ $transactions->links('pagination::bootstrap-5') }}
+                        </div>
+                    </div>
 
                 </div>
             </div>

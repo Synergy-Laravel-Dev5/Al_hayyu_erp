@@ -139,6 +139,18 @@
                             </tbody>
                         </table>
                     </div>
+                    @if ($clients instanceof \Illuminate\Pagination\AbstractPaginator)
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+                            <div class="text-muted small">
+                                @if ($clients->total() > 0)
+                                    Showing {{ $clients->firstItem() }} to {{ $clients->lastItem() }} of {{ $clients->total() }} clients
+                                @else
+                                    Showing 0 clients
+                                @endif
+                            </div>
+                            <div>{{ $clients->links('pagination::bootstrap-5') }}</div>
+                        </div>
+                    @endif
 
                 </div> {{-- End Card Body --}}
             </div>

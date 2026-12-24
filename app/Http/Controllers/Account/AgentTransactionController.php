@@ -13,6 +13,7 @@ use App\Models\AdditionalFacility;
 use App\Models\AgentTransaction;
 use App\Models\HajjSeason;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -41,7 +42,7 @@ class AgentTransactionController extends Controller
         $query = AgentTransaction::whereNotNull('user_id')
             ->whereNotNull('client_id')
             ->where('pop', 0)
-            ->with(['agent', 'account', 'hajjSeason', 'client'])
+            ->with(['agent', 'account', 'hajjSeason', 'client', 'bank'])
             ->orderBy('transaction_date', 'desc');
 
         if ($roleId == 2) {
@@ -72,9 +73,34 @@ class AgentTransactionController extends Controller
             $query->where('user_id', $request->agent_id);
         }
 
-        $transactions = $query->get();
+        if ($request->filled('bank_id')) {
+            $query->where('bank_id', $request->bank_id);
+        }
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('reference_no', 'like', '%' . $search . '%')
+                    ->orWhere('reason', 'like', '%' . $search . '%')
+                    ->orWhereHas('client', function ($cq) use ($search) {
+                        $cq->where('name', 'like', '%' . $search . '%')
+                            ->orWhere('cnic', 'like', '%' . $search . '%')
+                            ->orWhere('passport_no', 'like', '%' . $search . '%')
+                            ->orWhere('application_no', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('agent', function ($aq) use ($search) {
+                        $aq->where('name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        $perPage = (int) $request->input('per_page', 50);
+        if (!in_array($perPage, [25, 50, 100, 200], true)) {
+            $perPage = 50;
+        }
 
         if ($request->filled('payment_plan') && strtolower(trim($request->payment_plan)) !== 'refunded') {
+            $transactions = $query->get();
             $planFilter = strtolower(trim($request->payment_plan));
 
             $clientIds = $transactions->pluck('client_id')->unique()->filter();
@@ -91,7 +117,7 @@ class AgentTransactionController extends Controller
                 ->get()
                 ->groupBy('client_id');
 
-            $transactions = $transactions->filter(function ($trx) use ($planFilter, $allClientPayments, $allTrxsPerClient) {
+            $filtered = $transactions->filter(function ($trx) use ($planFilter, $allClientPayments, $allTrxsPerClient) {
                 $client = $trx->client;
                 if (!$client) return false;
 
@@ -124,7 +150,18 @@ class AgentTransactionController extends Controller
                 }
 
                 return $plan === $planFilter;
-            });
+            })->values();
+
+            $currentPage = LengthAwarePaginator::resolveCurrentPage();
+            $transactions = new LengthAwarePaginator(
+                $filtered->forPage($currentPage, $perPage)->values(),
+                $filtered->count(),
+                $perPage,
+                $currentPage,
+                ['path' => $request->url(), 'query' => $request->query()]
+            );
+        } else {
+            $transactions = $query->paginate($perPage)->withQueryString();
         }
 
         $regularCount = AgentTransaction::whereNotNull('user_id')
@@ -200,9 +237,13 @@ class AgentTransactionController extends Controller
             $query->where('bank_id', $request->bank_id);
         }
 
-        $transactions = $query->get();
+        $perPage = (int) $request->input('per_page', 50);
+        if (!in_array($perPage, [25, 50, 100, 200], true)) {
+            $perPage = 50;
+        }
 
         if ($request->filled('payment_plan') && strtolower(trim($request->payment_plan)) !== 'refunded') {
+            $transactions = $query->get();
             $planFilter = strtolower(trim($request->payment_plan));
 
             $clientIds = $transactions->pluck('client_id')->unique()->filter();
@@ -252,7 +293,18 @@ class AgentTransactionController extends Controller
                 }
 
                 return $plan === $planFilter;
-            });
+            })->values();
+
+            $currentPage = LengthAwarePaginator::resolveCurrentPage();
+            $transactions = new LengthAwarePaginator(
+                $filtered->forPage($currentPage, $perPage)->values(),
+                $filtered->count(),
+                $perPage,
+                $currentPage,
+                ['path' => $request->url(), 'query' => $request->query()]
+            );
+        } else {
+            $transactions = $query->paginate($perPage)->withQueryString();
         }
 
         $banks = \App\Models\Bank::all();
@@ -519,7 +571,7 @@ class AgentTransactionController extends Controller
             $query->where('user_id', $request->input('user'));
         }
 
-        $transactions = $query->get();
+        $transactions = $query->paginate(50)->withQueryString();
 
         return view('account.agent_transactions.index', compact('transactions', 'uniqueAgents', 'banks'));
     }

@@ -17,6 +17,8 @@ class Package extends Model
         'makkah_b' => 'array',
         'madinah_a' => 'array',
         'madinah_b' => 'array',
+        'instructions_points' => 'array',
+        'package_included_points' => 'array',
     ];
 
     public function accommodations()

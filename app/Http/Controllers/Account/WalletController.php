@@ -31,7 +31,8 @@ class WalletController extends Controller
             ->get();
 
         // Base query to filter wallet records (E-Wallet Debit records)
-        $query = AgentTransaction::where('from_account', 4)
+        $query = AgentTransaction::with(['bank', 'agent', 'hajjSeason'])
+            ->where('from_account', 4)
             ->where('pop', 0)
             ->where('transaction_type', 'Debit');
 

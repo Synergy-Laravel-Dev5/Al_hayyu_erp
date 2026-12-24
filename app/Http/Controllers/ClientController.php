@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 
 class ClientController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $clientsQuery = Client::with(['package', 'company']);
         if (isCompanyUser()) {
@@ -28,7 +28,23 @@ class ClientController extends Controller
             $trashCount = Client::onlyTrashed()->count();
         }
 
-        $clients = $clientsQuery->latest()->get();
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $clientsQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('cnic', 'like', '%' . $search . '%')
+                    ->orWhere('passport_number', 'like', '%' . $search . '%')
+                    ->orWhere('phone', 'like', '%' . $search . '%')
+                    ->orWhere('company_name', 'like', '%' . $search . '%');
+            });
+        }
+
+        $perPage = (int) $request->input('per_page', 50);
+        if (!in_array($perPage, [25, 50, 100, 200], true)) {
+            $perPage = 50;
+        }
+
+        $clients = $clientsQuery->latest()->paginate($perPage)->withQueryString();
 
         return view('client.index', compact('clients', 'trashCount'));
     }

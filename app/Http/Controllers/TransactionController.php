@@ -467,7 +467,11 @@ class TransactionController extends Controller
             ->get();
 
         if ($clients->isEmpty()) {
-            $clients = Client::where('status', 'active')->with('package')->orderBy('name')->get();
+            $clients = Client::where('status', 'active')
+                ->select(['id', 'name', 'package_id'])
+                ->with(['package:id,name,package_name', 'bookings:id,client_id,package_id,package_name', 'bookings.package:id,name,package_name'])
+                ->orderBy('name')
+                ->get();
         }
 
         $approvedBookings = Booking::with(['client', 'persons', 'package', 'company'])

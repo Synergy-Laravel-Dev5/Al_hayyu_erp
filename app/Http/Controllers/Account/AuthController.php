@@ -392,71 +392,33 @@ class AuthController extends Controller
         $utilizedQuota = $activePackages;
         $remainingQuota = max(0, $totalQuota - $activePackages);
 
-        // 4. Clients Eager Loaded for Verified Quota and Client Table
-        $clientQuery = AccountClient::query()
-            ->with([
-                'additionalFacilities',
-                'transactions' => function ($q) use ($fromDate, $toDate, $selectedSeasonId) {
-                    $q->whereNull('deleted_at')
-                      ->where('pop', 0)
-                      ->where('transaction_type', 'Debit');
-                    if ($selectedSeasonId) {
-                        $q->where('hajj_season_id', $selectedSeasonId);
-                    }
-                    if ($fromDate) {
-                        $q->whereDate('transaction_date', '>=', $fromDate);
-                    }
-                    if ($toDate) {
-                        $q->whereDate('transaction_date', '<=', $toDate);
-                    }
-                },
-                'payments' => function ($q) use ($fromDate, $toDate, $selectedSeasonId) {
-                    $q->whereNull('deleted_at')
-                      ->where('pop', 0);
-                    if ($selectedSeasonId) {
-                        $q->where('hajj_season_id', $selectedSeasonId);
-                    }
-                    if ($fromDate) {
-                        $q->whereDate('deposit_date', '>=', $fromDate);
-                    }
-                    if ($toDate) {
-                        $q->whereDate('deposit_date', '<=', $toDate);
-                    }
-                }
-            ]);
+        // 4. Verified Quota and Gender counts (SQL aggregated)
+        $genderBase = AccountClient::query()
+            ->when($roleId == 2, fn($q) => $q->where('agent_id', $userId))
+            ->when($fromDate, fn($q) => $q->whereDate('created_at', '>=', $fromDate))
+            ->when($toDate, fn($q) => $q->whereDate('created_at', '<=', $toDate));
 
-        if ($roleId == 2) {
-            $clientQuery->where('agent_id', $userId);
-        }
-        if ($fromDate) {
-            $clientQuery->whereDate('created_at', '>=', $fromDate);
-        }
-        if ($toDate) {
-            $clientQuery->whereDate('created_at', '<=', $toDate);
-        }
-        $clients = $clientQuery->get();
+        $maleVerified = (clone $genderBase)->whereRaw("LOWER(TRIM(gender)) IN ('male', 'm')")->count();
+        $femaleVerified = (clone $genderBase)->whereRaw("LOWER(TRIM(gender)) IN ('female', 'f')")->count();
+
+        $paidByClient = DB::table('agent_transactions')
+            ->whereNull('deleted_at')
+            ->where('pop', 0)
+            ->where('transaction_type', 'Debit')
+            ->whereNotNull('client_id')
+            ->when($selectedSeasonId, fn($q) => $q->where('hajj_season_id', $selectedSeasonId))
+            ->when($fromDate, fn($q) => $q->whereDate('transaction_date', '>=', $fromDate))
+            ->when($toDate, fn($q) => $q->whereDate('transaction_date', '<=', $toDate))
+            ->selectRaw("client_id, SUM(CASE WHEN currency = 'USD' THEN amount * roe ELSE amount END) as total_paid")
+            ->groupBy('client_id')
+            ->pluck('total_paid', 'client_id');
 
         $verifiedCount = 0;
-        $maleVerified = 0;
-        $femaleVerified = 0;
-
-        foreach ($clients as $client) {
-            $approvedTxs = $client->transactions ?? collect();
-            $totalPaid = (float) $approvedTxs->sum(function ($t) {
-                return $t->currency === 'USD' ? ($t->amount * $t->roe) : $t->amount;
-            });
-            $balance = max(0, $client->package_amount - $totalPaid);
-
-            if ($balance <= 0 && ($client->package_amount > 0 || $totalPaid > 0)) {
+        foreach ((clone $genderBase)->select('id', 'package_amount')->toBase()->get() as $clientRow) {
+            $totalPaid = (float) ($paidByClient[$clientRow->id] ?? 0);
+            $pkgAmt = (float) ($clientRow->package_amount ?? 0);
+            if (max(0, $pkgAmt - $totalPaid) <= 0 && ($pkgAmt > 0 || $totalPaid > 0)) {
                 $verifiedCount++;
-            }
-
-            // Count all male and female clients from clients table
-            $g = strtolower(trim($client->gender ?? ''));
-            if ($g == 'male' || $g == 'm') {
-                $maleVerified++;
-            } elseif ($g == 'female' || $g == 'f') {
-                $femaleVerified++;
             }
         }
 

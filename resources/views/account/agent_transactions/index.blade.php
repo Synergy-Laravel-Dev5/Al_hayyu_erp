@@ -72,7 +72,8 @@
 
                     <hr>
 
-                    <table id="datatable" class="table table-bordered dt-responsive nowrap w-100">
+                    <div class="table-responsive">
+                    <table class="table table-bordered nowrap w-100 no-datatable">
                         <thead>
                             <tr>
                                 <th>S.No</th>
@@ -175,6 +176,17 @@
                             @endforeach
                         </tbody>
                     </table>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+                        <div class="text-muted small">
+                            @if ($transactions->total() > 0)
+                                Showing {{ $transactions->firstItem() }} to {{ $transactions->lastItem() }} of {{ $transactions->total() }} entries
+                            @else
+                                Showing 0 entries
+                            @endif
+                        </div>
+                        <div>{{ $transactions->links('pagination::bootstrap-5') }}</div>
+                    </div>
 
                 </div>
             </div>

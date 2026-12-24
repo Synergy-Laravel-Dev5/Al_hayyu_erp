@@ -814,12 +814,18 @@ class AgentTransactionController extends Controller
                 ->get();
 
             $trxIndex = $clientTrxs->search(fn($t) => $t->id == $transaction->id);
-            $matchedPayment = $trxIndex !== false ? $clientPayments->get($trxIndex) : null;
-            if (!$matchedPayment && $transaction->reference_no) {
+            if ($transaction->reference_no) {
                 $matchedPayment = $clientPayments->firstWhere('order_id', $transaction->reference_no);
             }
             if (!$matchedPayment) {
-                $matchedPayment = $clientPayments->where('deposit_date', $transaction->transaction_date)->sortByDesc('id')->first();
+                $txAmtPkr = $transaction->currency === 'USD' ? (float)$transaction->amount * (float)($transaction->roe ?: 1) : (float)$transaction->amount;
+                $txDate = substr((string) $transaction->transaction_date, 0, 10);
+                $matchedPayment = $clientPayments->first(function ($p) use ($txDate, $txAmtPkr) {
+                    return substr((string) $p->deposit_date, 0, 10) === $txDate && abs((float) $p->deposit_amount - $txAmtPkr) < 1;
+                });
+            }
+            if (!$matchedPayment && $trxIndex !== false) {
+                $matchedPayment = $clientPayments->get($trxIndex);
             }
 
             $facility = AdditionalFacility::where('client_id', $client->id)->first();
@@ -859,13 +865,13 @@ class AgentTransactionController extends Controller
                 'agent_id' => 'required|exists:account_users,id',
                 'client_id' => 'required|exists:account_clients,id',
                 'account_id' => 'required|integer|exists:accounts,id',
-                'bank_id' => 'required|integer|exists:banks,id',
+                'bank_id' => 'nullable|integer|exists:banks,id',
                 'currency' => 'required|in:PKR,USD,SAR',
                 'amount' => 'required|string',
                 'transaction_type' => 'required|in:Debit,Credit',
                 'payment_plan' => 'required|string|max:100',
-                'order_id' => 'required|string|max:255',
-                'payment_method' => 'required|string|max:100',
+                'order_id' => 'nullable|string|max:255',
+                'payment_method' => 'nullable|string|max:100',
                 'file' => 'nullable|file|mimes:jpg,jpeg,png,webp,jfif,pdf,doc,docx|max:204800',
             ]);
 
@@ -928,19 +934,25 @@ class AgentTransactionController extends Controller
                 ->get();
 
             $trxIndex = $clientTrxs->search(fn($t) => $t->id == $transaction->id);
-            $matchedPayment = $trxIndex !== false ? $clientPayments->get($trxIndex) : null;
-            if (!$matchedPayment && $oldRef) {
+            $matchedPayment = null;
+            if ($oldRef) {
                 $matchedPayment = $clientPayments->firstWhere('order_id', $oldRef);
             }
             if (!$matchedPayment && $oldDate) {
-                $matchedPayment = $clientPayments->where('deposit_date', $oldDate)->sortByDesc('id')->first();
+                $oldDateStr = substr((string) $oldDate, 0, 10);
+                $matchedPayment = $clientPayments->first(function ($p) use ($oldDateStr) {
+                    return substr((string) $p->deposit_date, 0, 10) === $oldDateStr;
+                });
+            }
+            if (!$matchedPayment && $trxIndex !== false) {
+                $matchedPayment = $clientPayments->get($trxIndex);
             }
 
-            if ($matchedPayment) {
-                $depositPkr = $request->currency === 'USD' ? ($sanitizedAmount * $roe) : $sanitizedAmount;
-                $balance = (float) str_replace(',', '', $request->input('balance', $matchedPayment->balance ?? 0));
-                $balancePct = (float) str_replace(['%', ','], '', $request->input('balance_percentage', $matchedPayment->balance_percentage ?? 0));
+            $depositPkr = $request->currency === 'USD' ? ($sanitizedAmount * $roe) : $sanitizedAmount;
+            $balance = (float) str_replace(',', '', $request->input('balance', $matchedPayment->balance ?? 0));
+            $balancePct = (float) str_replace(['%', ','], '', $request->input('balance_percentage', $matchedPayment->balance_percentage ?? 0));
 
+            if ($matchedPayment) {
                 $matchedPayment->update([
                     'client_id' => $request->client_id,
                     'account_id' => $request->account_id,
@@ -952,6 +964,31 @@ class AgentTransactionController extends Controller
                     'deposit_date' => $request->transaction_date,
                     'balance' => max(0, $balance),
                     'balance_percentage' => max(0, $balancePct),
+                ]);
+            } else {
+                AccountClientPayment::create([
+                    'client_id' => $request->client_id,
+                    'account_id' => $request->account_id,
+                    'hajj_season_id' => $seasonId,
+                    'payment_plan' => $request->payment_plan,
+                    'payment_method' => $request->payment_method,
+                    'order_id' => $request->order_id,
+                    'deposit_amount' => $depositPkr,
+                    'deposit_date' => $request->transaction_date,
+                    'balance' => max(0, $balance),
+                    'balance_percentage' => max(0, $balancePct),
+                    'pop' => 0,
+                ]);
+            }
+
+            $latestClientTxId = AgentTransaction::where('client_id', $request->client_id)
+                ->where('pop', 0)
+                ->orderBy('transaction_date', 'desc')
+                ->orderBy('id', 'desc')
+                ->value('id');
+            if ($latestClientTxId == $transaction->id) {
+                AccountClient::where('id', $request->client_id)->update([
+                    'payment_plan' => $request->payment_plan,
                 ]);
             }
 

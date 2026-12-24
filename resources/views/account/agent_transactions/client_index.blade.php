@@ -246,15 +246,23 @@
                                             $allClientPaymentsMap[$transaction->client_id] ?? collect()
                                         )->values();
                                         $cTrxs = ($allClientTrxsMap[$transaction->client_id] ?? collect())->values();
-                                        $tIndex = $cTrxs->search(function ($t) use ($transaction) {
-                                            return $t->id == $transaction->id;
-                                        });
-                                        $trxPayment = false !== $tIndex ? $cPayments->get($tIndex) : null;
+                                        $trxPayment = null;
+                                        if (!empty($transaction->reference_no)) {
+                                            $trxPayment = $cPayments->firstWhere('order_id', $transaction->reference_no);
+                                        }
                                         if (!$trxPayment) {
-                                            $trxPayment = $cPayments
-                                                ->where('deposit_date', $transaction->transaction_date)
-                                                ->sortByDesc('id')
-                                                ->first();
+                                            $txDateStr = substr((string) $transaction->transaction_date, 0, 10);
+                                            $txAmtVal = (float) ($amounts ?? $transaction->amount);
+                                            $trxPayment = $cPayments->first(function ($p) use ($txDateStr, $txAmtVal) {
+                                                return substr((string) $p->deposit_date, 0, 10) === $txDateStr
+                                                    && abs((float) $p->deposit_amount - $txAmtVal) < 1;
+                                            });
+                                        }
+                                        if (!$trxPayment) {
+                                            $tIndex = $cTrxs->search(function ($t) use ($transaction) {
+                                                return $t->id == $transaction->id;
+                                            });
+                                            $trxPayment = false !== $tIndex ? $cPayments->get($tIndex) : null;
                                         }
                                         $planName =
                                             $trxPayment->payment_plan ?? ($transaction->client->payment_plan ?? '-');

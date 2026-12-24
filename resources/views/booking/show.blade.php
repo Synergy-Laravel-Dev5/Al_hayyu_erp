@@ -1061,219 +1061,249 @@
         </div>
     </div>
 
-    <div class="hero" id="page-top">
-        <div class="hero-tex"></div>
-        <div class="hero-glow"></div>
-
-        <div class="hero-kaaba">
-            <svg viewBox="0 0 320 450" xmlns="http://www.w3.org/2000/svg" fill="none" width="300">
-                <ellipse cx="160" cy="432" rx="140" ry="14" fill="rgba(201,168,76,0.2)" />
-                <rect x="14" y="168" width="28" height="264" fill="rgba(201,168,76,0.52)" rx="3" />
-                <rect x="4" y="148" width="48" height="28" fill="rgba(201,168,76,0.42)" rx="3" />
-                <ellipse cx="28" cy="143" rx="20" ry="13" fill="rgba(201,168,76,0.48)" />
-                <line x1="28" y1="130" x2="28" y2="92" stroke="rgba(201,168,76,0.72)"
-                    stroke-width="2.5" />
-                <polygon points="28,76 35,92 21,92" fill="rgba(201,168,76,0.88)" />
-                <circle cx="28" cy="70" r="5" fill="rgba(201,168,76,0.6)" />
-                <rect x="19" y="188" width="13" height="20" fill="rgba(201,168,76,0.22)" rx="6" />
-                <rect x="19" y="224" width="13" height="20" fill="rgba(201,168,76,0.22)" rx="6" />
-                <rect x="19" y="260" width="13" height="20" fill="rgba(201,168,76,0.22)" rx="6" />
-                <rect x="278" y="168" width="28" height="264" fill="rgba(201,168,76,0.52)" rx="3" />
-                <rect x="268" y="148" width="48" height="28" fill="rgba(201,168,76,0.42)" rx="3" />
-                <ellipse cx="292" cy="143" rx="20" ry="13"
-                    fill="rgba(201,168,76,0.48)" />
-                <line x1="292" y1="130" x2="292" y2="92" stroke="rgba(201,168,76,0.72)"
-                    stroke-width="2.5" />
-                <polygon points="292,76 299,92 285,92" fill="rgba(201,168,76,0.88)" />
-                <circle cx="292" cy="70" r="5" fill="rgba(201,168,76,0.6)" />
-                <rect x="288" y="188" width="13" height="20" fill="rgba(201,168,76,0.22)" rx="6" />
-                <rect x="288" y="224" width="13" height="20" fill="rgba(201,168,76,0.22)" rx="6" />
-                <rect x="288" y="260" width="13" height="20" fill="rgba(201,168,76,0.22)" rx="6" />
-                <rect x="88" y="200" width="144" height="222" fill="rgba(201,168,76,0.09)"
-                    stroke="rgba(201,168,76,0.82)" stroke-width="2.5" rx="3" />
-                <rect x="88" y="200" width="15" height="222" fill="rgba(201,168,76,0.14)" rx="2" />
-                <rect x="217" y="200" width="15" height="222" fill="rgba(201,168,76,0.14)" rx="2" />
-                <rect x="88" y="244" width="144" height="38" fill="rgba(201,168,76,0.26)"
-                    stroke="rgba(201,168,76,0.55)" stroke-width="1.5" />
-                <line x1="102" y1="252" x2="218" y2="252" stroke="rgba(201,168,76,0.62)"
-                    stroke-width="1" />
-                <line x1="102" y1="258" x2="218" y2="258" stroke="rgba(201,168,76,0.42)"
-                    stroke-width="0.8" />
-                <line x1="102" y1="264" x2="218" y2="264" stroke="rgba(201,168,76,0.35)"
-                    stroke-width="0.8" />
-                <line x1="102" y1="270" x2="218" y2="270" stroke="rgba(201,168,76,0.42)"
-                    stroke-width="0.8" />
-                <rect x="132" y="322" width="56" height="98" fill="rgba(201,168,76,0.16)"
-                    stroke="rgba(201,168,76,0.62)" stroke-width="2" rx="3" />
-                <rect x="139" y="329" width="20" height="40" fill="rgba(201,168,76,0.12)" rx="2" />
-                <rect x="161" y="329" width="20" height="40" fill="rgba(201,168,76,0.12)" rx="2" />
-                <circle cx="160" cy="378" r="3.5" fill="rgba(201,168,76,0.5)" />
-                <path d="M128,188 Q160,155 192,188" stroke="rgba(201,168,76,0.72)" stroke-width="2" fill="none" />
-                <line x1="160" y1="155" x2="160" y2="118" stroke="rgba(201,168,76,0.75)"
-                    stroke-width="2.5" />
-                <path d="M153,111 Q160,98 167,111 Q160,104 153,111Z" fill="rgba(201,168,76,0.88)" />
-                <circle cx="60" cy="55" r="1.8" fill="rgba(201,168,76,0.48)" />
-                <circle cx="255" cy="32" r="1.8" fill="rgba(201,168,76,0.48)" />
-                <circle cx="118" cy="24" r="2.2" fill="rgba(201,168,76,0.38)" />
-                <circle cx="210" cy="60" r="1.5" fill="rgba(201,168,76,0.32)" />
-            </svg>
-        </div>
-
-        <div class="hero-content">
-            <div class="hero-topbar">
-
-                <div class="hero-logo-wrap">
-                    <div class="logo-img-box">
-                        <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="Al-Hayyu Munazzam"
-                            onerror="this.src='{{ asset('assets/images/logo-light.png') }}'">
-                    </div>
-                    <div class="logo-text-wrap">
-                        <div class="logo-name">Al-Hayyu Munazzam</div>
-                        <div class="logo-sub">Booking Detail</div>
-                    </div>
-                </div>
-
-                <div class="hero-btns no-print">
-                    <a href="{{ url()->previous() != url()->current() ? url()->previous() : route('booking.index') }}" class="btn btn-toggle" style="background:#4b5563;color:#fff;border:1px solid #4b5563;">
-                        <i class="mdi mdi-arrow-left"></i> Back
-                    </a>
-                    @if ($booking->canBeEdited())
-                        <a href="{{ route('booking.edit', $booking->id) }}" class="btn btn-toggle" style="background:#0d6efd;color:#fff;border:1px solid #0d6efd;">
-                            <i class="mdi mdi-square-edit-outline"></i> Edit Booking
-                        </a>
-                    @endif
-                    @if (isCompanyUser() || (auth('web')->check() && (auth('web')->user()->isAdmin() || auth('web')->user()->canApproveOrManage() || auth('web')->user()->can('booking_edit') || auth('web')->user()->can('booking_show'))))
-                        <a href="{{ route('booking.edit-details', $booking->id) }}" class="btn btn-toggle" style="background:#0284c7;color:#fff;border:1px solid #0284c7;">
-                            <i class="mdi mdi-account-edit"></i> Edit Details
-                        </a>
-                    @endif
-                    @if((auth()->user()?->canApproveOrManage() ?? false) || (!isCompanyUser() && !in_array($booking->status, ['approved', 'confirmed', 'first_approved'])))
-                        <form action="{{ route('booking.quick-status', $booking->id) }}" method="POST" class="d-inline-flex align-items-center me-1">
-                            @csrf
-                            <select name="status" class="form-select form-select-sm fw-bold" style="width: auto; background: #fff; color: #1c1c1e; border: 1px solid #c9a84c; border-radius: 6px; cursor: pointer;" onchange="if(confirm('Change booking status to ' + this.options[this.selectedIndex].text + '?')) this.form.submit()">
-                                <option value="" disabled selected>-- Status: {{ $booking->status === 'first_approved' ? 'Approved (Pending Admin)' : ucfirst($booking->status) }} --</option>
-                                <option value="approved">Approved</option>
-                                <option value="pending">Pending</option>
-                                <option value="rejected">Rejected</option>
-                                <option value="cancelled">Cancelled</option>
-                            </select>
-                        </form>
-                    @endif
-                    @if ($booking->isFinalApproved() && (isCompanyUser() || (auth('web')->check() && auth('web')->user()->can('client_Transactions_create'))))
-                        <a href="{{ route('transaction.create', ['booking_id' => $booking->id]) }}" class="btn btn-toggle" style="background:#1a6b4a;color:#fff;border:1px solid #1a6b4a;">
-                            <i class="mdi mdi-cash-plus"></i> Add Payment
-                        </a>
-                    @endif
-                    <a href="{{ route('booking.download-zip', $booking->id) }}" class="btn btn-toggle" style="color:#fff;background:rgba(201,168,76,0.3);border:1px solid rgba(201,168,76,0.6)">
-                        <i class="mdi mdi-folder-download"></i> Download All Docs (ZIP)
-                    </a>
-                    <a href="{{ route('booking.hajj-id-card', $booking->id) }}" target="_blank" class="btn btn-toggle" style="background:#0f172a;color:#fff;border:1px solid #334155;">
-                        <i class="mdi mdi-card-account-details-outline"></i> Hajj ID Card
-                    </a>
-                    <a href="{{ route('booking.pdf', $booking->id) }}" class="btn btn-pdf">
-                        <i class="mdi mdi-download"></i> Download PDF
-                    </a>
-                    <button class="btn btn-toggle" onclick="openPdfPreview()">
-                        <i class="mdi mdi-file-eye-outline"></i> Preview PDF
-                    </button>
-                    <button class="btn btn-toggle" id="toggleCostBtn" onclick="toggleCosting()">
-                        <i class="mdi mdi-eye-off-outline" id="toggleCostIcon"></i>
-                        <span id="toggleCostText">Hide Costing</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="hero-meta">
-                @php
-                    $displayName = $booking->company->name ?? $booking->company->company_name ?? $booking->client->name ?? 'N/A';
-                    $pkgDisplay  = $booking->package ? ($booking->package->name . ($booking->package->code ? ' (' . $booking->package->code . ')' : '')) : $booking->package_name;
-                @endphp
-                <div class="hero-avatar">
-                    {{ strtoupper(substr($displayName, 0, 1)) }}
-                </div>
-                <div class="hero-info">
-                    <h1>{{ $displayName }}</h1>
-                    @if ($booking->company)
-                        <div class="hero-company"><i class="mdi mdi-domain me-1"></i>Company Booking</div>
-                    @elseif ($booking->client->company_name ?? false)
-                        <div class="hero-company">{{ $booking->client->company_name }}</div>
-                    @endif
-                    <div class="badge-row">
-                        <span class="bk-badge" style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);color:#fff">
-                            <i class="mdi mdi-pound"></i> Booking No: {{ $booking->booking_number ?? ('BK-' . $booking->id) }}
-                        </span>
-                        @php
-                            $stC = [
-                                'pending'        => ['rgba(224,155,60,0.18)', 'rgba(224,155,60,0.4)', '#8a5c10'],
-                                'submitted'      => ['rgba(52,152,219,0.18)', 'rgba(52,152,219,0.4)', '#1b5b8a'],
-                                'first_approved' => ['rgba(13,202,240,0.35)', '#0dcaf0', '#ffffff'],
-                                'approved'       => ['rgba(46,204,138,0.18)', 'rgba(46,204,138,0.4)', '#12845e'],
-                                'confirmed'      => ['rgba(46,204,138,0.18)', 'rgba(46,204,138,0.4)', '#12845e'],
-                                'rejected'       => ['rgba(224,92,92,0.18)', 'rgba(224,92,92,0.4)', '#a02828'],
-                                'cancelled'      => ['rgba(224,92,92,0.18)', 'rgba(224,92,92,0.4)', '#a02828'],
-                            ][$booking->status] ?? [
-                                'rgba(255,255,255,0.1)',
-                                'rgba(255,255,255,0.2)',
-                                'rgba(255,255,255,0.62)',
-                            ];
-                        @endphp
-                        @if ($pkgDisplay)
-                            <span class="bk-badge"
-                                style="background:rgba(201,168,76,0.18);border:1px solid rgba(201,168,76,0.4);color:#e8c96d">
-                                <i class="mdi mdi-kaaba"></i>
-                                {{ $pkgDisplay }}@if ($booking->package_year) — {{ $booking->package_year }}@endif
-                            </span>
-                        @endif
-                        <span class="bk-badge"
-                            style="background:{{ $stC[0] }};border:1px solid {{ $stC[1] }};color:{{ $stC[2] }}; font-weight: 600;">
-                            @if(in_array($booking->status, ['rejected', 'cancelled']))
-                                <i class="mdi {{ $booking->status === 'cancelled' ? 'mdi-cancel' : 'mdi-close-circle' }} me-1"></i> {{ ucfirst($booking->status) }}
-                            @elseif($booking->is_final_approved || in_array($booking->status, ['approved', 'confirmed']))
-                                <i class="mdi mdi-check-decagram me-1"></i> Approved
-                            @else
-                                <i class="mdi mdi-clock-outline me-1"></i> {{ ucfirst($booking->status) }}
-                            @endif
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     @php
         $confirmedTxns = $booking->transactions ? $booking->transactions->where('status', 'confirmed')->sum('amount') : 0;
         $totalPaidAmount = ($booking->transactions && $booking->transactions->count() > 0) ? (float) $confirmedTxns : (float) ($booking->total_received ?? 0);
         $percent = $booking->total_amount > 0 ? min(100, ($totalPaidAmount / $booking->total_amount) * 100) : 0;
+        $persons = $booking->persons ?? collect();
+        $paxCount = max(1, (int) ($persons->count() ?: ($booking->total_pax ?? 1)));
+        $leadPerson = $persons->first();
+        $displayName = $leadPerson->full_name ?? ($booking->client->name ?? ($booking->company->company_name ?? $booking->company->name ?? 'N/A'));
+        $companyDisplay = $booking->company->company_name ?? $booking->company->name ?? ($booking->client->company_name ?? 'Al-Hayyu Munazzam');
+        $voucherNo = $booking->booking_number ?? ('BK-' . $booking->id);
+        $leadPhone = $leadPerson->phone ?? ($booking->client->phone ?? null);
+        $pkgCode = $booking->package?->code ?? null;
+        $maktabInfo = $booking->package?->camp_category ? ('MAKTAB ' . $booking->package->camp_category . ($booking->package->camp_zone ? ' (ZONE ' . $booking->package->camp_zone . ')' : '')) : ($booking->package?->maktab ?? null);
+        $perPaxCost = (float) ($booking->package_cost ?? ($paxCount > 0 ? $booking->total_amount / $paxCount : $booking->total_amount));
     @endphp
 
-    <div class="stats-strip">
-        <div class="stat-item">
-            <div class="stat-label">Total Amount</div>
-            <div class="stat-value" style="color:var(--gold)">{{ number_format($booking->total_amount, 0) }}</div>
-            <div class="stat-sub">PKR</div>
+    <style>
+        .pw-portal-bar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .pw-brand { display: flex; align-items: center; gap: 12px; }
+        .pw-brand img { height: 38px; width: auto; object-fit: contain; border-radius: 6px; }
+        .pw-brand-title { font-size: 14px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.3px; }
+        .pw-brand-sub { font-size: 11px; color: #64748b; }
+        .pw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+        .pw-btn {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700;
+            border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b; text-decoration: none; cursor: pointer;
+        }
+        .pw-btn:hover { background: #f8fafc; color: #0f172a; }
+        .pw-btn-gold { background: #c9a84c; border-color: #b59238; color: #111827; }
+        .pw-btn-gold:hover { background: #b8963b; color: #111827; }
+        .pw-btn-blue { background: #0ea5e9; border-color: #0284c7; color: #ffffff; }
+        .pw-btn-blue:hover { background: #0284c7; color: #ffffff; }
+        .pw-hero {
+            background: linear-gradient(135deg, #091829 0%, #0d2137 55%, #163656 100%);
+            padding: 22px 26px; color: #ffffff; border-bottom: 3px solid #c9a84c;
+        }
+        .pw-hero-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+        .pw-avatar {
+            width: 58px; height: 58px; border-radius: 12px;
+            background: linear-gradient(135deg, #c9a84c 0%, #9b7824 100%);
+            color: #ffffff; display: flex; align-items: center; justify-content: center;
+            font-size: 24px; font-weight: 800; flex-shrink: 0;
+        }
+        .pw-hero-title { font-size: 22px; font-weight: 800; color: #ffffff; margin: 0 0 4px; text-transform: uppercase; }
+        .pw-hero-sub { font-size: 12px; color: #cbd5e1; margin-bottom: 8px; }
+        .pw-pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+        .pw-pill {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+        }
+        .pw-kpi-strip {
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            background: #ffffff; border-bottom: 1px solid #e2e8f0;
+        }
+        .pw-kpi-cell { padding: 14px 20px; border-right: 1px solid #e2e8f0; }
+        .pw-kpi-cell:last-child { border-right: none; }
+        .pw-kpi-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.4px; }
+        .pw-kpi-val { font-size: 20px; font-weight: 800; margin: 2px 0; color: #0f172a; }
+        .pw-kpi-sub { font-size: 11px; color: #64748b; }
+        .pw-manifest-card {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+            overflow: hidden; margin-bottom: 24px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+        .pw-manifest-head {
+            background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 12px 18px;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .pw-manifest-title { font-size: 12.5px; font-weight: 800; color: #0f172a; letter-spacing: 0.4px; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+        .pw-manifest-tools { display: flex; align-items: center; gap: 8px; }
+        .pw-btn-all-id {
+            display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+            background: #0d2137; color: #ffffff; border-radius: 7px; font-size: 11.5px; font-weight: 700; text-decoration: none;
+        }
+        .pw-count-pill {
+            padding: 4px 10px; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-size: 11px; font-weight: 700;
+        }
+        .pw-table-wrap { width: 100%; overflow-x: auto; }
+        .pw-manifest-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+        .pw-manifest-table th {
+            background: #f8fafc; color: #475569; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.4px; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; white-space: nowrap;
+        }
+        .pw-manifest-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; color: #1e293b; }
+        .pw-manifest-table tbody tr:hover { background: #f8fafc; }
+        .pw-photo-img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; }
+        .pw-photo-fallback {
+            width: 38px; height: 38px; border-radius: 50%; background: #0d2137; color: #f4d88c;
+            display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
+        }
+        .pw-tag-dark { display: inline-block; padding: 2px 8px; border-radius: 5px; background: #0f172a; color: #f4d88c; font-size: 11px; font-weight: 700; }
+        .pw-tag-blue { display: inline-block; padding: 2px 8px; border-radius: 5px; background: #e0f2fe; color: #0369a1; font-size: 11px; font-weight: 700; margin-top: 3px; }
+        .pw-id-btn {
+            display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 7px;
+            background: #0d2137; color: #ffffff; font-size: 11.5px; font-weight: 700; text-decoration: none;
+        }
+        .pw-pass-btn {
+            display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 7px;
+            background: #eff6ff; color: #0284c7; border: 1px solid #bae6fd; font-size: 11.5px; font-weight: 700; text-decoration: none; margin-left: 4px;
+        }
+        @media (max-width: 992px) { .pw-kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 576px) { .pw-kpi-strip { grid-template-columns: 1fr; } }
+    </style>
+
+    {{-- Top Portal Bar --}}
+    <div class="pw-portal-bar no-print" id="page-top">
+        <div class="pw-brand">
+            <img src="{{ asset('assets/images/al_hayyu.png') }}" alt="{{ $companyDisplay }}"
+                 onerror="this.src='{{ asset('assets/images/logo-light.png') }}'">
+            <div>
+                <div class="pw-brand-title">{{ $companyDisplay }}</div>
+                <div class="pw-brand-sub">Booking Management &amp; Manifest Portal</div>
+            </div>
         </div>
-        <div class="stat-item">
-            <div class="stat-label">Received</div>
-            <div class="stat-value" style="color:var(--green)">{{ number_format($totalPaidAmount, 0) }}</div>
-            <div class="stat-sub">PKR</div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-label">Balance</div>
-            <div class="stat-value" style="color:{{ $booking->balance > 0 ? 'var(--red)' : 'var(--green)' }}">
-                {{ number_format($booking->balance, 0) }}</div>
-            <div class="stat-sub">PKR</div>
-        </div>
-        <div class="stat-item">
-            <div class="stat-label">Pkg Cost</div>
-            <div class="stat-value" style="color:var(--gold)">{{ number_format($booking->package_cost, 0) }}</div>
-            <div class="stat-sub">PKR</div>
+
+        <div class="pw-actions">
+            <a href="{{ route('booking.hajj-id-card', $booking->id) }}" target="_blank" class="pw-btn pw-btn-gold">
+                <i class="mdi mdi-card-account-details-outline"></i> Hajji ID Card
+            </a>
+            <a href="{{ route('booking.voucher', $booking->id) }}" target="_blank" class="pw-btn">
+                <i class="mdi mdi-bed-outline"></i> Hotel Voucher
+            </a>
+            <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('booking.agreement', $booking->id) }}" target="_blank" class="pw-btn">
+                <i class="mdi mdi-file-sign"></i> Agreement
+            </a>
+            <a href="{{ route('booking.epass', ['booking' => $booking->id, 'person' => $leadPerson?->id ?? 0, 'token' => hash_hmac('sha256', $booking->id . '|' . ($leadPerson?->id ?? 0), config('app.key'))]) }}" target="_blank" class="pw-btn pw-btn-blue">
+                <i class="mdi mdi-qrcode"></i> E-Pass
+            </a>
+            @if ($booking->canBeEdited())
+                <a href="{{ route('booking.edit', $booking->id) }}" class="pw-btn">
+                    <i class="mdi mdi-square-edit-outline"></i> Edit Booking
+                </a>
+            @endif
+            @if((auth()->user()?->canApproveOrManage() ?? false) || (!isCompanyUser() && !in_array($booking->status, ['approved', 'confirmed', 'first_approved'])))
+                <form action="{{ route('booking.quick-status', $booking->id) }}" method="POST" style="display:inline-flex;align-items:center;">
+                    @csrf
+                    <select name="status" style="padding:5px 8px;font-size:12px;font-weight:700;border:1px solid #c9a84c;border-radius:7px;background:#fff;" onchange="if(confirm('Change booking status?')) this.form.submit()">
+                        <option value="" disabled selected>Status: {{ ucfirst($booking->status) }}</option>
+                        <option value="approved">Approved</option>
+                        <option value="pending">Pending</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </form>
+            @endif
+            @if ($booking->isFinalApproved() && (isCompanyUser() || (auth('web')->check() && auth('web')->user()->can('client_Transactions_create'))))
+                <a href="{{ route('transaction.create', ['booking_id' => $booking->id]) }}" class="pw-btn" style="background:#16a34a;border-color:#16a34a;color:#fff;">
+                    <i class="mdi mdi-cash-plus"></i> Add Payment
+                </a>
+            @endif
+            <button type="button" class="pw-btn" id="toggleCostBtn" onclick="toggleCosting()">
+                <i class="mdi mdi-eye-off-outline" id="toggleCostIcon"></i>
+                <span id="toggleCostText">Hide Costing</span>
+            </button>
+            <a href="{{ route('booking.pdf', $booking->id) }}" class="pw-btn">
+                <i class="mdi mdi-file-pdf-box"></i> PDF Export
+            </a>
+            <a href="{{ route('booking.index') }}" class="pw-btn">
+                <i class="mdi mdi-arrow-left"></i> Back to Bookings
+            </a>
         </div>
     </div>
 
-    <div class="progress-wrap">
+    {{-- Dark Navy Hero Banner --}}
+    <div class="pw-hero">
+        <div class="pw-hero-inner">
+            <div class="pw-avatar">{{ strtoupper(substr($displayName, 0, 1)) }}</div>
+            <div>
+                <h1 class="pw-hero-title">{{ $displayName }}</h1>
+                <div class="pw-hero-sub">
+                    <i class="mdi mdi-domain me-1"></i> {{ $companyDisplay }}
+                    &nbsp;&bull;&nbsp; <i class="mdi mdi-ticket-confirmation-outline me-1"></i> Voucher #{{ $voucherNo }}
+                    @if ($leadPhone)
+                        &nbsp;&bull;&nbsp; <i class="mdi mdi-phone me-1"></i> {{ $leadPhone }}
+                    @endif
+                </div>
+                <div class="pw-pill-row">
+                    <span class="pw-pill" style="background:rgba(201,168,76,0.25);border:1px solid rgba(201,168,76,0.65);color:#f4d88c;">
+                        HAJJ {{ $booking->package_year ?? '2027' }}
+                    </span>
+                    <span class="pw-pill" style="background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;">
+                        <i class="mdi mdi-check-circle-outline"></i> {{ strtoupper($booking->status ?? 'CONFIRMED') }}
+                    </span>
+                    @if ($maktabInfo)
+                        <span class="pw-pill" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);color:#e2e8f0;">
+                            {{ $maktabInfo }}
+                        </span>
+                    @endif
+                    @if ($pkgCode)
+                        <span class="pw-pill" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);color:#e2e8f0;">
+                            CODE: {{ $pkgCode }}
+                        </span>
+                    @endif
+                    <span class="pw-pill" style="background:rgba(201,168,76,0.2);border:1px solid rgba(201,168,76,0.5);color:#f4d88c;">
+                        <i class="mdi mdi-account-group-outline"></i> {{ $paxCount }} PAX
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- 5-Column KPI Strip --}}
+    <div class="pw-kpi-strip">
+        <div class="pw-kpi-cell">
+            <div class="pw-kpi-lbl">Total Invoice Amount</div>
+            <div class="pw-kpi-val">PKR {{ number_format($booking->total_amount, 0) }}</div>
+            <div class="pw-kpi-sub">Official Package Total</div>
+        </div>
+        <div class="pw-kpi-cell">
+            <div class="pw-kpi-lbl">Total Received</div>
+            <div class="pw-kpi-val" style="color:#16a34a;">PKR {{ number_format($totalPaidAmount, 0) }}</div>
+            <div class="pw-kpi-sub">{{ number_format($percent, 1) }}% Cleared</div>
+        </div>
+        <div class="pw-kpi-cell">
+            <div class="pw-kpi-lbl">Outstanding Balance</div>
+            <div class="pw-kpi-val" style="color:{{ $booking->balance > 0 ? '#dc2626' : '#16a34a' }};">PKR {{ number_format($booking->balance, 0) }}</div>
+            <div class="pw-kpi-sub">{{ $booking->balance > 0 ? 'Pending Collection' : 'Fully Settled' }}</div>
+        </div>
+        <div class="pw-kpi-cell">
+            <div class="pw-kpi-lbl">Per Pax Package Cost</div>
+            <div class="pw-kpi-val" style="color:#b45309;">PKR {{ number_format($perPaxCost, 0) }}</div>
+            <div class="pw-kpi-sub">per person rate</div>
+        </div>
+        <div class="pw-kpi-cell">
+            <div class="pw-kpi-lbl">Registered Pilgrims</div>
+            <div class="pw-kpi-val">{{ $paxCount }} Pax</div>
+            <div class="pw-kpi-sub">Booking Manifest</div>
+        </div>
+    </div>
+
+    <div class="progress-wrap" style="background:#ffffff;padding:12px 24px;border-bottom:1px solid #e2e8f0;">
         <div class="progress-labels">
-            <span>Payment Progress</span>
-            <span style="color:var(--gold-dk);font-weight:600">{{ number_format($percent, 0) }}% Paid</span>
+            <span>Payment Clearance Progress</span>
+            <span style="color:var(--gold-dk);font-weight:700">{{ number_format($percent, 0) }}% Paid</span>
         </div>
         <div class="progress-track">
             <div class="progress-fill" style="width:{{ $percent }}%"></div>
@@ -1281,6 +1311,94 @@
     </div>
 
     <div class="main-body" id="pdf-content">
+
+        {{-- ================= 0. REGISTERED TRAVELLING PILGRIMS MANIFEST ================= --}}
+        @if ($persons->count() > 0)
+            <div class="section-label">Registered Travelling Pilgrims ({{ $persons->count() }})</div>
+            <div class="pw-manifest-card">
+                <div class="pw-manifest-head">
+                    <div class="pw-manifest-title">
+                        <i class="mdi mdi-card-account-details-outline" style="color:#0284c7;font-size:16px;"></i>
+                        PILGRIM IDENTITY MANIFEST &amp; ID BADGES
+                    </div>
+                    <div class="pw-manifest-tools">
+                        <a href="{{ route('booking.hajj-id-card', $booking->id) }}" target="_blank" class="pw-btn-all-id">
+                            <i class="mdi mdi-printer" style="color:#f4d88c;"></i> HAJJI ID CARD (ALL)
+                        </a>
+                        <span class="pw-count-pill">{{ $persons->count() }} PILGRIMS</span>
+                    </div>
+                </div>
+                <div class="pw-table-wrap">
+                    <table class="pw-manifest-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Photo</th>
+                                <th>Pilgrim Name</th>
+                                <th>Hajj ID &amp; HB #</th>
+                                <th>Father / Husband</th>
+                                <th>Passport #</th>
+                                <th>Issue / Expiry</th>
+                                <th>CNIC / Phone</th>
+                                <th>Passport Doc</th>
+                                <th style="text-align:right;">ID Card Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($persons as $idx => $p)
+                                <tr>
+                                    <td>{{ $idx + 1 }}</td>
+                                    <td>
+                                        @if ($p->photo)
+                                            <img src="{{ getMediaUrl($p->photo) }}" alt="Photo" class="pw-photo-img">
+                                        @else
+                                            <div class="pw-photo-fallback">{{ strtoupper(substr($p->full_name ?: 'P', 0, 1)) }}</div>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <div style="font-weight:700;color:#0f172a;">{{ $p->full_name ?: ($p->given_name . ' ' . $p->surname) }}</div>
+                                        <div style="font-size:11px;color:#64748b;">{{ ucfirst($p->gender ?? '') }}</div>
+                                    </td>
+                                    <td>
+                                        @if ($p->hajj_id)<span class="pw-tag-dark">{{ $p->hajj_id }}</span>@endif
+                                        @if ($p->hb_number)<div><span class="pw-tag-blue">{{ $p->hb_number }}</span></div>@endif
+                                        @if (!$p->hajj_id && !$p->hb_number) — @endif
+                                    </td>
+                                    <td>{{ $p->father_name ?: '—' }}</td>
+                                    <td style="font-weight:700;">{{ $p->passport_number ?: '—' }}</td>
+                                    <td style="font-size:11.5px;">
+                                        @if ($p->passport_issue_date)<div>Iss: {{ \Carbon\Carbon::parse($p->passport_issue_date)->format('d M Y') }}</div>@endif
+                                        @if ($p->passport_expiry_date)<div>Exp: {{ \Carbon\Carbon::parse($p->passport_expiry_date)->format('d M Y') }}</div>@endif
+                                        @if (!$p->passport_issue_date && !$p->passport_expiry_date) — @endif
+                                    </td>
+                                    <td style="font-size:11.5px;">
+                                        <div>{{ $p->cnic ?: '—' }}</div>
+                                        <div style="color:#64748b;">{{ $p->phone ?: '' }}</div>
+                                    </td>
+                                    <td>
+                                        @if ($p->passport_photo)
+                                            <a href="{{ getMediaUrl($p->passport_photo) }}" target="_blank" style="color:#0284c7;text-decoration:none;font-weight:600;">
+                                                <i class="mdi mdi-file-eye-outline"></i> View
+                                            </a>
+                                        @else
+                                            <span style="color:#94a3b8;">—</span>
+                                        @endif
+                                    </td>
+                                    <td style="text-align:right;white-space:nowrap;">
+                                        <a href="{{ route('booking.hajj-id-card', $booking->id) }}" target="_blank" class="pw-id-btn">
+                                            <i class="mdi mdi-card-account-details-outline" style="color:#f4d88c;"></i> ID Card
+                                        </a>
+                                        <a href="{{ route('booking.epass', ['booking' => $booking->id, 'person' => $p->id, 'token' => hash_hmac('sha256', $booking->id . '|' . $p->id, config('app.key'))]) }}" target="_blank" class="pw-pass-btn">
+                                            <i class="mdi mdi-qrcode"></i> Pass
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endif
 
         {{-- ================= 1. PASSENGER DOCUMENTS GALLERY (TOP) ================= --}}
         @php

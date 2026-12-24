@@ -110,8 +110,8 @@
 
                         <!-- Bank -->
                         <div class="col-md-4 mb-3">
-                            <label for="bank_id" class="form-label fw-semibold">Bank <span class="text-danger">*</span></label>
-                            <select name="bank_id" class="form-select" id="bank_id" required>
+                            <label for="bank_id" class="form-label fw-semibold">Bank</label>
+                            <select name="bank_id" class="form-select" id="bank_id">
                                 <option value="">Select Bank</option>
                                 @foreach ($banks as $bank)
                                     <option value="{{ $bank->id }}" {{ old('bank_id', $transaction->bank_id) == $bank->id ? 'selected' : '' }}>
@@ -292,15 +292,15 @@
 
                         <!-- Order ID / PSID / Chalan -->
                         <div class="col-md-4 mb-3">
-                            <label for="order_id" class="form-label fw-semibold">PSID Number / Order Number / Chalan Number <span class="text-danger">*</span></label>
+                            <label for="order_id" class="form-label fw-semibold">PSID Number / Order Number / Chalan Number</label>
                             <input type="text" id="order_id" name="order_id" class="form-control"
-                                value="{{ old('order_id', $currentOrderId) }}" required>
+                                value="{{ old('order_id', $currentOrderId) }}">
                         </div>
 
                         <!-- Payment Method -->
                         <div class="col-md-4 mb-3">
-                            <label for="payment_method" class="form-label fw-semibold">Payment Method <span class="text-danger">*</span></label>
-                            <select name="payment_method" id="payment_method" class="form-select" required>
+                            <label for="payment_method" class="form-label fw-semibold">Payment Method</label>
+                            <select name="payment_method" id="payment_method" class="form-select">
                                 <option value="">Select Payment Method</option>
                                 <option value="1-link PSID" {{ old('payment_method', $currentMethod) == '1-link PSID' ? 'selected' : '' }}>1-link PSID</option>
                                 <option value="Credit / Debit Card" {{ old('payment_method', $currentMethod) == 'Credit / Debit Card' ? 'selected' : '' }}>Credit / Debit Card</option>

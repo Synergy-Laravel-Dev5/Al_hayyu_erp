@@ -190,7 +190,10 @@ class PackageController extends Controller
                 abort(403, 'This action is unauthorized.');
             }
         } else {
-            $this->authorize('package_show');
+            $user = auth('web')->user();
+            if (!$user || (!$user->isAdmin() && !$user->can('package_show') && !$user->can('package_view'))) {
+                abort(403, 'This action is unauthorized.');
+            }
         }
         $package = Package::with([
             'company',
@@ -207,8 +210,10 @@ class PackageController extends Controller
 
         if (isCompanyUser()) {
             $companyId = getAuthCompanyId();
-            $belongsToCompany = ((int) $package->company_id === (int) $companyId)
-                || $package->companies()->where('companies.id', $companyId)->exists();
+            $belongsToCompany = is_null($package->company_id)
+                || ((int) $package->company_id === (int) $companyId)
+                || $package->companies()->where('companies.id', $companyId)->exists()
+                || \App\Models\Booking::where('company_id', $companyId)->where('package_id', $package->id)->exists();
             if (!$belongsToCompany) {
                 abort(403, 'This action is unauthorized.');
             }

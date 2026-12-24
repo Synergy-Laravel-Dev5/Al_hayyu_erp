@@ -74,13 +74,13 @@ th, td{
 
 میں
 <span style="border-bottom:1px solid #000; display:inline-block; padding-bottom:2px;">
-    {{$booking->client->name}}
+    {{ $booking->client?->name ?? $booking->persons->first()?->full_name ?? $booking->company?->company_name ?? 'N/A' }}
 </span>
 ولد / زوجیت
 <span class="handwrite"></span>
 اور شناختی کارڈ نمبر
 <span style="border-bottom:1px solid #000; display:inline-block; padding-bottom:2px;">
-    {{$booking->client->cnic}}
+    {{ $booking->client?->cnic ?? $booking->persons->first()?->cnic ?? 'N/A' }}
 </span>
 
 <p>
@@ -348,14 +348,14 @@ th, td{
 <p>
     پاسپورٹ نمبر :
     <span style="display:inline-block; min-width:200px; border-bottom:1px solid #000;">
-        {{ $booking->client->passport_number ?? '' }}
+        {{ $booking->client?->passport_number ?? $booking->persons->first()?->passport_number ?? '' }}
     </span>
 </p>
 
 <p>
     موبائل نمبر :
     <span style="display:inline-block; min-width:200px; border-bottom:1px solid #000;">
-        {{ $booking->client->phone ?? '' }}
+        {{ $booking->client?->phone ?? $booking->persons->first()?->phone ?? '' }}
     </span>
 </p>
 <div style="display:flex; align-items:flex-end; gap:10px;">

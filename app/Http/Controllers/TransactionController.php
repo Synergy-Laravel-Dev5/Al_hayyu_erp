@@ -75,7 +75,9 @@ class TransactionController extends Controller
         }
         $trashCount = $trashQuery->count();
 
-        $clients   = Client::where('status', 'active')->get();
+        $clients   = isCompanyUser()
+            ? Client::where('status', 'active')->where('company_id', getAuthCompanyId())->orderBy('name')->get()
+            : Client::where('status', 'active')->orderBy('name')->get();
         $companies = isCompanyUser() ? collect([getAuthCompany()])->filter() : Company::orderBy('company_name')->get();
 
         $summaryQuery = Transaction::with('client')
@@ -122,7 +124,9 @@ class TransactionController extends Controller
 
     public function create(Request $request)
     {
-        $clients   = Client::where('status', 'active')->get();
+        $clients   = isCompanyUser()
+            ? Client::where('status', 'active')->where('company_id', getAuthCompanyId())->orderBy('name')->get()
+            : Client::where('status', 'active')->orderBy('name')->get();
         $companies = isCompanyUser() ? collect([getAuthCompany()])->filter() : Company::orderBy('company_name')->get();
         $bookingsQuery = Booking::with(['client', 'company', 'package', 'persons'])
             ->where(function ($q) {
@@ -239,7 +243,9 @@ class TransactionController extends Controller
     {
         $transaction = Transaction::findOrFail($id);
         $this->authorizeTransactionAccess($transaction);
-        $clients     = Client::where('status', 'active')->get();
+        $clients     = isCompanyUser()
+            ? Client::where('status', 'active')->where('company_id', getAuthCompanyId())->orderBy('name')->get()
+            : Client::where('status', 'active')->orderBy('name')->get();
         $companies   = isCompanyUser() ? collect([getAuthCompany()])->filter() : Company::orderBy('company_name')->get();
         $bookingsQuery = Booking::with(['client', 'company', 'package', 'persons'])
             ->where(function ($q) use ($transaction) {

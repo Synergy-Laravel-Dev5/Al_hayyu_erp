@@ -20,12 +20,45 @@ class ClientController extends Controller
     {
         $user = Auth::guard('account')->user();
 
-        $query = AccountClient::with('agent')->orderBy('id', 'desc');
+        $query = AccountClient::with(['agent', 'additionalFacilities'])->orderBy('id', 'desc');
         if ($user->role_id == 2) {
             $query->where('agent_id', $user->id);
             $agents = AccountUser::where('id', $user->id)->get();
         } else {
+            if ($request->filled('agent_id')) {
+                $query->where('agent_id', $request->agent_id);
+            }
             $agents = AccountUser::where('role_id', 2)->orderBy('name')->get();
+        }
+
+        if ($request->filled('package_amount')) {
+            $query->where('package_amount', $request->package_amount);
+        }
+
+        if ($request->filled('passport_no')) {
+            $query->where('passport_no', 'like', '%' . trim($request->passport_no) . '%');
+        }
+
+        if ($request->filled('package_name')) {
+            $query->where('package_name', 'like', '%' . trim($request->package_name) . '%');
+        }
+
+        if ($request->filled('status')) {
+            if ($request->status === 'refunded') {
+                $query->where(function ($q) {
+                    $q->where('is_refunded', 1)->orWhere('payment_plan', 'Refunded');
+                });
+            } elseif ($request->status === 'active') {
+                $query->where(function ($q) {
+                    $q->where('is_refunded', 0)->orWhereNull('is_refunded');
+                })->where(function ($q) {
+                    $q->whereNull('payment_plan')->orWhere('payment_plan', '!=', 'Refunded');
+                });
+            }
+        }
+
+        if ($request->filled('has_facility') && $request->has_facility == 1) {
+            $query->whereHas('additionalFacilities');
         }
 
         if ($request->filled('search')) {
@@ -37,6 +70,7 @@ class ClientController extends Controller
                     ->orWhere('application_no', 'like', '%' . $search . '%')
                     ->orWhere('receipt_no', 'like', '%' . $search . '%')
                     ->orWhere('phone_number', 'like', '%' . $search . '%')
+                    ->orWhere('package_name', 'like', '%' . $search . '%')
                     ->orWhereHas('agent', function ($aq) use ($search) {
                         $aq->where('name', 'like', '%' . $search . '%');
                     });
@@ -50,7 +84,47 @@ class ClientController extends Controller
 
         $clients = $query->paginate($perPage)->withQueryString();
 
-        return view('account.client.index', compact('clients', 'agents'));
+        $baseCountQuery = AccountClient::query();
+        if ($user->role_id == 2) {
+            $baseCountQuery->where('agent_id', $user->id);
+        }
+        $refundedClientsCount = (clone $baseCountQuery)->where(function ($q) {
+            $q->where('is_refunded', 1)->orWhere('payment_plan', 'Refunded');
+        })->count();
+        $activeClientsCount = (clone $baseCountQuery)->where(function ($q) {
+            $q->where('is_refunded', 0)->orWhereNull('is_refunded');
+        })->where(function ($q) {
+            $q->whereNull('payment_plan')->orWhere('payment_plan', '!=', 'Refunded');
+        })->count();
+
+        return view('account.client.index', compact('clients', 'agents', 'activeClientsCount', 'refundedClientsCount'));
+    }
+
+    /**
+     * Store or update additional facility for a client.
+     */
+    public function storeAdditionalFacility(Request $request, $id)
+    {
+        $client = AccountClient::findOrFail($id);
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'amount' => 'required|numeric|min:0',
+            'description' => 'nullable|string',
+        ]);
+
+        \App\Models\AdditionalFacility::updateOrCreate(
+            ['client_id' => $client->id],
+            [
+                'title' => $validated['title'],
+                'amount' => $validated['amount'],
+                'description' => $validated['description'] ?? null,
+            ]
+        );
+
+        UserActivityController::log('Create/Update', "Added/Updated additional facility for client '{$client->name}' (ID: {$client->id}) - {$validated['title']} (" . number_format($validated['amount'], 2) . ")");
+
+        return redirect()->back()->with('success', 'Additional facility saved successfully!');
     }
 
     /**

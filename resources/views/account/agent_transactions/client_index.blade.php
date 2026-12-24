@@ -461,7 +461,7 @@
                                             </form>
                                         @endif
                                         @if (Auth::guard('account')->user()->role_id != 2 && empty($isRefundTab))
-                                            <a href="{{ route('account.agent-transactions.edit', $transaction->id) }}"
+                                            <a href="{{ route('account.client-transactions.edit', $transaction->id) }}"
                                                 class="btn btn-sm btn-success" title="Edit Transaction">
                                                 <i class="fas fa-edit"></i>
                                             </a>

@@ -756,6 +756,10 @@ class AgentTransactionController extends Controller
     {
         $transaction = AgentTransaction::findOrFail($id);
 
+        if ($transaction->client_id) {
+            return $this->clientEdit($id);
+        }
+
         if (Auth::guard('account')->user()->role_id == 1) {
             $agents = AccountUser::where('role_id', 2)->get();
         } else {
@@ -770,6 +774,196 @@ class AgentTransactionController extends Controller
             'transaction', 'agents', 'accounts',
             'seasons', 'selectedSeasonId'
         ));
+    }
+
+    public function clientEdit($id)
+    {
+        $transaction = AgentTransaction::with(['agent', 'account', 'hajjSeason', 'client', 'bank'])->findOrFail($id);
+
+        if (Auth::guard('account')->user()->role_id == 1) {
+            $agents = AccountUser::where('role_id', 2)->orderBy('name')->get();
+        } else {
+            $agents = AccountUser::where('id', Auth::guard('account')->id())->get();
+        }
+
+        $accounts = Account::whereIn('id', [1, 2])->orderBy('name')->get();
+        $banks = \App\Models\Bank::orderBy('name')->get();
+        $seasons = HajjSeason::orderBy('year', 'desc')->get();
+        $selectedSeasonId = $transaction->hajj_season_id ?? session('selected_hajj_season_id');
+
+        $client = $transaction->client;
+        $clientsForAgent = $transaction->user_id
+            ? AccountClient::where('agent_id', $transaction->user_id)->orderBy('name')->get()
+            : collect();
+
+        $matchedPayment = null;
+        $facility = null;
+        $otherDeposits = 0;
+        $totalPackageAmount = 0;
+
+        if ($client) {
+            $clientPayments = AccountClientPayment::where('client_id', $client->id)
+                ->whereNull('deleted_at')
+                ->where('pop', 0)
+                ->orderBy('id', 'asc')
+                ->get();
+
+            $clientTrxs = AgentTransaction::where('client_id', $client->id)
+                ->where('pop', 0)
+                ->orderBy('id', 'asc')
+                ->get();
+
+            $trxIndex = $clientTrxs->search(fn($t) => $t->id == $transaction->id);
+            $matchedPayment = $trxIndex !== false ? $clientPayments->get($trxIndex) : null;
+            if (!$matchedPayment && $transaction->reference_no) {
+                $matchedPayment = $clientPayments->firstWhere('order_id', $transaction->reference_no);
+            }
+            if (!$matchedPayment) {
+                $matchedPayment = $clientPayments->where('deposit_date', $transaction->transaction_date)->sortByDesc('id')->first();
+            }
+
+            $facility = AdditionalFacility::where('client_id', $client->id)->first();
+            $facilityAmount = (float) ($facility->amount ?? 0);
+            $totalPackageAmount = (float) ($client->package_amount ?? 0) + $facilityAmount;
+
+            $totalAllDeposits = (float) $clientPayments->sum('deposit_amount');
+            $currentDepositVal = (float) ($matchedPayment->deposit_amount ?? ($transaction->currency === 'USD' ? $transaction->amount * ($transaction->roe ?: 1) : $transaction->amount));
+            $otherDeposits = max(0, $totalAllDeposits - $currentDepositVal);
+        }
+
+        return view('account.agent_transactions.client_edit', compact(
+            'transaction',
+            'agents',
+            'accounts',
+            'banks',
+            'seasons',
+            'selectedSeasonId',
+            'client',
+            'clientsForAgent',
+            'matchedPayment',
+            'facility',
+            'otherDeposits',
+            'totalPackageAmount'
+        ));
+    }
+
+    public function clientUpdate(Request $request, $id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $transaction = AgentTransaction::findOrFail($id);
+
+            $request->validate([
+                'transaction_date' => 'required|date',
+                'agent_id' => 'required|exists:account_users,id',
+                'client_id' => 'required|exists:account_clients,id',
+                'account_id' => 'required|integer|exists:accounts,id',
+                'bank_id' => 'required|integer|exists:banks,id',
+                'currency' => 'required|in:PKR,USD,SAR',
+                'amount' => 'required|string',
+                'transaction_type' => 'required|in:Debit,Credit',
+                'payment_plan' => 'required|string|max:100',
+                'order_id' => 'required|string|max:255',
+                'payment_method' => 'required|string|max:100',
+                'file' => 'nullable|file|mimes:jpg,jpeg,png,webp,jfif,pdf,doc,docx|max:204800',
+            ]);
+
+            $sanitizedAmount = (float) str_replace(',', '', $request->amount);
+            $roe = (float) str_replace(',', '', $request->input('roe', $transaction->roe ?? 1));
+            if ($roe <= 0) $roe = 1;
+            $sanitizedTax = (float) str_replace(',', '', $request->input('tax', 0));
+            $sanitizedRemittanceTax = (float) str_replace(',', '', $request->input('remittence_tax', 0));
+            $sanitizedThirdTax = (float) str_replace(',', '', $request->input('third_tax', 0));
+            $seasonId = $request->hajj_season_id ?? $transaction->hajj_season_id ?? session('selected_hajj_season_id');
+
+            $oldRef = $transaction->reference_no;
+            $oldDate = $transaction->transaction_date;
+            $oldClientId = $transaction->client_id;
+
+            $transaction->update([
+                'user_id' => $request->agent_id,
+                'client_id' => $request->client_id,
+                'account_id' => $request->account_id,
+                'bank_id' => $request->bank_id,
+                'hajj_season_id' => $seasonId,
+                'transaction_date' => $request->transaction_date,
+                'currency' => $request->currency,
+                'amount' => $sanitizedAmount,
+                'roe' => $roe,
+                'tax' => $sanitizedTax,
+                'remittance_tax' => $sanitizedRemittanceTax,
+                'third_party' => $sanitizedThirdTax,
+                'transaction_type' => $request->transaction_type,
+                'reference_no' => $request->order_id,
+                'reason' => $request->reason,
+            ]);
+
+            if ($request->hasFile('file')) {
+                $targetDir = public_path('assets/agent_transactions');
+                if (!file_exists($targetDir)) {
+                    @mkdir($targetDir, 0777, true);
+                }
+                if ($transaction->image && file_exists($targetDir . '/' . $transaction->image)) {
+                    @unlink($targetDir . '/' . $transaction->image);
+                }
+                $file = $request->file('file');
+                $ext = $file->getClientOriginalExtension() ?: $file->extension() ?: 'bin';
+                $fileName = time() . '_' . uniqid() . '.' . $ext;
+                $file->move($targetDir, $fileName);
+                $transaction->image = $fileName;
+                $transaction->save();
+            }
+
+            // Update linked AccountClientPayment if found
+            $clientPayments = AccountClientPayment::where('client_id', $oldClientId ?: $request->client_id)
+                ->whereNull('deleted_at')
+                ->where('pop', 0)
+                ->orderBy('id', 'asc')
+                ->get();
+
+            $clientTrxs = AgentTransaction::where('client_id', $oldClientId ?: $request->client_id)
+                ->where('pop', 0)
+                ->orderBy('id', 'asc')
+                ->get();
+
+            $trxIndex = $clientTrxs->search(fn($t) => $t->id == $transaction->id);
+            $matchedPayment = $trxIndex !== false ? $clientPayments->get($trxIndex) : null;
+            if (!$matchedPayment && $oldRef) {
+                $matchedPayment = $clientPayments->firstWhere('order_id', $oldRef);
+            }
+            if (!$matchedPayment && $oldDate) {
+                $matchedPayment = $clientPayments->where('deposit_date', $oldDate)->sortByDesc('id')->first();
+            }
+
+            if ($matchedPayment) {
+                $depositPkr = $request->currency === 'USD' ? ($sanitizedAmount * $roe) : $sanitizedAmount;
+                $balance = (float) str_replace(',', '', $request->input('balance', $matchedPayment->balance ?? 0));
+                $balancePct = (float) str_replace(['%', ','], '', $request->input('balance_percentage', $matchedPayment->balance_percentage ?? 0));
+
+                $matchedPayment->update([
+                    'client_id' => $request->client_id,
+                    'account_id' => $request->account_id,
+                    'hajj_season_id' => $seasonId,
+                    'payment_plan' => $request->payment_plan,
+                    'payment_method' => $request->payment_method,
+                    'order_id' => $request->order_id,
+                    'deposit_amount' => $depositPkr,
+                    'deposit_date' => $request->transaction_date,
+                    'balance' => max(0, $balance),
+                    'balance_percentage' => max(0, $balancePct),
+                ]);
+            }
+
+            UserActivityController::log('Update', "Updated Client Transaction #{$transaction->id} (Ref No: {$transaction->reference_no}) for client ID: {$transaction->client_id}");
+
+            DB::commit();
+            return redirect()->route('account.client-transactions.index')->with('success', 'Client transaction updated successfully!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error("Client transaction update failed for ID {$id}: {$e->getMessage()}");
+            return back()->withInput()->with('error', 'Failed to update client transaction: ' . $e->getMessage());
+        }
     }
 
     public function update(Request $request, $id)

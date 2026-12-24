@@ -101,6 +101,7 @@ Route::prefix('account')->name('account.')->group(function () {
             Route::get('/trash', [ClientController::class, 'trash'])->name('trash');
             Route::get('/restore/{id}', [ClientController::class, 'restore'])->name('restore');
             Route::delete('/force-delete/{id}', [ClientController::class, 'forceDelete'])->name('forceDelete');
+            Route::post('/{id}/additional-facility', [ClientController::class, 'storeAdditionalFacility'])->name('additional-facility.store');
         });
         Route::resource('clients', ClientController::class);
 
@@ -158,6 +159,8 @@ Route::prefix('account')->name('account.')->group(function () {
             Route::get('client-transactions', 'clientIndex')->name('client-transactions.index');
             Route::get('payment-plan-transactions', 'paymentPlanTransactions')->name('payment-plan-transactions.index');
             Route::get('client-transactions/create', 'clientCreate')->name('client-transactions.create');
+            Route::get('client-transactions/edit/{id}', 'clientEdit')->name('client-transactions.edit');
+            Route::put('client-transactions/update/{id}', 'clientUpdate')->name('client-transactions.update');
             Route::get('client-transactions/refund', 'clientRefundCreate')->name('client-transactions.refund');
             Route::post('client-transactions/refund/store', 'clientRefundStore')->name('client-transactions.refund.store');
             Route::post('agent-transactions/store', 'store')->name('agent-transactions.store');

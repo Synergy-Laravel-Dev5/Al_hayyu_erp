@@ -23,7 +23,7 @@
             <div class="card">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h3 class="card-title fs-4 fw-semibold">Munazzam To Remittance</h3>
+                        <h3 class="card-title fs-4 fw-semibold">Munazzam To Opap</h3>
                         <div>
                             <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#referenceModal">
                                 Search by Reference No

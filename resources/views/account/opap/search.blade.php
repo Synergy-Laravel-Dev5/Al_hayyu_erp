@@ -16,7 +16,7 @@
     <div class="card">
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h3 class="card-title fs-4 fw-semibold">Update Remittance</h3>
+                <h3 class="card-title fs-4 fw-semibold">Update Opap</h3>
             </div>
             <form id="opapUpdateForm" action="{{ route('account.opap.update') }}" method="POST" enctype="multipart/form-data">
                 @csrf
@@ -42,6 +42,23 @@
                                 </option>
                             @endforeach
                         </select>
+                    </div>
+
+                    <!-- Bank Selection -->
+                    <div class="col-4 mb-3">
+                        <label for="bank_id" class="form-label">Bank Account</label>
+                        <select name="bank_id" id="bank_id" class="form-select @error('bank_id') is-invalid @enderror">
+                            <option value="">Select Bank</option>
+                            @foreach ($banks as $bank)
+                                <option value="{{ $bank->id }}"
+                                    {{ old('bank_id', $transactions->first()->bank_id) == $bank->id ? 'selected' : '' }}>
+                                    {{ $bank->name }} ({{ $bank->account_no }})
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('bank_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <!-- From Account Selection -->

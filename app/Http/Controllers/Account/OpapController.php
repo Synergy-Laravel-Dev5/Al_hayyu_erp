@@ -324,10 +324,11 @@ class OpapController extends Controller
         $opapTax = $transactions->sum('opap_tax') + 0;
         $totAmount = $transactions->sum('amount') + 0;
 
+        $banks = \App\Models\Bank::orderBy('name')->get();
         $seasons = \App\Models\HajjSeason::orderBy('year', 'desc')->get();
         $selectedSeasonId = $transactions->first()->hajj_season_id ?? session('selected_hajj_season_id');
 
-        return view('account.opap.search', compact('transactions', 'totalTax', 'totalRemittence', 'totalThirdParty', 'agents', 'opapTax', 'account', 'totAmount', 'seasons', 'selectedSeasonId'));
+        return view('account.opap.search', compact('transactions', 'totalTax', 'totalRemittence', 'totalThirdParty', 'agents', 'opapTax', 'account', 'totAmount', 'seasons', 'selectedSeasonId', 'banks'));
     }
 
 

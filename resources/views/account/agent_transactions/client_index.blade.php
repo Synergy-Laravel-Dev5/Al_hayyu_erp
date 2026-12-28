@@ -136,41 +136,8 @@
 
                     <hr>
 
-                    <form method="GET" action="{{ route('account.client-transactions.index') }}" class="row g-2 align-items-center justify-content-between mb-3">
-                        @foreach (request()->except(['search', 'per_page', 'page']) as $key => $val)
-                            @if (!is_array($val))
-                                <input type="hidden" name="{{ $key }}" value="{{ $val }}">
-                            @endif
-                        @endforeach
-                        <div class="col-auto d-flex align-items-center gap-2">
-                            <label for="per_page" class="mb-0 text-muted small">Show</label>
-                            <select name="per_page" id="per_page" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
-                                @foreach ([25, 50, 100, 200] as $size)
-                                    <option value="{{ $size }}" {{ (int) request('per_page', 50) === $size ? 'selected' : '' }}>{{ $size }}</option>
-                                @endforeach
-                            </select>
-                            <span class="text-muted small">entries</span>
-                        </div>
-                        <div class="col-md-4 col-sm-6">
-                            <div class="input-group input-group-sm">
-                                <input type="text" name="search" class="form-control"
-                                    placeholder="Search client, CNIC, passport, app #, ref #, HGO..."
-                                    value="{{ request('search') }}">
-                                <button class="btn btn-primary" type="submit">
-                                    <i class="fas fa-search"></i> Search
-                                </button>
-                                @if (request('search'))
-                                    <a href="{{ route('account.client-transactions.index', request()->except(['search', 'page'])) }}"
-                                        class="btn btn-outline-secondary" title="Clear Search">
-                                        <i class="fas fa-times"></i>
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </form>
-
                     <div class="table-responsive">
-                    <table class="table table-bordered table-hover nowrap w-100 no-datatable">
+                    <table id="datatable" class="table table-bordered dt-responsive nowrap w-100">
                         <thead>
                             <tr>
                                 <th>S.No</th>
@@ -456,7 +423,7 @@
                                         </td>
                                     @endif
                                     <td>
-                                        @if (Auth::guard('account')->user()->role_id == 1 && empty($isRefundTab))
+                                        @if (Auth::guard('account')->user()->role_id == 1)
                                             <form action="{{ route('account.agent-transactions.destroy', $transaction->id) }}"
                                                 method="POST" class="d-inline delete-form">
                                                 @csrf
@@ -468,7 +435,7 @@
                                                 </button>
                                             </form>
                                         @endif
-                                        @if (Auth::guard('account')->user()->role_id != 2 && empty($isRefundTab))
+                                        @if (Auth::guard('account')->user()->role_id != 2)
                                             <a href="{{ route('account.client-transactions.edit', $transaction->id) }}"
                                                 class="btn btn-sm btn-success" title="Edit Transaction">
                                                 <i class="fas fa-edit"></i>

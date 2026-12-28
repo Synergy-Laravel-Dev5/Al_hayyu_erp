@@ -39,7 +39,24 @@ class UserActivityController extends Controller
             $query->where('activity_type', $request->activity_type);
         }
 
-        $activities = $query->paginate(50)->withQueryString();
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('activity_type', 'like', '%' . $search . '%')
+                    ->orWhere('details', 'like', '%' . $search . '%')
+                    ->orWhere('ip_address', 'like', '%' . $search . '%')
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        $perPage = (int) $request->input('per_page', 50);
+        if (!in_array($perPage, [25, 50, 100, 200], true)) {
+            $perPage = 50;
+        }
+
+        $activities = $query->paginate($perPage)->withQueryString();
 
         return view('account.user_activity.index', compact('activities'));
     }

@@ -50,9 +50,25 @@ class PkrMunazzamController extends Controller
             $query->where('user_id', $request->agent_id);
         }
 
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('reference_no', 'like', '%' . $search . '%')
+                    ->orWhere('reason', 'like', '%' . $search . '%')
+                    ->orWhereHas('agent', function ($aq) use ($search) {
+                        $aq->where('name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        $perPage = (int) $request->input('per_page', 50);
+        if (!in_array($perPage, [25, 50, 100, 200], true)) {
+            $perPage = 50;
+        }
+
         $hgoNames = $uniqueAgents->pluck('name')->filter()->unique()->sort()->values();
 
-        $transactions = $query->paginate(50)->withQueryString();
+        $transactions = $query->paginate($perPage)->withQueryString();
 
         return view('account.pkr_munazzam.index', compact('transactions', 'hgoNames', 'uniqueAgents'));
     }

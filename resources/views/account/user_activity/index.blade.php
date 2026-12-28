@@ -40,7 +40,7 @@
                     </form>
 
                     <div class="table-responsive">
-                        <table class="table table-striped table-bordered mb-0 no-datatable" style="width: 100% !important">
+                        <table id="datatable" class="table table-striped table-bordered mb-0" style="width: 100% !important">
                             <thead class="table-dark">
                                 <tr>
                                     <th>S.No</th>
@@ -102,4 +102,5 @@
         </div>
     </div>
 
+    @include('partials.server_datatable_js', ['perPage' => 50])
 @endsection

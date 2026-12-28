@@ -101,7 +101,7 @@
                             $payDate = ($payment->date instanceof \Carbon\Carbon)
                                 ? $payment->date->format('d-m-Y')
                                 : (isset($payment->created_at) ? $payment->created_at->format('d-m-Y') : '-');
-                            $payProof = $payment->proof_url ?? ($payment->file ? asset('assets/client_detail/' . $payment->file) : null);
+                            $payProof = $payment->proof_url ?? (!empty($payment->file) ? asset('assets/client_detail/' . $payment->file) : null);
                         @endphp
                         <tr>
                             <td>{{ $payDate }}</td>

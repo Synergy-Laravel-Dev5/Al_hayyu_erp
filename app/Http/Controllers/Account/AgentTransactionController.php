@@ -62,7 +62,13 @@ class AgentTransactionController extends Controller
         }
 
         if ($request->filled('reference_no')) {
-            $query->where('reference_no', 'like', '%' . $request->reference_no . '%');
+            $ref = trim($request->reference_no);
+            $query->where(function ($q) use ($ref) {
+                $q->where('reference_no', 'like', '%' . $ref . '%')
+                    ->orWhereHas('client.payments', function ($pq) use ($ref) {
+                        $pq->whereNull('deleted_at')->where('pop', 0)->where('order_id', 'like', '%' . $ref . '%');
+                    });
+            });
         }
 
         if ($request->filled('from_date') && $request->filled('to_date')) {
@@ -87,6 +93,26 @@ class AgentTransactionController extends Controller
                             ->orWhere('cnic', 'like', '%' . $search . '%')
                             ->orWhere('passport_no', 'like', '%' . $search . '%')
                             ->orWhere('application_no', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('agent', function ($aq) use ($search) {
+                        $aq->where('name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('reference_no', 'like', '%' . $search . '%')
+                    ->orWhere('reason', 'like', '%' . $search . '%')
+                    ->orWhereHas('client', function ($cq) use ($search) {
+                        $cq->where('name', 'like', '%' . $search . '%')
+                            ->orWhere('cnic', 'like', '%' . $search . '%')
+                            ->orWhere('passport_no', 'like', '%' . $search . '%')
+                            ->orWhere('application_no', 'like', '%' . $search . '%')
+                            ->orWhereHas('payments', function ($pq) use ($search) {
+                                $pq->whereNull('deleted_at')->where('pop', 0)->where('order_id', 'like', '%' . $search . '%');
+                            });
                     })
                     ->orWhereHas('agent', function ($aq) use ($search) {
                         $aq->where('name', 'like', '%' . $search . '%');
@@ -222,7 +248,13 @@ class AgentTransactionController extends Controller
         }
 
         if ($request->filled('reference_no')) {
-            $query->where('reference_no', 'like', '%' . $request->reference_no . '%');
+            $ref = trim($request->reference_no);
+            $query->where(function ($q) use ($ref) {
+                $q->where('reference_no', 'like', '%' . $ref . '%')
+                    ->orWhereHas('client.payments', function ($pq) use ($ref) {
+                        $pq->whereNull('deleted_at')->where('pop', 0)->where('order_id', 'like', '%' . $ref . '%');
+                    });
+            });
         }
 
         if ($request->filled('from_date') && $request->filled('to_date')) {
@@ -235,6 +267,23 @@ class AgentTransactionController extends Controller
 
         if ($request->filled('bank_id')) {
             $query->where('bank_id', $request->bank_id);
+        }
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('reference_no', 'like', '%' . $search . '%')
+                    ->orWhere('reason', 'like', '%' . $search . '%')
+                    ->orWhereHas('client', function ($cq) use ($search) {
+                        $cq->where('name', 'like', '%' . $search . '%')
+                            ->orWhere('cnic', 'like', '%' . $search . '%')
+                            ->orWhere('passport_no', 'like', '%' . $search . '%')
+                            ->orWhere('application_no', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('agent', function ($aq) use ($search) {
+                        $aq->where('name', 'like', '%' . $search . '%');
+                    });
+            });
         }
 
         $perPage = (int) $request->input('per_page', 50);
@@ -571,7 +620,23 @@ class AgentTransactionController extends Controller
             $query->where('user_id', $request->input('user'));
         }
 
-        $transactions = $query->paginate(50)->withQueryString();
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('reference_no', 'like', '%' . $search . '%')
+                    ->orWhere('reason', 'like', '%' . $search . '%')
+                    ->orWhereHas('agent', function ($aq) use ($search) {
+                        $aq->where('name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        $perPage = (int) $request->input('per_page', 50);
+        if (!in_array($perPage, [25, 50, 100, 200], true)) {
+            $perPage = 50;
+        }
+
+        $transactions = $query->paginate($perPage)->withQueryString();
 
         return view('account.agent_transactions.index', compact('transactions', 'uniqueAgents', 'banks'));
     }
@@ -948,24 +1013,34 @@ class AgentTransactionController extends Controller
                 $matchedPayment = $clientPayments->get($trxIndex);
             }
 
-            $depositPkr = $request->currency === 'USD' ? ($sanitizedAmount * $roe) : $sanitizedAmount;
-            $balance = (float) str_replace(',', '', $request->input('balance', $matchedPayment->balance ?? 0));
-            $balancePct = (float) str_replace(['%', ','], '', $request->input('balance_percentage', $matchedPayment->balance_percentage ?? 0));
+            $depositPkr = (float) ($request->currency === 'USD' ? ($sanitizedAmount * $roe) : $sanitizedAmount);
+            $rawBalance = $request->filled('balance') ? $request->input('balance') : ($matchedPayment ? $matchedPayment->getRawOriginal('balance') : 0);
+            $rawBalancePct = $request->filled('balance_percentage') ? $request->input('balance_percentage') : ($matchedPayment ? $matchedPayment->getRawOriginal('balance_percentage') : 0);
+            $balance = max(0, (float) str_replace([',', '%', ' '], '', (string) ($rawBalance ?? 0)));
+            $balancePct = max(0, (float) str_replace([',', '%', ' '], '', (string) ($rawBalancePct ?? 0)));
+
+            $depositFormatted = number_format($depositPkr, 2, '.', '');
+            $balanceFormatted = number_format($balance, 2, '.', '');
+            $balancePctFormatted = number_format($balancePct, 2, '.', '');
 
             if ($matchedPayment) {
-                $matchedPayment->update([
-                    'client_id' => $request->client_id,
-                    'account_id' => $request->account_id,
-                    'hajj_season_id' => $seasonId,
-                    'payment_plan' => $request->payment_plan,
-                    'payment_method' => $request->payment_method,
-                    'order_id' => $request->order_id,
-                    'deposit_amount' => $depositPkr,
-                    'deposit_date' => $request->transaction_date,
-                    'balance' => max(0, $balance),
-                    'balance_percentage' => max(0, $balancePct),
-                ]);
+                DB::table('account_client_payments')
+                    ->where('id', $matchedPayment->id)
+                    ->update([
+                        'client_id' => $request->client_id,
+                        'account_id' => $request->account_id,
+                        'hajj_season_id' => $seasonId,
+                        'payment_plan' => $request->payment_plan,
+                        'payment_method' => $request->payment_method,
+                        'order_id' => $request->order_id,
+                        'deposit_amount' => $depositFormatted,
+                        'deposit_date' => $request->transaction_date,
+                        'balance' => $balanceFormatted,
+                        'balance_percentage' => $balancePctFormatted,
+                        'updated_at' => now(),
+                    ]);
             } else {
+                $clientObj = AccountClient::find($request->client_id);
                 AccountClientPayment::create([
                     'client_id' => $request->client_id,
                     'account_id' => $request->account_id,
@@ -973,10 +1048,11 @@ class AgentTransactionController extends Controller
                     'payment_plan' => $request->payment_plan,
                     'payment_method' => $request->payment_method,
                     'order_id' => $request->order_id,
-                    'deposit_amount' => $depositPkr,
+                    'package_amount' => number_format((float) ($clientObj->package_amount ?? 0), 2, '.', ''),
+                    'deposit_amount' => $depositFormatted,
                     'deposit_date' => $request->transaction_date,
-                    'balance' => max(0, $balance),
-                    'balance_percentage' => max(0, $balancePct),
+                    'balance' => $balanceFormatted,
+                    'balance_percentage' => $balancePctFormatted,
                     'pop' => 0,
                 ]);
             }

@@ -120,7 +120,7 @@
                     <hr>
 
                     <div class="table-responsive">
-                    <table class="table table-bordered nowrap w-100 align-middle no-datatable">
+                    <table id="datatable" class="table table-bordered dt-responsive nowrap w-100 align-middle">
                         <thead class="table-light">
                             <tr>
                                 <th>S.No</th>
@@ -448,4 +448,5 @@
             </div>
         </div>
     </div>
+    @include('partials.server_datatable_js', ['perPage' => 50])
 @endsection

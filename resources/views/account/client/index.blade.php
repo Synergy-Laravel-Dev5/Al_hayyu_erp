@@ -135,42 +135,9 @@
                         @endif
                     </div>
 
-                    {{-- Entries + Search Bar --}}
-                    <form method="GET" action="{{ route('account.clients.index') }}" class="row g-2 align-items-center justify-content-between mb-3">
-                        @foreach (request()->except(['search', 'per_page', 'page']) as $key => $val)
-                            @if (!is_array($val))
-                                <input type="hidden" name="{{ $key }}" value="{{ $val }}">
-                            @endif
-                        @endforeach
-                        <div class="col-auto d-flex align-items-center gap-2">
-                            <label for="per_page" class="mb-0 text-muted small">Show</label>
-                            <select name="per_page" id="per_page" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
-                                @foreach ([25, 50, 100, 200] as $size)
-                                    <option value="{{ $size }}" {{ (int) request('per_page', 50) === $size ? 'selected' : '' }}>{{ $size }}</option>
-                                @endforeach
-                            </select>
-                            <span class="text-muted small">entries</span>
-                        </div>
-                        <div class="col-md-4 col-sm-6">
-                            <div class="input-group input-group-sm">
-                                <input type="text" name="search" class="form-control"
-                                    placeholder="Search name, CNIC, passport, app #, package, HGO..."
-                                    value="{{ request('search') }}">
-                                <button class="btn btn-primary" type="submit">
-                                    <i class="fas fa-search"></i> Search
-                                </button>
-                                @if (request('search'))
-                                    <a href="{{ route('account.clients.index', request()->except(['search', 'page'])) }}" class="btn btn-outline-secondary" title="Clear Search">
-                                        <i class="fas fa-times"></i>
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </form>
-
                     {{-- Table --}}
                     <div class="table-responsive">
-                        <table class="table table-bordered table-hover nowrap w-100 no-datatable">
+                        <table id="datatable" class="table table-bordered dt-responsive nowrap w-100">
                             <thead class="table-light">
                                 <tr>
                                     <th>S.No</th>
@@ -514,4 +481,5 @@
             });
         })();
     </script>
+    @include('partials.server_datatable_js', ['perPage' => 50])
 @endsection

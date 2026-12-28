@@ -17,6 +17,7 @@
                     <tr><th class="text-secondary">From Account:</th>
                         <td>{{ \App\Models\Account::find($opap->account_id)->name ?? ($opap->account_id == 1 ? 'Collection Account (PKR)' : ($opap->account_id == 2 ? 'Munazzam (USD)' : 'N/A')) }}</td></tr>
                     <tr><th class="text-secondary">To Account:</th><td>{{ \App\Models\Account::find($opap->from_account)->name ?? ($data->name ?? 'Remittance Account') }}</td></tr>
+                    <tr><th class="text-secondary">Bank:</th><td>{{ $opap->bank ? $opap->bank->name . ' (' . $opap->bank->account_no . ')' : 'N/A' }}</td></tr>
                     <tr><th class="text-secondary">Transaction Type:</th><td>{{ $opap->transaction_type }}</td></tr>
                     <tr><th class="text-secondary">Reference No:</th><td>{{ $opap->reference_no }}</td></tr>
                 </table>

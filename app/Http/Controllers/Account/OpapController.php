@@ -120,6 +120,10 @@ class OpapController extends Controller
         }
 
         $newReference = 'AG-OP-' . str_pad($nextNumber, 5, '0', STR_PAD_LEFT);
+        while (AgentTransaction::where('reference_no', $newReference)->whereNull('deleted_at')->exists()) {
+            $nextNumber++;
+            $newReference = 'AG-OP-' . str_pad($nextNumber, 5, '0', STR_PAD_LEFT);
+        }
 
         return view('account.opap.create', compact('agents', 'accounts', 'data', 'banks', 'newReference', 'seasons', 'selectedSeasonId'));
     }
@@ -135,8 +139,9 @@ class OpapController extends Controller
                 'string',
                 Rule::unique('agent_transactions', 'reference_no')->whereNull('deleted_at'),
             ],
-            'reason' => 'required',
+            'reason' => 'nullable|string',
             'from_account' => 'required',
+            'bank_id' => 'nullable|integer|exists:banks,id',
             'file' => 'nullable|file|mimes:jpg,jpeg,png,webp,jfif,pdf,doc,docx|max:204800',
         ]);
 
@@ -218,19 +223,22 @@ class OpapController extends Controller
                     $outflowCurrency = 'SAR';
                 }
 
+                $reasonText = $request->filled('reason') ? $request->reason : 'Munazzam to OPAP Transfer';
+
                 // 1. Create Remittance Debit Transaction for the HGO (Inflow to Remittance in SAR)
                 $debitTransaction = new AgentTransaction();
                 $debitTransaction->transaction_date = $txDate;
                 $debitTransaction->hajj_season_id = $seasonId;
                 $debitTransaction->account_id = $request->from_account;
                 $debitTransaction->from_account = $toAccountId;
+                $debitTransaction->bank_id = $request->bank_id;
                 $debitTransaction->user_id = $agentId;
                 $debitTransaction->roe = $roe;
                 $debitTransaction->opap_tax = $someOpapTax;
                 $debitTransaction->amount = $sarAmount;
                 $debitTransaction->image = $fileName;
                 $debitTransaction->reference_no = $request->reference;
-                $debitTransaction->reason = $request->reason;
+                $debitTransaction->reason = $reasonText;
                 $debitTransaction->transaction_type = 'Debit';
                 $debitTransaction->tax = $someTax;
                 $debitTransaction->third_party = $someThirdParty;
@@ -246,12 +254,14 @@ class OpapController extends Controller
                 $collectionOutflow->transaction_id = $debitTransaction->id;
                 $collectionOutflow->account_id = $request->from_account;
                 $collectionOutflow->from_account = null;
+                $collectionOutflow->bank_id = $request->bank_id;
                 $collectionOutflow->user_id = $agentId;
                 $collectionOutflow->roe = 1;
                 $collectionOutflow->currency = $outflowCurrency;
                 $collectionOutflow->amount = $outflowAmount;
                 $collectionOutflow->transaction_type = 'Credit';
-                $collectionOutflow->reason = $request->reason;
+                $collectionOutflow->reason = $reasonText;
+                $collectionOutflow->image = $fileName;
                 $collectionOutflow->pop = $pop;
                 $collectionOutflow->save();
 
@@ -263,6 +273,7 @@ class OpapController extends Controller
                     $opaptax->reference_no = null;
                     $opaptax->transaction_id = $debitTransaction->id;
                     $opaptax->account_id = $request->from_account;
+                    $opaptax->bank_id = $request->bank_id;
                     $opaptax->reason = 'OPAP Tax';
                     $opaptax->from_account = $toAccountId;
                     $opaptax->amount = $someOpapTax;
@@ -398,7 +409,8 @@ class OpapController extends Controller
             ],
             'old_reference' => 'required|string',
             'from_account' => 'required',
-            'reason' => 'required',
+            'bank_id' => 'nullable|integer|exists:banks,id',
+            'reason' => 'nullable|string',
             'file' => 'nullable|file|mimes:jpg,jpeg,png,webp,jfif,pdf,doc,docx|max:204800',
         ]);
 
@@ -496,19 +508,22 @@ class OpapController extends Controller
                     $outflowCurrency = 'SAR';
                 }
 
+                $reasonText = $request->filled('reason') ? $request->reason : 'Munazzam to OPAP Transfer';
+
                 // 1. Create Remittance Debit Transaction for the HGO
                 $debitTransaction = new AgentTransaction();
                 $debitTransaction->transaction_date = $txDate;
                 $debitTransaction->hajj_season_id = $seasonId;
                 $debitTransaction->account_id = $request->from_account;
                 $debitTransaction->from_account = $toAccountId;
+                $debitTransaction->bank_id = $request->bank_id;
                 $debitTransaction->user_id = $agentId;
                 $debitTransaction->roe = $roe;
                 $debitTransaction->opap_tax = $someOpapTax;
                 $debitTransaction->amount = $sarAmount;
                 $debitTransaction->image = $fileName;
                 $debitTransaction->reference_no = $request->reference;
-                $debitTransaction->reason = $request->reason;
+                $debitTransaction->reason = $reasonText;
                 $debitTransaction->transaction_type = 'Debit';
                 $debitTransaction->tax = $someTax;
                 $debitTransaction->third_party = $someThirdParty;
@@ -524,12 +539,14 @@ class OpapController extends Controller
                 $collectionOutflow->transaction_id = $debitTransaction->id;
                 $collectionOutflow->account_id = $request->from_account;
                 $collectionOutflow->from_account = null;
+                $collectionOutflow->bank_id = $request->bank_id;
                 $collectionOutflow->user_id = $agentId;
                 $collectionOutflow->roe = 1;
                 $collectionOutflow->currency = $outflowCurrency;
                 $collectionOutflow->amount = $outflowAmount;
                 $collectionOutflow->transaction_type = 'Credit';
-                $collectionOutflow->reason = $request->reason;
+                $collectionOutflow->reason = $reasonText;
+                $collectionOutflow->image = $fileName;
                 $collectionOutflow->pop = $pop;
                 $collectionOutflow->save();
 
@@ -541,6 +558,7 @@ class OpapController extends Controller
                     $opaptax->reference_no = null;
                     $opaptax->transaction_id = $debitTransaction->id;
                     $opaptax->account_id = $request->from_account;
+                    $opaptax->bank_id = $request->bank_id;
                     $opaptax->reason = 'OPAP Tax';
                     $opaptax->from_account = $toAccountId;
                     $opaptax->amount = $someOpapTax;

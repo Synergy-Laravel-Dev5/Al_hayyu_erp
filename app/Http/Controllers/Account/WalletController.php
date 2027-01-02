@@ -121,6 +121,10 @@ class WalletController extends Controller
         }
 
         $newReference = 'AG-EW-' . str_pad($nextNumber, 6, '0', STR_PAD_LEFT);
+        while (AgentTransaction::where('reference_no', $newReference)->whereNull('deleted_at')->exists()) {
+            $nextNumber++;
+            $newReference = 'AG-EW-' . str_pad($nextNumber, 6, '0', STR_PAD_LEFT);
+        }
 
         return view('account.wallet.create', compact('accounts', 'data', 'opap', 'agents', 'newReference', 'seasons', 'selectedSeasonId'));
     }
@@ -133,7 +137,7 @@ class WalletController extends Controller
                 'string',
                 Rule::unique('agent_transactions', 'reference_no')->whereNull('deleted_at'),
             ],
-            'reason' => 'required',
+            'reason' => 'nullable|string',
         ]);
 
         try {
@@ -242,9 +246,12 @@ class WalletController extends Controller
                     $agentName = $user->name;
 
                     if ($transactionAmountInPKR > ($agentBalanceInPKR + 0.01)) {
-                        return back()->withInput()->with('error', "Transfer amount (" . number_format($transactionAmountInPKR, 2) . " PKR) cannot be greater than the available balance for Remittance Account (" . number_format($agentBalanceInPKR, 2) . " PKR) for {$agentName}.");
+                        DB::rollBack();
+                        return back()->withInput()->with('error', "Insufficient OPAP balance for {$agentName}: Transfer amount (" . number_format($transactionAmountInPKR, 2) . " SAR) cannot exceed available OPAP balance (" . number_format($agentBalanceInPKR, 2) . " SAR).");
                     }
                 }
+
+                $reasonText = $request->filled('reason') ? $request->reason : 'OPAP to E-Wallet Transfer';
 
                 // 1. Create Debit Transaction for E-Wallet (Destination Account: 4, Currency: SAR)
                 $debitTransaction = new AgentTransaction();
@@ -260,7 +267,7 @@ class WalletController extends Controller
                 $debitTransaction->transaction_type = 'Debit';
                 $debitTransaction->currency = 'SAR';
                 $debitTransaction->amount = $sarAmount;
-                $debitTransaction->reason = $request->reason;
+                $debitTransaction->reason = $reasonText;
                 $debitTransaction->reference_no = $request->reference;
                 $debitTransaction->image = $fileName;
                 $debitTransaction->pop = $pop;
@@ -278,7 +285,7 @@ class WalletController extends Controller
                 $creditTransaction->transaction_type = 'Credit';
                 $creditTransaction->currency = 'PKR';
                 $creditTransaction->amount = $transactionAmountInPKR;
-                $creditTransaction->reason = $request->reason;
+                $creditTransaction->reason = $reasonText;
                 $creditTransaction->reference_no = $request->reference;
                 $creditTransaction->image = $fileName;
                 $creditTransaction->pop = $pop;
@@ -550,7 +557,7 @@ class WalletController extends Controller
                 $creditTransaction->transaction_type = 'Credit';
                 $creditTransaction->currency = 'PKR';
                 $creditTransaction->amount = $transactionAmountInPKR;
-                $creditTransaction->reason = $request->reason;
+                $creditTransaction->reason = $reasonText;
                 $creditTransaction->reference_no = $request->reference;
                 $creditTransaction->pop = $pop;
                 $creditTransaction->image = $fileName;

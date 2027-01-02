@@ -131,6 +131,48 @@ class OpapController extends Controller
 
 
 
+    private function createMunazzamTaxEntries(
+        AgentTransaction $parentOutflow,
+        Request $request,
+        int $agentId,
+        float $someTax,
+        float $someRemittance,
+        float $someThirdParty,
+        string $txDate,
+        $seasonId,
+        int $pop,
+        ?string $fileName,
+        string $outflowCurrency
+    ): void {
+        $accountPrefix = ((int) $request->from_account === 1) ? 'Munazzam (PKR)' : 'Munazzam (USD)';
+        $taxEntries = [
+            ['amount' => $someTax, 'reason' => "{$accountPrefix} - Bank Charges"],
+            ['amount' => $someRemittance, 'reason' => "{$accountPrefix} - Remittence Tax"],
+            ['amount' => $someThirdParty, 'reason' => "{$accountPrefix} - Third Party"],
+        ];
+
+        foreach ($taxEntries as $entry) {
+            if ($entry['amount'] <= 0) {
+                continue;
+            }
+            $taxTx = new AgentTransaction();
+            $taxTx->hajj_season_id = $seasonId;
+            $taxTx->amount = $entry['amount'];
+            $taxTx->user_id = $agentId;
+            $taxTx->transaction_id = $parentOutflow->id;
+            $taxTx->account_id = null;
+            $taxTx->bank_id = $request->bank_id;
+            $taxTx->roe = 1;
+            $taxTx->transaction_type = 'Credit';
+            $taxTx->reason = $entry['reason'];
+            $taxTx->transaction_date = $txDate;
+            $taxTx->currency = $outflowCurrency;
+            $taxTx->pop = $pop;
+            $taxTx->image = $fileName;
+            $taxTx->save();
+        }
+    }
+
     public function store(Request $request)
     {
         $request->validate([
@@ -265,7 +307,22 @@ class OpapController extends Controller
                 $collectionOutflow->pop = $pop;
                 $collectionOutflow->save();
 
-                // 3. OPAP Tax (if any)
+                // 3. Bank Tax, Remittance Tax & Third Party Credit deductions on Munazzam
+                $this->createMunazzamTaxEntries(
+                    $collectionOutflow,
+                    $request,
+                    (int) $agentId,
+                    (float) $someTax,
+                    (float) $someRemittance,
+                    (float) $someThirdParty,
+                    $txDate,
+                    $seasonId,
+                    $pop,
+                    $fileName,
+                    $outflowCurrency
+                );
+
+                // 4. OPAP Tax (if any)
                 if ($someOpapTax > 0) {
                     $opaptax = new AgentTransaction();
                     $opaptax->transaction_date = $txDate;
@@ -379,11 +436,12 @@ class OpapController extends Controller
             // Find all transactions with the same reference_no
             $referenceTransactions = AgentTransaction::where('reference_no', $transaction->reference_no)->get();
 
-            // Collect IDs of all reference_no transactions for deleting linked transaction_id records
+            // Collect IDs of all reference_no transactions and their child rows (for grandchild tax rows)
             $referenceIds = $referenceTransactions->pluck('id')->toArray();
+            $childIds = AgentTransaction::whereIn('transaction_id', $referenceIds)->pluck('id')->toArray();
+            $allParentIds = array_unique(array_merge($referenceIds, $childIds));
 
-            // Delete all records with transaction_id matching any reference ID
-            AgentTransaction::whereIn('transaction_id', $referenceIds)->delete();
+            AgentTransaction::whereIn('transaction_id', $allParentIds)->delete();
 
             // Delete the main transactions with the specified reference_no
             AgentTransaction::where('reference_no', $transaction->reference_no)->delete();
@@ -427,11 +485,12 @@ class OpapController extends Controller
 
             $existingImage = $transactions->first()->image ?? null;
 
-            // Delete old records and their linked records cleanly
-            foreach ($transactions as $transaction) {
-                AgentTransaction::where('transaction_id', $transaction->id)->forceDelete();
-                $transaction->forceDelete();
-            }
+            // Delete old records and their 1st & 2nd level linked records cleanly
+            $refIds = $transactions->pluck('id')->toArray();
+            $childIds = AgentTransaction::whereIn('transaction_id', $refIds)->pluck('id')->toArray();
+            $allParentIds = array_unique(array_merge($refIds, $childIds));
+            AgentTransaction::whereIn('transaction_id', $allParentIds)->forceDelete();
+            AgentTransaction::whereIn('id', $refIds)->forceDelete();
 
             $rawAgents = $request->input('agent_id', []);
             $rawAmounts = $request->input('agent_amount', []);
@@ -551,7 +610,22 @@ class OpapController extends Controller
                 $collectionOutflow->pop = $pop;
                 $collectionOutflow->save();
 
-                // 3. OPAP Tax (if any)
+                // 3. Bank Tax, Remittance Tax & Third Party Credit deductions on Munazzam
+                $this->createMunazzamTaxEntries(
+                    $collectionOutflow,
+                    $request,
+                    (int) $agentId,
+                    (float) $someTax,
+                    (float) $someRemittance,
+                    (float) $someThirdParty,
+                    $txDate,
+                    $seasonId,
+                    $pop,
+                    $fileName,
+                    $outflowCurrency
+                );
+
+                // 4. OPAP Tax (if any)
                 if ($someOpapTax > 0) {
                     $opaptax = new AgentTransaction();
                     $opaptax->transaction_date = $txDate;

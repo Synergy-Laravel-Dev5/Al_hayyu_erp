@@ -1163,6 +1163,8 @@ class AgentTransactionController extends Controller
             }
 
             $accountReasons = [
+                1 => ['tax' => 'Munazzam (PKR) - Bank Charges', 'remittance' => 'Munazzam (PKR) - Remittence Tax', 'third_party' => 'Munazzam (PKR) - Third Party'],
+                2 => ['tax' => 'Munazzam (USD) - Bank Charges', 'remittance' => 'Munazzam (USD) - Remittence Tax', 'third_party' => 'Munazzam (USD) - Third Party'],
                 5 => ['tax' => 'Al-Azeem (PKR) - Bank Charges', 'remittance' => 'Al-Azeem (PKR) - Remittance Tax', 'third_party' => 'Al-Azeem (PKR) - Third Party'],
                 6 => ['tax' => 'Al-Azeem (USD) - Bank Charges', 'remittance' => 'Al-Azeem (USD) - Remittance Tax', 'third_party' => 'Al-Azeem (USD) - Third Party'],
             ];
@@ -1170,18 +1172,18 @@ class AgentTransactionController extends Controller
             foreach (['tax', 'remittence_tax', 'third_tax'] as $field) {
                 $dbField = $field === 'remittence_tax' ? 'remittance_tax' : ($field === 'third_tax' ? 'third_party' : $field);
                 $reasonKey = $field === 'remittence_tax' ? 'remittance' : ($field === 'third_tax' ? 'third_party' : 'tax');
-                $amount = str_replace(',', '', $request->$field) ?: 0;
+                $amount = (float) str_replace(',', '', $request->$field ?: 0);
+
+                $reason = $accountReasons[$request->account_id][$reasonKey] ?? 'Unknown Account - ' . ucfirst($reasonKey);
+                $relatedTransaction = AgentTransaction::where('transaction_id', $id)->where('reason', $reason)->first();
 
                 if ($amount > 0) {
-                    $reason = $accountReasons[$request->account_id][$reasonKey] ?? 'Unknown Account - ' . ucfirst($reasonKey);
-                    $relatedTransaction = AgentTransaction::where('transaction_id', $id)->where('reason', $reason)->first();
-
                     if ($relatedTransaction) {
                         $relatedTransaction->update([
                             'amount' => $amount,
                             'user_id' => $request->agent_id,
-                            'roe' => $request->roe,
-                            'transaction_type' => 'Debit',
+                            'roe' => 1,
+                            'transaction_type' => 'Credit',
                             'transaction_date' => $request->transaction_date,
                             'reference_no' => $request->refrence,
                             'currency' => $request->currency,
@@ -1192,16 +1194,18 @@ class AgentTransactionController extends Controller
                             'amount' => $amount,
                             'user_id' => $request->agent_id,
                             'transaction_id' => $transaction->id,
-                            'roe' => $request->roe,
-                            'transaction_type' => 'Debit',
+                            'roe' => 1,
+                            'transaction_type' => 'Credit',
                             'reason' => $reason,
                             'transaction_date' => $request->transaction_date,
                             'currency' => $request->currency,
                             'reference_no' => $request->refrence,
-                            'account_id' => $request->account_id,
+                            'account_id' => null,
                             'bank_id' => $request->bank_id,
                         ]);
                     }
+                } elseif ($relatedTransaction) {
+                    $relatedTransaction->delete();
                 }
             }
 
@@ -1481,8 +1485,12 @@ class AgentTransactionController extends Controller
 
             // Also count related transactions (as done in the table)
             foreach ($transaction->relatedTransactions as $relatedTransaction) {
+                $relRoe = ($relatedTransaction->roe > 0) ? (float) $relatedTransaction->roe : 1.0;
+                $relAmount = $relatedTransaction->amount * $relRoe;
                 if ($relatedTransaction->transaction_type == 'Credit') {
-                    $totalCreditAmount += $relatedTransaction->amount;
+                    $totalCreditAmount += $relAmount;
+                } elseif ($relatedTransaction->transaction_type == 'Debit') {
+                    $totalDebitAmount += $relAmount;
                 }
             }
         }
@@ -1512,7 +1520,8 @@ class AgentTransactionController extends Controller
             };
 
             $openBalanceQuery = AgentTransaction::where($accountCondition)
-                ->where('pop', 0);
+                ->where('pop', 0)
+                ->with('relatedTransactions');
 
             if ($bank_id) {
                 $openBalanceQuery->where('bank_id', $bank_id);
@@ -1536,12 +1545,25 @@ class AgentTransactionController extends Controller
             }
 
             $priorTransactions = $openBalanceQuery->get();
+            $priorIds = $priorTransactions->pluck('id')->flip();
             $balance_cf = 0;
             foreach ($priorTransactions as $tx) {
                 if ($tx->transaction_type == 'Debit') {
                     $balance_cf += $tx->amount;
                 } elseif ($tx->transaction_type == 'Credit') {
                     $balance_cf -= $tx->amount;
+                }
+                if ((int) $tx->account_id === 4) {
+                    foreach ($tx->relatedTransactions as $relatedTx) {
+                        if ($priorIds->has($relatedTx->id)) {
+                            continue;
+                        }
+                        if ($relatedTx->transaction_type == 'Debit') {
+                            $balance_cf += $relatedTx->amount;
+                        } elseif ($relatedTx->transaction_type == 'Credit') {
+                            $balance_cf -= $relatedTx->amount;
+                        }
+                    }
                 }
             }
 
@@ -1591,6 +1613,8 @@ class AgentTransactionController extends Controller
             $totalDebitAmount = 0;
             $runningBal = $balance_cf;
 
+            $mainOpapIds = $fromAccounts->pluck('id')->flip();
+
             foreach ($fromAccounts as $transaction) {
                 if ($transaction->transaction_type == 'Debit') {
                     $runningBal += $transaction->amount;
@@ -1601,6 +1625,22 @@ class AgentTransactionController extends Controller
                     $totalCreditAmount += $transaction->amount;
                     $totalCreditTransactions++;
                 }
+                if ((int) $transaction->account_id === 4) {
+                    foreach ($transaction->relatedTransactions as $relatedTx) {
+                        if ($mainOpapIds->has($relatedTx->id)) {
+                            continue;
+                        }
+                        if ($relatedTx->transaction_type == 'Debit') {
+                            $runningBal += $relatedTx->amount;
+                            $totalDebitAmount += $relatedTx->amount;
+                            $totalDebitTransactions++;
+                        } elseif ($relatedTx->transaction_type == 'Credit') {
+                            $runningBal -= $relatedTx->amount;
+                            $totalCreditAmount += $relatedTx->amount;
+                            $totalCreditTransactions++;
+                        }
+                    }
+                }
             }
             $closingBalance = $runningBal;
             $openBalance = $balance_cf;
@@ -1609,12 +1649,13 @@ class AgentTransactionController extends Controller
             $accountCondition = function($q) {
                 $q->where('from_account', 4)
                   ->orWhere(function($sub) {
-                      $sub->where('account_id', 4)->whereNull('from_account');
+                      $sub->where('account_id', 4)->whereNull('from_account')->whereNull('transaction_id');
                   });
             };
 
             $openBalanceQuery = AgentTransaction::where($accountCondition)
-                ->where('pop', 0);
+                ->where('pop', 0)
+                ->with('relatedTransactions');
 
             if ($bank_id) {
                 $openBalanceQuery->where('bank_id', $bank_id);

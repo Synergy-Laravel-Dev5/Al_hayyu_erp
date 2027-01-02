@@ -30,6 +30,7 @@
             $openingBalancecf = $balance_cf ?? 0;
             $totalDebit = 0;
             $totalCredit = 0;
+            $renderedMainIds = $fromAccounts->pluck('id')->flip();
         @endphp
 
         <!-- Opening Balance Banner -->
@@ -115,7 +116,7 @@
                         </td>
                     </tr>
                     @foreach($transaction->relatedTransactions as $relatedTransaction)
-                    @if ($relatedTransaction->from_account == 3 || $relatedTransaction->account_id == 3)
+                    @if (!$renderedMainIds->has($relatedTransaction->id) && ($transaction->account_id == 4 || $relatedTransaction->from_account == 3 || $relatedTransaction->account_id == 3))
                         <tr>
                             <td class="col-date">{{ \Carbon\Carbon::parse($relatedTransaction->transaction_date)->format('d/M/Y') }}</td>
                             <td class="col-hgo">{{ $relatedTransaction->agent->name ?? 'E Wallet' }}</td>

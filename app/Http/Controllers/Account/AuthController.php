@@ -312,6 +312,19 @@ class AuthController extends Controller
                     } elseif ($transaction->transaction_type == 'Credit') {
                         $opapBal -= $adjustedAmount;
                     }
+                    if ($transaction->account_id == 4) {
+                        foreach ($relList as $relatedTransaction) {
+                            if ($relatedTransaction->from_account == 3) {
+                                continue;
+                            }
+                            $relAmount = (float) ($relatedTransaction->amount ?? 0);
+                            if ($relatedTransaction->transaction_type == 'Debit') {
+                                $opapBal += $relAmount;
+                            } elseif ($relatedTransaction->transaction_type == 'Credit') {
+                                $opapBal -= $relAmount;
+                            }
+                        }
+                    }
                 }
 
                 // 4. E Wallet (SAR)

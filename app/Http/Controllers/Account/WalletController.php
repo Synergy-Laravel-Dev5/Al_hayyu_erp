@@ -129,6 +129,91 @@ class WalletController extends Controller
         return view('account.wallet.create', compact('accounts', 'data', 'opap', 'agents', 'newReference', 'seasons', 'selectedSeasonId'));
     }
 
+    private function createOpapWalletTaxEntries(
+        AgentTransaction $creditTransaction,
+        int $agentId,
+        int $destAccountId,
+        float $agentTax,
+        float $thirdTax,
+        string $txDate,
+        $seasonId,
+        int $pop,
+        ?string $fileName,
+        ?string $reference
+    ): void {
+        if ($agentTax > 0) {
+            $banktax = new AgentTransaction();
+            $banktax->hajj_season_id = $seasonId;
+            $banktax->amount = $agentTax;
+            $banktax->user_id = $agentId;
+            $banktax->account_id = $destAccountId;
+            $banktax->transaction_id = $creditTransaction->id;
+            $banktax->roe = 1;
+            $banktax->transaction_type = 'Credit';
+            $banktax->reason = 'Tax Entry - OPAP (SAR)';
+            $banktax->transaction_date = $txDate;
+            $banktax->currency = 'SAR';
+            $banktax->pop = $pop;
+            $banktax->image = $fileName;
+            $banktax->save();
+        }
+
+        if ($thirdTax > 0) {
+            $third_party_tax = new AgentTransaction();
+            $third_party_tax->hajj_season_id = $seasonId;
+            $third_party_tax->amount = $thirdTax;
+            $third_party_tax->transaction_id = $creditTransaction->id;
+            $third_party_tax->account_id = $destAccountId;
+            $third_party_tax->user_id = $agentId;
+            $third_party_tax->roe = 1;
+            $third_party_tax->transaction_type = 'Credit';
+            $third_party_tax->reason = 'OPAP (SAR) - Third Party Charges';
+            $third_party_tax->transaction_date = $txDate;
+            $third_party_tax->currency = 'SAR';
+            $third_party_tax->reference_no = $reference;
+            $third_party_tax->pop = $pop;
+            $third_party_tax->image = $fileName;
+            $third_party_tax->save();
+        }
+    }
+
+    private function getOpapAvailableBalanceSar(int $sourceAccountId, int $agentId): float
+    {
+        $remittanceTxs = DB::table('agent_transactions')
+            ->whereNull('deleted_at')
+            ->where('pop', 0)
+            ->where(function ($q) use ($sourceAccountId) {
+                $q->where('from_account', $sourceAccountId)
+                  ->orWhere(function ($sub) use ($sourceAccountId) {
+                      $sub->where('account_id', $sourceAccountId)->whereNull('from_account');
+                  })
+                  ->orWhereIn('transaction_id', function ($sub) use ($sourceAccountId) {
+                      $sub->select('id')->from('agent_transactions')
+                          ->where('from_account', $sourceAccountId)
+                          ->where('account_id', 4)
+                          ->whereNull('deleted_at');
+                  });
+            })
+            ->where(function ($q) use ($agentId) {
+                $q->where('user_id', $agentId)
+                  ->orWhereIn('transaction_id', function ($sub) use ($agentId) {
+                      $sub->select('id')->from('agent_transactions')->where('user_id', $agentId)->whereNull('deleted_at');
+                  });
+            })
+            ->get();
+
+        $balance = 0.0;
+        foreach ($remittanceTxs as $t) {
+            $amt = (float) $t->amount;
+            if ($t->transaction_type === 'Debit') {
+                $balance += $amt;
+            } elseif ($t->transaction_type === 'Credit') {
+                $balance -= $amt;
+            }
+        }
+        return $balance;
+    }
+
     public function store(Request $request)
     {
         $request->validate([
@@ -215,34 +300,7 @@ class WalletController extends Controller
 
                 $user = AccountUser::find($agentId);
                 if ($user && $user->wallet_vendor == 0) {
-                    // Check available balance in Remittance (sourceAccountId: 3) in PKR
-                    $remittanceTxs = DB::table('agent_transactions')
-                        ->whereNull('deleted_at')
-                        ->where('pop', 0)
-                        ->where(function($q) use ($sourceAccountId) {
-                            $q->where('from_account', $sourceAccountId)
-                              ->orWhere(function($sub) use ($sourceAccountId) {
-                                  $sub->where('account_id', $sourceAccountId)->whereNull('from_account');
-                              });
-                        })
-                        ->where(function($q) use ($agentId) {
-                            $q->where('user_id', $agentId)
-                              ->orWhereIn('transaction_id', function($sub) use ($agentId) {
-                                  $sub->select('id')->from('agent_transactions')->where('user_id', $agentId)->whereNull('deleted_at');
-                              });
-                        })
-                        ->get();
-
-                    $agentBalanceInPKR = 0;
-                    foreach ($remittanceTxs as $t) {
-                        $amt = (float) $t->amount;
-                        if ($t->transaction_type == 'Debit') {
-                            $agentBalanceInPKR += $amt;
-                        } elseif ($t->transaction_type == 'Credit') {
-                            $agentBalanceInPKR -= $amt;
-                        }
-                    }
-
+                    $agentBalanceInPKR = $this->getOpapAvailableBalanceSar($sourceAccountId, (int) $agentId);
                     $agentName = $user->name;
 
                     if ($transactionAmountInPKR > ($agentBalanceInPKR + 0.01)) {
@@ -292,40 +350,18 @@ class WalletController extends Controller
                 $creditTransaction->save();
 
                 // 3. Record tax entries if any
-                if ($agentTax > 0) {
-                    $banktax = new AgentTransaction();
-                    $banktax->hajj_season_id = $seasonId;
-                    $banktax->amount = $agentTax;
-                    $banktax->user_id = $agentId;
-                    $banktax->account_id = $sourceAccountId;
-                    $banktax->transaction_id = $creditTransaction->id;
-                    $banktax->roe = $roe;
-                    $banktax->transaction_type = 'Credit';
-                    $banktax->reason = 'Tax Entry - OPAP (PKR)';
-                    $banktax->transaction_date = $txDate;
-                    $banktax->currency = 'PKR';
-                    $banktax->pop = $pop;
-                    $banktax->image = $fileName;
-                    $banktax->save();
-                }
-
-                if ($thirdTax > 0) {
-                    $third_party_tax = new AgentTransaction();
-                    $third_party_tax->hajj_season_id = $seasonId;
-                    $third_party_tax->amount = $thirdTax;
-                    $third_party_tax->transaction_id = $creditTransaction->id;
-                    $third_party_tax->account_id = $sourceAccountId;
-                    $third_party_tax->user_id = $agentId;
-                    $third_party_tax->roe = $roe;
-                    $third_party_tax->transaction_type = 'Debit';
-                    $third_party_tax->reason = 'OPAP (PKR) - Third Party Charges';
-                    $third_party_tax->transaction_date = $txDate;
-                    $third_party_tax->currency = 'PKR';
-                    $third_party_tax->reference_no = $request->reference;
-                    $third_party_tax->pop = $pop;
-                    $third_party_tax->image = $fileName;
-                    $third_party_tax->save();
-                }
+                $this->createOpapWalletTaxEntries(
+                    $creditTransaction,
+                    (int) $agentId,
+                    $destAccountId,
+                    (float) $agentTax,
+                    (float) $thirdTax,
+                    $txDate,
+                    $seasonId,
+                    $pop,
+                    $fileName,
+                    $request->reference
+                );
             }
 
             DB::commit();
@@ -402,7 +438,7 @@ class WalletController extends Controller
                     ->whereNull('deleted_at')
                     ->whereNot('reference_no', $refNo),
             ],
-            'reason' => 'required',
+            'reason' => 'nullable|string',
         ]);
 
         $transactions = AgentTransaction::where('reference_no', $refNo)->get();
@@ -416,11 +452,12 @@ class WalletController extends Controller
 
             $existingImage = $transactions->first()->image ?? null;
 
-            // Delete old records
-            foreach ($transactions as $transaction) {
-                AgentTransaction::where('transaction_id', $transaction->id)->forceDelete();
-                $transaction->forceDelete();
-            }
+            // Delete old records and 1st/2nd level linked tax rows
+            $refIds = $transactions->pluck('id')->toArray();
+            $childIds = AgentTransaction::whereIn('transaction_id', $refIds)->pluck('id')->toArray();
+            $allParentIds = array_unique(array_merge($refIds, $childIds));
+            AgentTransaction::whereIn('transaction_id', $allParentIds)->forceDelete();
+            AgentTransaction::whereIn('id', $refIds)->forceDelete();
 
             $rawAgents = $request->input('agent_id', []);
             $rawAmounts = $request->input('agent_amount', []);
@@ -490,40 +527,16 @@ class WalletController extends Controller
 
                 $user = AccountUser::find($agentId);
                 if ($user && $user->wallet_vendor == 0) {
-                    $remittanceTxs = DB::table('agent_transactions')
-                        ->whereNull('deleted_at')
-                        ->where('pop', 0)
-                        ->where(function($q) use ($sourceAccountId) {
-                            $q->where('from_account', $sourceAccountId)
-                              ->orWhere(function($sub) use ($sourceAccountId) {
-                                  $sub->where('account_id', $sourceAccountId)->whereNull('from_account');
-                              });
-                        })
-                        ->where(function($q) use ($agentId) {
-                            $q->where('user_id', $agentId)
-                              ->orWhereIn('transaction_id', function($sub) use ($agentId) {
-                                  $sub->select('id')->from('agent_transactions')->where('user_id', $agentId)->whereNull('deleted_at');
-                              });
-                        })
-                        ->get();
-
-                    $agentBalanceInPKR = 0;
-                    foreach ($remittanceTxs as $t) {
-                        $amt = (float) $t->amount;
-                        if ($t->transaction_type == 'Debit') {
-                            $agentBalanceInPKR += $amt;
-                        } elseif ($t->transaction_type == 'Credit') {
-                            $agentBalanceInPKR -= $amt;
-                        }
-                    }
-
+                    $agentBalanceInPKR = $this->getOpapAvailableBalanceSar($sourceAccountId, (int) $agentId);
                     $agentName = $user->name;
 
                     if ($transactionAmountInPKR > ($agentBalanceInPKR + 0.01)) {
                         DB::rollback();
-                        return back()->withInput()->with('error', "Transfer amount (" . number_format($transactionAmountInPKR, 2) . " PKR) cannot be greater than the available balance for Remittance Account (" . number_format($agentBalanceInPKR, 2) . " PKR) for {$agentName}.");
+                        return back()->withInput()->with('error', "Insufficient OPAP balance for {$agentName}: Transfer amount (" . number_format($transactionAmountInPKR, 2) . " SAR) cannot exceed available OPAP balance (" . number_format($agentBalanceInPKR, 2) . " SAR).");
                     }
                 }
+
+                $reasonText = $request->filled('reason') ? $request->reason : 'OPAP to E-Wallet Transfer';
 
                 // 1. Create Debit Transaction for E-Wallet (Destination Account: 4, Currency: SAR)
                 $debitTransaction = new AgentTransaction();
@@ -538,7 +551,7 @@ class WalletController extends Controller
                 $debitTransaction->transaction_type = 'Debit';
                 $debitTransaction->currency = 'SAR';
                 $debitTransaction->amount = $sarAmount;
-                $debitTransaction->reason = $request->reason;
+                $debitTransaction->reason = $reasonText;
                 $debitTransaction->third_party = $thirdTax;
                 $debitTransaction->reference_no = $request->reference;
                 $debitTransaction->image = $fileName;
@@ -564,40 +577,18 @@ class WalletController extends Controller
                 $creditTransaction->save();
 
                 // 3. Tax entries
-                if ($agentTax > 0) {
-                    $banktax = new AgentTransaction();
-                    $banktax->hajj_season_id = $seasonId;
-                    $banktax->amount = $agentTax;
-                    $banktax->user_id = $agentId;
-                    $banktax->account_id = $sourceAccountId;
-                    $banktax->transaction_id = $creditTransaction->id;
-                    $banktax->roe = $roe;
-                    $banktax->transaction_type = 'Credit';
-                    $banktax->reason = 'Tax Entry - OPAP (PKR)';
-                    $banktax->transaction_date = $txDate;
-                    $banktax->currency = 'PKR';
-                    $banktax->pop = $pop;
-                    $banktax->image = $fileName;
-                    $banktax->save();
-                }
-
-                if ($thirdTax > 0) {
-                    $third_party_tax = new AgentTransaction();
-                    $third_party_tax->hajj_season_id = $seasonId;
-                    $third_party_tax->amount = $thirdTax;
-                    $third_party_tax->transaction_id = $creditTransaction->id;
-                    $third_party_tax->account_id = $sourceAccountId;
-                    $third_party_tax->user_id = $agentId;
-                    $third_party_tax->roe = $roe;
-                    $third_party_tax->transaction_type = 'Debit';
-                    $third_party_tax->reason = 'OPAP (PKR) - Third Party Charges';
-                    $third_party_tax->transaction_date = $txDate;
-                    $third_party_tax->currency = 'PKR';
-                    $third_party_tax->reference_no = $request->reference;
-                    $third_party_tax->pop = $pop;
-                    $third_party_tax->image = $fileName;
-                    $third_party_tax->save();
-                }
+                $this->createOpapWalletTaxEntries(
+                    $creditTransaction,
+                    (int) $agentId,
+                    $destAccountId,
+                    (float) $agentTax,
+                    (float) $thirdTax,
+                    $txDate,
+                    $seasonId,
+                    $pop,
+                    $fileName,
+                    $request->reference
+                );
             }
 
             DB::commit();
@@ -623,10 +614,12 @@ class WalletController extends Controller
             }
             $referenceTransactions = AgentTransaction::where('reference_no', $transaction->reference_no)->get();
             $referenceIds = $referenceTransactions->pluck('id')->toArray();
+            $childIds = AgentTransaction::whereIn('transaction_id', $referenceIds)->pluck('id')->toArray();
+            $allParentIds = array_unique(array_merge($referenceIds, $childIds));
 
             $refNo = $transaction->reference_no;
 
-            AgentTransaction::whereIn('transaction_id', $referenceIds)->delete();
+            AgentTransaction::whereIn('transaction_id', $allParentIds)->delete();
             AgentTransaction::where('reference_no', $transaction->reference_no)->delete();
 
             DB::commit();
@@ -654,6 +647,12 @@ class WalletController extends Controller
                     $q->where('from_account', 3)
                       ->orWhere(function($sub) {
                           $sub->where('account_id', 3)->whereNull('from_account');
+                      })
+                      ->orWhereIn('transaction_id', function($sub) {
+                          $sub->select('id')->from('agent_transactions')
+                              ->where('from_account', 3)
+                              ->where('account_id', 4)
+                              ->whereNull('deleted_at');
                       });
                 });
 
